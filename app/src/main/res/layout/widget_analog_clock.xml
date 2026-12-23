@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_shape_placeholder"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <AnalogClock
+        android:id="@+id/widget_analog_clock"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:dial="@drawable/clock_dial_empty"
+        android:hand_hour="@drawable/clock_hand_hour"
+        android:hand_hourTint="@color/widget_wallpaper_content"
+        android:hand_minute="@drawable/clock_hand_minute"
+        android:hand_minuteTint="@color/widget_wallpaper_content_variant" />
+</FrameLayout>

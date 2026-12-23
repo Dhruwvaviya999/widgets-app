@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_day_row"
+    android:layout_width="match_parent"
+    android:layout_height="28dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/widget_weekday"
+        style="@style/WidgetText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:layout_weight="1"
+        android:textColor="@color/widget_wallpaper_content"
+        android:textSize="14dp" />
+
+    <ImageView
+        android:id="@+id/widget_day_icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:src="@drawable/weather_partly_cloudy_day"
+        android:tint="@color/widget_wallpaper_content_variant" />
+
+    <TextView
+        android:id="@+id/widget_high_low"
+        style="@style/WidgetText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:layout_weight="1"
+        android:textColor="@color/widget_wallpaper_content"
+        android:textSize="14dp" />
+</LinearLayout>

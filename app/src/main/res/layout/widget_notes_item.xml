@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The text is only used by the widget picker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_note_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="36dp"
+    android:orientation="horizontal"
+    android:paddingVertical="4dp">
+
+    <ImageView
+        android:id="@+id/widget_note_icon"
+        android:layout_width="21dp"
+        android:layout_height="21dp"
+        android:src="@drawable/ic_unchecked"
+        android:tint="@color/widget_wallpaper_content_variant" />
+
+    <TextView
+        android:id="@+id/widget_note_text"
+        style="@style/WidgetText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="start"
+        android:maxLines="4"
+        android:text="@string/note_example"
+        android:textColor="@color/widget_wallpaper_content"
+        android:textSize="15dp" />
+</LinearLayout>

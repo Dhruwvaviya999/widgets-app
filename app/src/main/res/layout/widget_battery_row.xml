@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts and sizes are only used by the widget picker. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_battery_row"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:clipToOutline="true">
+
+    <ProgressBar
+        android:id="@+id/widget_battery_bar"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:max="100"
+        android:progress="80"
+        android:progressBackgroundTint="@color/widget_wallpaper_content_variant"
+        android:progressDrawable="@drawable/widget_battery_bar"
+        android:progressTint="@color/widget_wallpaper_content_variant" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/widget_battery_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="16dp"
+            android:src="@drawable/ic_phone"
+            android:tint="@color/widget_wallpaper_content" />
+
+        <TextView
+            android:id="@+id/widget_battery_name"
+            style="@style/WidgetText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="start"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:text="@string/widget_battery"
+            android:textColor="@color/widget_wallpaper_content"
+            android:textSize="18dp" />
+
+        <ImageView
+            android:id="@+id/widget_battery_charging"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@string/battery_charging"
+            android:src="@drawable/ic_bolt"
+            android:tint="@color/widget_wallpaper_content"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/widget_battery_percent"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:text="80%"
+            android:textColor="@color/widget_wallpaper_content"
+            android:textSize="18dp" />
+    </LinearLayout>
+</FrameLayout>

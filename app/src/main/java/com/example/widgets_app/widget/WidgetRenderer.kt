@@ -1,0 +1,261 @@
+package com.example.widgets_app.widget
+
+import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.drawable.Icon
+import android.text.format.DateFormat
+import android.util.SizeF
+import android.util.TypedValue.COMPLEX_UNIT_DIP
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.example.widgets_app.R
+import java.util.Calendar
+import java.util.GregorianCalendar
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Builds a widget for one [size] in dp. Home screen widgets and the previews in the app both use
+ * this.
+ *
+ * Launchers can reapply the result onto the existing views, so every property that depends on the
+ * config has to be set every time, including back to its default.
+ */
+fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF): RemoteViews {
+    val views = RemoteViews(context.packageName, kind.layout)
+    val colors = config.palette.colors(config.mode)
+    views.bindBackground(context, config, colors, size)
+
+    val area = ContentArea.of(config.shape, size)
+    when (val content = config.content) {
+        is WidgetContent.AnalogClock -> views.bindAnalogClock(context, content, colors, area)
+        is WidgetContent.DigitalClock -> views.bindDigitalClock(content, colors, area)
+        is WidgetContent.Date -> views.bindDate(content, colors, area)
+        is WidgetContent.Battery -> views.bindBattery(context, content, colors, size)
+        is WidgetContent.Weather -> when (kind) {
+            WidgetKind.FORECAST -> views.bindForecast(context, content, config, colors, size)
+            WidgetKind.GLANCE -> views.bindGlance(context, content, colors, size)
+            else -> views.bindWeather(context, content, colors, area)
+        }
+        is WidgetContent.Calendar -> views.bindCalendar(context, content, config, colors, size)
+        is WidgetContent.Notes -> views.bindNotes(context, content, config, colors, size)
+        is WidgetContent.Photo -> views.bindPhoto(context, content, config, colors, size, area)
+    }
+    return views
+}
+
+/**
+ * Lets the launcher switch between [sizes] by itself, for example on rotation. [bindClicks] adds
+ * what only works on the home screen.
+ */
+fun renderForSizes(
+    context: Context,
+    kind: WidgetKind,
+    config: WidgetConfig,
+    sizes: List<SizeF>,
+    bindClicks: RemoteViews.() -> Unit = {},
+): RemoteViews = RemoteViews(
+    sizes.distinct().take(MAX_SIZES).associateWith { size ->
+        render(context, kind, config, size).apply(bindClicks)
+    },
+)
+
+/** RemoteViews rejects maps with more entries than this. */
+private const val MAX_SIZES = 16
+
+/** The space in dp that content can use without leaving the shape. */
+internal class ContentArea(val width: Float, val height: Float, val isRound: Boolean) {
+    val diameter get() = min(width, height)
+
+    companion object {
+        fun of(shape: WidgetShape, size: SizeF): ContentArea {
+            if (shape == WidgetShape.ROUNDED_RECTANGLE) {
+                val padding = 0.05f * min(size.width, size.height)
+                return ContentArea(
+                    width = size.width - 2 * padding,
+                    height = size.height - 2 * padding,
+                    isRound = false,
+                )
+            }
+            val diameter = 0.96f * shape.innerDiameter * min(size.width, size.height)
+            return ContentArea(diameter, diameter, isRound = true)
+        }
+    }
+}
+
+internal fun RemoteViews.setText(id: Int, text: String, sizeDp: Float, @ColorRes color: Int) {
+    setTextViewText(id, text)
+    setTextViewTextSize(id, COMPLEX_UNIT_DIP, sizeDp)
+    setColor(id, "setTextColor", color)
+}
+
+internal fun RemoteViews.show(id: Int, visible: Boolean) =
+    setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+
+/** RemoteViews only takes pixels here. */
+internal fun RemoteViews.setPadding(
+    context: Context, id: Int, start: Float, top: Float, end: Float, bottom: Float,
+) {
+    fun px(dp: Float) = (dp * context.resources.displayMetrics.density).roundToInt()
+    setViewPadding(id, px(start), px(top), px(end), px(bottom))
+}
+
+internal fun cornerRadius(config: WidgetConfig, size: SizeF): Float =
+    min(config.cornerRadiusDp.toFloat(), min(size.width, size.height) / 2)
+
+/** Two fixed resolutions, so that a widget with many sizes stays far below the bitmap limit. */
+internal fun shapeSidePx(context: Context, size: SizeF): Int {
+    val sidePx = min(size.width, size.height) * context.resources.displayMetrics.density
+    return if (sidePx <= 360) 360 else 720
+}
+
+/**
+ * Clips a scrolling list to the corners of the widget. Returns the padding in dp that keeps its
+ * content out of them.
+ */
+internal fun RemoteViews.bindRoundedBody(id: Int, config: WidgetConfig, size: SizeF): Float {
+    val radius = cornerRadius(config, size)
+    setViewOutlinePreferredRadius(id, radius, COMPLEX_UNIT_DIP)
+    return maxOf(12f, 0.3f * radius)
+}
+
+/** Shows layout/widget_message in [width] x [height] dp, or hides it if [message] is null. */
+internal fun RemoteViews.bindMessage(
+    context: Context,
+    @DrawableRes icon: Int,
+    @StringRes message: Int?,
+    width: Float,
+    height: Float,
+    colors: PaletteColors,
+) {
+    show(R.id.widget_message, message != null)
+    if (message == null) return
+    val textSize = min(width / 10f, height / 4.5f).coerceIn(9f, 18f)
+    setText(R.id.widget_message_text, context.getString(message), textSize, colors.content)
+    setViewLayoutWidth(R.id.widget_message_text, 0.9f * width, COMPLEX_UNIT_DIP)
+
+    val iconId = R.id.widget_message_icon
+    show(iconId, height >= 5.5f * textSize)
+    setImageViewResource(iconId, icon)
+    setViewLayoutWidth(iconId, 1.8f * textSize, COMPLEX_UNIT_DIP)
+    setViewLayoutHeight(iconId, 1.8f * textSize, COMPLEX_UNIT_DIP)
+    setColorStateList(iconId, "setImageTintList", colors.contentVariant)
+}
+
+private fun RemoteViews.bindBackground(
+    context: Context,
+    config: WidgetConfig,
+    colors: PaletteColors,
+    size: SizeF,
+) {
+    val bitmap = config.shape.bitmap(shapeSidePx(context, size))
+    if (bitmap != null) {
+        setImageViewBitmap(R.id.widget_shape, bitmap)
+        setViewOutlinePreferredRadius(R.id.widget_shape, 0f, COMPLEX_UNIT_DIP)
+    } else {
+        setImageViewResource(R.id.widget_shape, R.drawable.widget_solid)
+        setViewOutlinePreferredRadius(R.id.widget_shape, cornerRadius(config, size), COMPLEX_UNIT_DIP)
+    }
+    setColorStateList(R.id.widget_shape, "setImageTintList", colors.container)
+    setInt(R.id.widget_shape, "setImageAlpha", config.backgroundOpacity * 255 / 100)
+}
+
+private fun RemoteViews.bindAnalogClock(
+    context: Context,
+    content: WidgetContent.AnalogClock,
+    colors: PaletteColors,
+    area: ContentArea,
+) {
+    val id = R.id.widget_analog_clock
+    setViewLayoutWidth(id, area.diameter, COMPLEX_UNIT_DIP)
+    setViewLayoutHeight(id, area.diameter, COMPLEX_UNIT_DIP)
+
+    fun icon(drawable: Int) = Icon.createWithResource(context, drawable)
+
+    // Tints first: the clock only redraws itself when a drawable is set.
+    setColorStateList(id, "setDialTintList", colors.contentVariant)
+    setColorStateList(id, "setHourHandTintList", colors.content)
+    setColorStateList(id, "setMinuteHandTintList", colors.contentVariant)
+    setColorStateList(id, "setSecondHandTintList", colors.accent)
+    setIcon(
+        id,
+        "setDial",
+        icon(if (content.showHourMarkers) R.drawable.clock_dial_dots else R.drawable.clock_dial_empty),
+    )
+    setIcon(id, "setHourHand", icon(R.drawable.clock_hand_hour))
+    setIcon(id, "setMinuteHand", icon(R.drawable.clock_hand_minute))
+    // Null rather than an invisible hand: without one the view only wakes up once a minute.
+    setIcon(
+        id,
+        "setSecondHand",
+        if (content.showSecondHand) icon(R.drawable.clock_hand_second) else null,
+    )
+}
+
+private fun RemoteViews.bindDigitalClock(
+    content: WidgetContent.DigitalClock,
+    colors: PaletteColors,
+    area: ContentArea,
+) {
+    // Two digits are about 1.2em wide; two lines this close together are about 2.05em high.
+    val textSize = min(area.width / 1.25f, area.height / 2.05f)
+    setTextViewTextSize(R.id.widget_hours, COMPLEX_UNIT_DIP, textSize)
+    setTextViewTextSize(R.id.widget_minutes, COMPLEX_UNIT_DIP, textSize)
+    setViewLayoutMargin(
+        R.id.widget_minutes, RemoteViews.MARGIN_TOP, -0.31f * textSize, COMPLEX_UNIT_DIP,
+    )
+
+    // TextClock picks one of its two formats from the system setting, so to force a format both
+    // have to be the same.
+    val format = content.hourFormat
+    setCharSequence(
+        R.id.widget_hours, "setFormat12Hour", if (format == HourFormat.H24) "HH" else "hh",
+    )
+    setCharSequence(
+        R.id.widget_hours, "setFormat24Hour", if (format == HourFormat.H12) "hh" else "HH",
+    )
+    setColor(R.id.widget_hours, "setTextColor", colors.content)
+    setColor(R.id.widget_minutes, "setTextColor", colors.contentVariant)
+}
+
+private fun RemoteViews.bindDate(
+    content: WidgetContent.Date,
+    colors: PaletteColors,
+    area: ContentArea,
+) {
+    val format = when (content.weekdayStyle) {
+        WeekdayStyle.SHORT -> "EEE"
+        WeekdayStyle.FULL -> "EEEE"
+    }
+    val daySize = min(area.width / 1.5f, area.height / 1.6f)
+    // The weekday sits above the center, where a round shape is already narrower.
+    val weekdayWidth = area.width * if (area.isRound) 0.74f else 0.92f
+    val weekdaySize = min(0.36f * daySize, weekdayWidth / widestWeekdayEm(format))
+
+    setTextViewTextSize(R.id.widget_weekday, COMPLEX_UNIT_DIP, weekdaySize)
+    setTextViewTextSize(R.id.widget_day, COMPLEX_UNIT_DIP, daySize)
+    setViewLayoutMargin(
+        R.id.widget_day, RemoteViews.MARGIN_TOP, -0.2f * daySize, COMPLEX_UNIT_DIP,
+    )
+    setCharSequence(R.id.widget_weekday, "setFormat12Hour", format)
+    setCharSequence(R.id.widget_weekday, "setFormat24Hour", format)
+    setColor(R.id.widget_weekday, "setTextColor", colors.contentVariant)
+    setColor(R.id.widget_day, "setTextColor", colors.content)
+}
+
+/** Width of the longest weekday in the current language, so the text size is the same every day. */
+private fun widestWeekdayEm(format: String): Float {
+    val paint = Paint().apply {
+        textSize = 100f
+        typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+    }
+    val day = GregorianCalendar()
+    return (0 until 7).maxOf {
+        day.add(Calendar.DAY_OF_YEAR, 1)
+        paint.measureText(DateFormat.format(format, day).toString())
+    } / 100f
+}

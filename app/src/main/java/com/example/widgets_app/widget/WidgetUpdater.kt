@@ -1,0 +1,94 @@
+package com.example.widgets_app.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.util.SizeF
+import android.widget.RemoteViews
+import androidx.core.os.BundleCompat
+import com.example.widgets_app.R
+import com.example.widgets_app.ui.OpenCalendarActivity
+import com.example.widgets_app.ui.WidgetConfigActivity
+
+fun updateWidget(
+    context: Context,
+    manager: AppWidgetManager,
+    kind: WidgetKind,
+    appWidgetId: Int,
+) {
+    val config = WidgetConfigStore(context).load(kind, appWidgetId)
+    val sizes = widgetSizes(kind, manager.getAppWidgetOptions(appWidgetId))
+    val views = renderForSizes(context, kind, config, sizes) {
+        bindClicks(context, kind, config.content, appWidgetId)
+    }
+    manager.updateAppWidget(appWidgetId, views)
+}
+
+/** Redraws all widgets of [kind]. */
+fun updateWidgets(context: Context, kind: WidgetKind) {
+    val manager = AppWidgetManager.getInstance(context)
+    manager.getAppWidgetIds(kind.component(context))
+        .forEach { updateWidget(context, manager, kind, it) }
+}
+
+private fun RemoteViews.bindClicks(
+    context: Context,
+    kind: WidgetKind,
+    content: WidgetContent,
+    appWidgetId: Int,
+) {
+    val editor = editorIntent(context, appWidgetId)
+    val onClick = when (content) {
+        is WidgetContent.Battery -> BaseWidgetProvider.refreshIntent(context, kind)
+        // The editor asks for the permission.
+        is WidgetContent.Calendar ->
+            if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
+        is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo -> editor
+        is WidgetContent.AnalogClock, is WidgetContent.DigitalClock, is WidgetContent.Date -> null
+    }
+    setOnClickPendingIntent(android.R.id.background, onClick)
+
+    // The rows of a list add which one of them was tapped.
+    if (content is WidgetContent.Calendar) {
+        setPendingIntentTemplate(
+            R.id.widget_calendar_events, OpenCalendarActivity.pendingIntent(context),
+        )
+    }
+    if (content is WidgetContent.Notes) {
+        setOnClickPendingIntent(R.id.widget_notes_title, editor)
+        setPendingIntentTemplate(
+            R.id.widget_notes_items,
+            if (content.isChecklist) NotesWidgetProvider.toggleIntent(context, appWidgetId) else editor,
+        )
+    }
+}
+
+private fun editorIntent(context: Context, appWidgetId: Int): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        appWidgetId,
+        WidgetConfigActivity.editIntent(context, appWidgetId)
+            // Its own task, so that finishing goes back to the home screen.
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+/** The sizes in dp that the launcher can show the widget at. Never empty. */
+fun widgetSizes(kind: WidgetKind, options: Bundle): List<SizeF> {
+    val sizes = BundleCompat.getParcelableArrayList(
+        options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java,
+    )
+    if (!sizes.isNullOrEmpty()) return sizes
+
+    // Some launchers only report the older portrait (min x max) and landscape (max x min) bounds.
+    val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+    val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+    val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+    val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    return listOf(minWidth to maxHeight, maxWidth to minHeight)
+        .filter { (width, height) -> width > 0 && height > 0 }
+        .map { (width, height) -> SizeF(width.toFloat(), height.toFloat()) }
+        .ifEmpty { listOf(kind.defaultSize) }
+}

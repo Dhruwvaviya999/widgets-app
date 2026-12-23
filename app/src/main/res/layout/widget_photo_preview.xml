@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for the widget picker. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_photo_preview_corners"
+    android:clipToOutline="true"
+    android:contentDescription="@string/widget_photo"
+    android:scaleType="centerCrop"
+    android:src="@drawable/photo_sample" />

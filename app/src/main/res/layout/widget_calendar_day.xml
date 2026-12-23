@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The text is only used by the widget picker. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_event_day"
+    style="@style/WidgetText"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:gravity="start"
+    android:paddingTop="6dp"
+    android:paddingBottom="4dp"
+    android:text="@string/day_today"
+    android:textColor="@color/widget_wallpaper_content_variant"
+    android:textSize="13dp" />

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night versions of the unsuffixed colors in values/widget_palettes.xml. -->
+
+    <color name="widget_wallpaper_container">@color/widget_wallpaper_container_dark</color>
+    <color name="widget_wallpaper_content">@color/widget_wallpaper_content_dark</color>
+    <color name="widget_wallpaper_content_variant">@color/widget_wallpaper_content_variant_dark</color>
+    <color name="widget_wallpaper_accent">@color/widget_wallpaper_accent_dark</color>
+
+    <color name="widget_rose_container">@color/widget_rose_container_dark</color>
+    <color name="widget_rose_content">@color/widget_rose_content_dark</color>
+    <color name="widget_rose_content_variant">@color/widget_rose_content_variant_dark</color>
+    <color name="widget_rose_accent">@color/widget_rose_accent_dark</color>
+
+    <color name="widget_forest_container">@color/widget_forest_container_dark</color>
+    <color name="widget_forest_content">@color/widget_forest_content_dark</color>
+    <color name="widget_forest_content_variant">@color/widget_forest_content_variant_dark</color>
+    <color name="widget_forest_accent">@color/widget_forest_accent_dark</color>
+
+    <color name="widget_ocean_container">@color/widget_ocean_container_dark</color>
+    <color name="widget_ocean_content">@color/widget_ocean_content_dark</color>
+    <color name="widget_ocean_content_variant">@color/widget_ocean_content_variant_dark</color>
+    <color name="widget_ocean_accent">@color/widget_ocean_accent_dark</color>
+
+    <color name="widget_mono_container">@color/widget_mono_container_dark</color>
+    <color name="widget_mono_content">@color/widget_mono_content_dark</color>
+    <color name="widget_mono_content_variant">@color/widget_mono_content_variant_dark</color>
+    <color name="widget_mono_accent">@color/widget_mono_accent_dark</color>
+
+    <color name="widget_amber_container">@color/widget_amber_container_dark</color>
+    <color name="widget_amber_content">@color/widget_amber_content_dark</color>
+    <color name="widget_amber_content_variant">@color/widget_amber_content_variant_dark</color>
+    <color name="widget_amber_accent">@color/widget_amber_accent_dark</color>
+
+    <color name="widget_lavender_container">@color/widget_lavender_container_dark</color>
+    <color name="widget_lavender_content">@color/widget_lavender_content_dark</color>
+    <color name="widget_lavender_content_variant">@color/widget_lavender_content_variant_dark</color>
+    <color name="widget_lavender_accent">@color/widget_lavender_accent_dark</color>
+</resources>

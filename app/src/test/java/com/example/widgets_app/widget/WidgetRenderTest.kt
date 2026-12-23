@@ -1,0 +1,138 @@
+package com.example.widgets_app.widget
+
+import android.appwidget.AppWidgetHostView
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Parcel
+import android.util.SizeF
+import android.view.View
+import android.widget.ImageView
+import android.widget.RemoteViews
+import android.widget.TextClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.widgets_app.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Runs the real framework view code for the oldest and newest supported Android versions. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [31, 37])
+class WidgetRenderTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun everyKindShapeAndModeCanBeApplied() {
+        for (kind in WidgetKind.entries) for (shape in WidgetShape.entries) for (mode in ColorMode.entries) {
+            for (config in setOf(kind.defaultConfig, kind.previewConfig)) {
+                val views = config.copy(shape = shape, mode = mode)
+                inflate(render(context, kind, views, SizeF(160f, 200f)))
+                inflate(render(context, kind, views, SizeF(320f, 100f)))
+            }
+        }
+    }
+
+    @Test
+    fun everyPaletteHasDifferentDayAndNightColors() {
+        val day = nightContext(false)
+        val night = nightContext(true)
+        for (palette in WidgetPalette.entries) {
+            val auto = palette.colors(ColorMode.AUTO).container
+            assertEquals(day.getColor(palette.colors(ColorMode.LIGHT).container), day.getColor(auto))
+            assertEquals(night.getColor(palette.colors(ColorMode.DARK).container), night.getColor(auto))
+            assertNotEquals(palette.name, day.getColor(auto), night.getColor(auto))
+        }
+    }
+
+    @Test
+    fun autoModeFollowsTheContextItIsAppliedIn() {
+        val kind = WidgetKind.DIGITAL_CLOCK
+        val views = render(context, kind, kind.defaultConfig, SizeF(160f, 160f))
+        fun tint(applyContext: Context) =
+            inflate(views, applyContext).findViewById<ImageView>(R.id.widget_shape)
+                .imageTintList!!.defaultColor
+        assertNotEquals(tint(nightContext(false)), tint(nightContext(true)))
+    }
+
+    @Test
+    fun textGrowsWithTheWidget() {
+        val kind = WidgetKind.DIGITAL_CLOCK
+        fun textSize(side: Float) =
+            inflate(render(context, kind, kind.defaultConfig, SizeF(side, side)))
+                .findViewById<TextClock>(R.id.widget_hours).textSize
+        assertEquals(2f, textSize(240f) / textSize(120f), 0.05f)
+    }
+
+    @Test
+    fun reapplyingResetsWhatThePreviousConfigChanged() {
+        val kind = WidgetKind.DIGITAL_CLOCK
+        val size = SizeF(160f, 160f)
+        val changed = kind.defaultConfig.copy(
+            backgroundOpacity = 10,
+            content = WidgetContent.DigitalClock(HourFormat.H24),
+        )
+        val view = inflate(render(context, kind, changed, size))
+        render(context, kind, kind.defaultConfig, size).reapply(context, view)
+        assertEquals(255, view.findViewById<ImageView>(R.id.widget_shape).imageAlpha)
+        assertEquals("hh", view.findViewById<TextClock>(R.id.widget_hours).format12Hour)
+    }
+
+    /** What a launcher does with every refresh of a widget that is already on the screen. */
+    @Test
+    fun everyKindCanBeUpdatedInPlace() {
+        for (kind in WidgetKind.entries) {
+            val config = kind.previewConfig
+            val tall = SizeF(320f, 400f)
+            val small = SizeF(200f, 170f)
+            val view = inflate(render(context, kind, config, tall))
+            val before = visibleTexts(view)
+            render(context, kind, config, small).reapply(context, view)
+            render(context, kind, config, tall).reapply(context, view)
+            assertEquals(kind.name, before, visibleTexts(view))
+
+            val sizes = listOf(tall, small)
+            val sized = inflate(renderForSizes(context, kind, config, sizes))
+            renderForSizes(context, kind, config, sizes).reapply(context, sized)
+        }
+    }
+
+    /** The system rejects updates with bitmaps larger than 1.5 screens of 4 bytes per pixel. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun manySizesStayBelowTheBitmapLimitOnASmallPhone() {
+        val metrics = context.resources.displayMetrics
+        val limit = 6 * metrics.widthPixels * metrics.heightPixels
+        val sizes = (1..20).map { SizeF(60f + 20 * it, 60f + 20 * it) }
+        for (kind in WidgetKind.entries) {
+            val parcel = Parcel.obtain()
+            renderForSizes(context, kind, kind.defaultConfig, sizes).writeToParcel(parcel, 0)
+            val size = parcel.dataSize()
+            parcel.recycle()
+            assertTrue("$kind: $size of $limit", size in 1..limit / 2)
+        }
+    }
+
+    /** Sends the views through a Parcel first, as happens on the way to a launcher. */
+    private fun inflate(views: RemoteViews, applyContext: Context = context): View {
+        val parcel = Parcel.obtain()
+        views.writeToParcel(parcel, 0)
+        parcel.setDataPosition(0)
+        val received = RemoteViews.CREATOR.createFromParcel(parcel)
+        parcel.recycle()
+        // Widgets only fill their lists inside of an AppWidgetHostView.
+        return received.apply(applyContext, AppWidgetHostView(applyContext))
+    }
+
+    private fun nightContext(night: Boolean): Context {
+        val configuration = Configuration(context.resources.configuration)
+        configuration.uiMode = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or
+            if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        return context.createConfigurationContext(configuration)
+    }
+}

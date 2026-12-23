@@ -1,0 +1,300 @@
+package com.example.widgets_app.widget
+
+import android.content.Context
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.core.content.edit
+import androidx.core.text.util.LocalePreferences
+import com.example.widgets_app.R
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.time.DateTimeException
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import kotlin.math.roundToInt
+import org.json.JSONException
+import org.json.JSONObject
+
+data class City(
+    val name: String,
+    val latitude: Double,
+    val longitude: Double,
+    /** Follows the phone: [MyLocation] updates the coordinates while the app is open. */
+    val isMyLocation: Boolean = false,
+) {
+    companion object {
+        /** Stands for "any city" in the gallery and the widget picker. Never requested online. */
+        val SAMPLE = City("Weather", 0.0, 0.0)
+    }
+}
+
+/** A search result; [region] tells cities with the same name apart. */
+data class CityMatch(val city: City, val region: String)
+
+enum class TemperatureUnit {
+    SYSTEM, CELSIUS, FAHRENHEIT;
+
+    fun format(celsius: Double): String {
+        val fahrenheit = this == FAHRENHEIT || this == SYSTEM &&
+            LocalePreferences.getTemperatureUnit() == LocalePreferences.TemperatureUnit.FAHRENHEIT
+        return "${(if (fahrenheit) celsius * 9 / 5 + 32 else celsius).roundToInt()}°"
+    }
+}
+
+enum class WeatherCondition(
+    @get:StringRes val label: Int,
+    @get:DrawableRes private val dayIcon: Int,
+    @get:DrawableRes private val nightIcon: Int = dayIcon,
+) {
+    CLEAR(R.string.weather_clear, R.drawable.weather_clear_day, R.drawable.weather_clear_night),
+    PARTLY_CLOUDY(
+        R.string.weather_partly_cloudy,
+        R.drawable.weather_partly_cloudy_day,
+        R.drawable.weather_partly_cloudy_night,
+    ),
+    CLOUDY(R.string.weather_cloudy, R.drawable.weather_cloudy),
+    FOG(R.string.weather_fog, R.drawable.weather_fog),
+    RAIN(R.string.weather_rain, R.drawable.weather_rain),
+    SNOW(R.string.weather_snow, R.drawable.weather_snow),
+    THUNDER(R.string.weather_thunder, R.drawable.weather_thunder);
+
+    @DrawableRes
+    fun icon(isDay: Boolean): Int = if (isDay) dayIcon else nightIcon
+
+    companion object {
+        /** [code] is a WMO weather code. */
+        fun of(code: Int): WeatherCondition = when (code) {
+            0, 1 -> CLEAR
+            2 -> PARTLY_CLOUDY
+            45, 48 -> FOG
+            in 51..67, in 80..82 -> RAIN
+            in 71..77, 85, 86 -> SNOW
+            in 95..99 -> THUNDER
+            else -> CLOUDY
+        }
+    }
+}
+
+data class HourForecast(
+    val time: Instant,
+    val temperature: Double,
+    val condition: WeatherCondition,
+    val isDay: Boolean,
+)
+
+data class DayForecast(
+    val date: LocalDate,
+    val high: Double,
+    val low: Double,
+    val condition: WeatherCondition,
+)
+
+/** Temperatures are always in Celsius here; widgets convert them when they are drawn. */
+data class WeatherReport(
+    val fetchedAt: Instant,
+    /** The city's own time zone. */
+    val offset: ZoneOffset,
+    val temperature: Double,
+    val condition: WeatherCondition,
+    val isDay: Boolean,
+    val hours: List<HourForecast>,
+    val days: List<DayForecast>,
+) {
+    fun isOlderThan(age: Duration, now: Instant): Boolean =
+        // A time in the future means that the clock was set back, so the age is unknown.
+        fetchedAt.plus(age) < now || fetchedAt > now.plusSeconds(60)
+
+    fun today(now: Instant): DayForecast? {
+        val date = now.atOffset(offset).toLocalDate()
+        return days.firstOrNull { it.date == date }
+    }
+
+    /** Starts with the hour that [now] is in. */
+    fun hoursFrom(now: Instant): List<HourForecast> =
+        hours.filter { it.time > now.minus(1, ChronoUnit.HOURS) }
+
+    /**
+     * What to show as the weather at [now]. For an old report that is its forecast for this hour,
+     * as long as it reaches that far.
+     */
+    fun asOf(now: Instant): WeatherReport {
+        if (!isOlderThan(MAX_WEATHER_AGE, now)) return this
+        val hour = hoursFrom(now).firstOrNull()?.takeIf { it.time <= now } ?: return this
+        return copy(temperature = hour.temperature, condition = hour.condition, isDay = hour.isDay)
+    }
+
+    fun daysAfter(now: Instant): List<DayForecast> {
+        val date = now.atOffset(offset).toLocalDate()
+        return days.filter { it.date > date }
+    }
+
+    companion object {
+        /** Made up, for the gallery and the widget picker. */
+        fun sample(now: Instant): WeatherReport {
+            val conditions = listOf(
+                WeatherCondition.PARTLY_CLOUDY, WeatherCondition.CLEAR, WeatherCondition.CLEAR,
+                WeatherCondition.CLOUDY, WeatherCondition.RAIN, WeatherCondition.PARTLY_CLOUDY,
+            )
+            val hour = now.truncatedTo(ChronoUnit.HOURS)
+            val today = now.atOffset(ZoneOffset.UTC).toLocalDate()
+            return WeatherReport(
+                fetchedAt = now,
+                offset = ZoneOffset.UTC,
+                temperature = 22.0,
+                condition = conditions[0],
+                isDay = true,
+                hours = List(12) {
+                    val temperature = 22.0 + listOf(0, 1, 2, 2, 1, -1)[it % 6]
+                    HourForecast(
+                        hour.plus(it.toLong(), ChronoUnit.HOURS), temperature, conditions[it % 6], true,
+                    )
+                },
+                days = List(7) {
+                    DayForecast(
+                        today.plusDays(it.toLong()), 24.0 - it % 3, 15.0 - it % 2, conditions[it % 6],
+                    )
+                },
+            )
+        }
+    }
+}
+
+/**
+ * The last report of each city. Widgets are always drawn from here, so they never wait for the
+ * network and keep showing the last result while the phone is offline.
+ */
+class WeatherStore(context: Context) {
+    private val prefs = context.getSharedPreferences("weather", Context.MODE_PRIVATE)
+
+    fun load(city: City): WeatherReport? {
+        if (city == City.SAMPLE) return WeatherReport.sample(Instant.now())
+        return prefs.getString(key(city), null)?.let(::decode)
+    }
+
+    /** Blocks. Throws [IOException] and keeps the old report if there is no valid new one. */
+    fun fetch(city: City) = save(city, WeatherApi.fetchForecast(city), Instant.now())
+
+    internal fun save(city: City, answer: String, now: Instant) {
+        WeatherApi.parseReport(answer, now) // Never replace a good report by a broken one.
+        prefs.edit { putString(key(city), "${now.toEpochMilli()} $answer") }
+    }
+
+    /** Forgets cities that are not in [used], except recent ones: a widget may be about to use them. */
+    fun prune(used: Collection<City>, now: Instant = Instant.now()) {
+        val keep = used.map(::key).toSet()
+        prefs.edit {
+            for ((key, value) in prefs.all) {
+                if (key in keep) continue
+                val report = (value as? String)?.let(::decode)
+                if (report == null || report.isOlderThan(MAX_WEATHER_AGE, now)) remove(key)
+            }
+        }
+    }
+
+    private fun decode(value: String): WeatherReport? = try {
+        val fetchedAt = value.substringBefore(' ').toLong()
+        WeatherApi.parseReport(value.substringAfter(' '), Instant.ofEpochMilli(fetchedAt))
+    } catch (_: NumberFormatException) {
+        null
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun key(city: City) = "${city.latitude},${city.longitude}"
+}
+
+/** Weather that is older than this is requested again. */
+val MAX_WEATHER_AGE: Duration = Duration.ofHours(1)
+
+/** Open-Meteo.com: needs no key or account. All calls block and throw [IOException] on failure. */
+object WeatherApi {
+    fun searchCities(query: String): List<CityMatch> = parseCities(
+        get(
+            "https://geocoding-api.open-meteo.com/v1/search?count=5&format=json" +
+                "&language=${Locale.getDefault().language}" +
+                "&name=${URLEncoder.encode(query, "UTF-8")}",
+        ),
+    )
+
+    /** The answer as it was sent, to be read by [parseReport]. */
+    fun fetchForecast(city: City): String = get(
+        "https://api.open-meteo.com/v1/forecast" +
+            "?latitude=${city.latitude}&longitude=${city.longitude}" +
+            "&current=temperature_2m,weather_code,is_day" +
+            "&hourly=temperature_2m,weather_code,is_day" +
+            "&daily=temperature_2m_max,temperature_2m_min,weather_code" +
+            "&timezone=auto&timeformat=unixtime&forecast_days=7&forecast_hours=48",
+    )
+
+    internal fun parseCities(json: String): List<CityMatch> = parse(json) { root ->
+        // The service leaves "results" out when nothing matches.
+        val results = root.optJSONArray("results") ?: return@parse emptyList()
+        List(results.length()) { index ->
+            val item = results.getJSONObject(index)
+            CityMatch(
+                City(item.getString("name"), item.getDouble("latitude"), item.getDouble("longitude")),
+                region = listOf(item.optString("admin1"), item.optString("country"))
+                    .filter { it.isNotEmpty() }.distinct().joinToString(),
+            )
+        }
+    }
+
+    internal fun parseReport(json: String, fetchedAt: Instant): WeatherReport = parse(json) { root ->
+        val offset = ZoneOffset.ofTotalSeconds(root.getInt("utc_offset_seconds"))
+        val current = root.getJSONObject("current")
+        val hourly = root.getJSONObject("hourly")
+        val daily = root.getJSONObject("daily")
+        WeatherReport(
+            fetchedAt = fetchedAt,
+            offset = offset,
+            temperature = current.getDouble("temperature_2m"),
+            condition = WeatherCondition.of(current.getInt("weather_code")),
+            isDay = current.getInt("is_day") == 1,
+            hours = List(hourly.getJSONArray("time").length()) {
+                HourForecast(
+                    time = Instant.ofEpochSecond(hourly.getJSONArray("time").getLong(it)),
+                    temperature = hourly.getJSONArray("temperature_2m").getDouble(it),
+                    condition = WeatherCondition.of(hourly.getJSONArray("weather_code").getInt(it)),
+                    isDay = hourly.getJSONArray("is_day").getInt(it) == 1,
+                )
+            },
+            days = List(daily.getJSONArray("time").length()) {
+                DayForecast(
+                    date = Instant.ofEpochSecond(daily.getJSONArray("time").getLong(it))
+                        .atOffset(offset).toLocalDate(),
+                    high = daily.getJSONArray("temperature_2m_max").getDouble(it),
+                    low = daily.getJSONArray("temperature_2m_min").getDouble(it),
+                    condition = WeatherCondition.of(daily.getJSONArray("weather_code").getInt(it)),
+                )
+            },
+        )
+    }
+
+    private inline fun <T> parse(json: String, read: (JSONObject) -> T): T = try {
+        read(JSONObject(json))
+    } catch (e: JSONException) {
+        throw IOException("Unexpected answer from the weather service", e)
+    } catch (e: DateTimeException) {
+        throw IOException("Unexpected answer from the weather service", e)
+    }
+
+    private fun get(url: String): String {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = 10_000
+        connection.readTimeout = 10_000
+        try {
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                throw IOException("HTTP ${connection.responseCode}")
+            }
+            return connection.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+}

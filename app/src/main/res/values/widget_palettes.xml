@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Roles used by each palette. The unsuffixed colors follow the system theme and are
+         overridden in values-night. system_* colors are resolved when the launcher applies the
+         views, so they also follow the wallpaper. -->
+
+    <color name="widget_wallpaper_container">@color/widget_wallpaper_container_light</color>
+    <color name="widget_wallpaper_container_light">@android:color/system_accent1_100</color>
+    <color name="widget_wallpaper_container_dark">@android:color/system_accent1_700</color>
+    <color name="widget_wallpaper_content">@color/widget_wallpaper_content_light</color>
+    <color name="widget_wallpaper_content_light">@android:color/system_accent1_900</color>
+    <color name="widget_wallpaper_content_dark">@android:color/system_accent1_50</color>
+    <color name="widget_wallpaper_content_variant">@color/widget_wallpaper_content_variant_light</color>
+    <color name="widget_wallpaper_content_variant_light">@android:color/system_accent1_600</color>
+    <color name="widget_wallpaper_content_variant_dark">@android:color/system_accent1_200</color>
+    <color name="widget_wallpaper_accent">@color/widget_wallpaper_accent_light</color>
+    <color name="widget_wallpaper_accent_light">@android:color/system_accent3_600</color>
+    <color name="widget_wallpaper_accent_dark">@android:color/system_accent3_200</color>
+
+    <color name="widget_rose_container">@color/widget_rose_container_light</color>
+    <color name="widget_rose_container_light">#FFD9E2</color>
+    <color name="widget_rose_container_dark">#7B2949</color>
+    <color name="widget_rose_content">@color/widget_rose_content_light</color>
+    <color name="widget_rose_content_light">#3E001D</color>
+    <color name="widget_rose_content_dark">#FFECF0</color>
+    <color name="widget_rose_content_variant">@color/widget_rose_content_variant_light</color>
+    <color name="widget_rose_content_variant_light">#984061</color>
+    <color name="widget_rose_content_variant_dark">#FFB1C8</color>
+    <color name="widget_rose_accent">@color/widget_rose_accent_light</color>
+    <color name="widget_rose_accent_light">#7C5635</color>
+    <color name="widget_rose_accent_dark">#EFBD94</color>
+
+    <color name="widget_forest_container">@color/widget_forest_container_light</color>
+    <color name="widget_forest_container_light">#C9EFC4</color>
+    <color name="widget_forest_container_dark">#235024</color>
+    <color name="widget_forest_content">@color/widget_forest_content_light</color>
+    <color name="widget_forest_content_light">#002106</color>
+    <color name="widget_forest_content_dark">#ECFFE5</color>
+    <color name="widget_forest_content_variant">@color/widget_forest_content_variant_light</color>
+    <color name="widget_forest_content_variant_light">#3A6939</color>
+    <color name="widget_forest_content_variant_dark">#9FD49A</color>
+    <color name="widget_forest_accent">@color/widget_forest_accent_light</color>
+    <color name="widget_forest_accent_light">#38656A</color>
+    <color name="widget_forest_accent_dark">#A0CFD4</color>
+
+    <color name="widget_ocean_container">@color/widget_ocean_container_light</color>
+    <color name="widget_ocean_container_light">#CBE6FF</color>
+    <color name="widget_ocean_container_dark">#054B72</color>
+    <color name="widget_ocean_content">@color/widget_ocean_content_light</color>
+    <color name="widget_ocean_content_light">#001E30</color>
+    <color name="widget_ocean_content_dark">#E8F2FF</color>
+    <color name="widget_ocean_content_variant">@color/widget_ocean_content_variant_light</color>
+    <color name="widget_ocean_content_variant_light">#2B638B</color>
+    <color name="widget_ocean_content_variant_dark">#98CCF9</color>
+    <color name="widget_ocean_accent">@color/widget_ocean_accent_light</color>
+    <color name="widget_ocean_accent_light">#65587B</color>
+    <color name="widget_ocean_accent_dark">#CFC0E8</color>
+
+    <color name="widget_mono_container">@color/widget_mono_container_light</color>
+    <color name="widget_mono_container_light">#FFFFFF</color>
+    <color name="widget_mono_container_dark">#1B1B1B</color>
+    <color name="widget_mono_content">@color/widget_mono_content_light</color>
+    <color name="widget_mono_content_light">#111111</color>
+    <color name="widget_mono_content_dark">#FFFFFF</color>
+    <color name="widget_mono_content_variant">@color/widget_mono_content_variant_light</color>
+    <color name="widget_mono_content_variant_light">#5C5C5C</color>
+    <color name="widget_mono_content_variant_dark">#BDBDBD</color>
+    <color name="widget_mono_accent">@color/widget_mono_accent_light</color>
+    <color name="widget_mono_accent_light">#B3261E</color>
+    <color name="widget_mono_accent_dark">#F2B8B5</color>
+
+    <color name="widget_amber_container">@color/widget_amber_container_light</color>
+    <color name="widget_amber_container_light">#FFDEA6</color>
+    <color name="widget_amber_container_dark">#5C4300</color>
+    <color name="widget_amber_content">@color/widget_amber_content_light</color>
+    <color name="widget_amber_content_light">#271900</color>
+    <color name="widget_amber_content_dark">#FFEFD6</color>
+    <color name="widget_amber_content_variant">@color/widget_amber_content_variant_light</color>
+    <color name="widget_amber_content_variant_light">#7A5900</color>
+    <color name="widget_amber_content_variant_dark">#F5BE48</color>
+    <color name="widget_amber_accent">@color/widget_amber_accent_light</color>
+    <color name="widget_amber_accent_light">#4B6545</color>
+    <color name="widget_amber_accent_dark">#B1CFA8</color>
+
+    <color name="widget_lavender_container">@color/widget_lavender_container_light</color>
+    <color name="widget_lavender_container_light">#E8DEFF</color>
+    <color name="widget_lavender_container_dark">#4C3E76</color>
+    <color name="widget_lavender_content">@color/widget_lavender_content_light</color>
+    <color name="widget_lavender_content_light">#1F1047</color>
+    <color name="widget_lavender_content_dark">#F6EEFF</color>
+    <color name="widget_lavender_content_variant">@color/widget_lavender_content_variant_light</color>
+    <color name="widget_lavender_content_variant_light">#64568F</color>
+    <color name="widget_lavender_content_variant_dark">#CEBDFE</color>
+    <color name="widget_lavender_accent">@color/widget_lavender_accent_light</color>
+    <color name="widget_lavender_accent_light">#7E5260</color>
+    <color name="widget_lavender_accent_dark">#F0B8C8</color>
+</resources>

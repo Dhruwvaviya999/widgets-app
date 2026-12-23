@@ -1,0 +1,148 @@
+package com.example.widgets_app.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+
+/**
+ * Runs when a widget is added, resized, reconfigured, restored or tapped. The time itself is kept
+ * up to date by AnalogClock and TextClock inside the launcher, everything else by [RefreshWorker].
+ */
+abstract class BaseWidgetProvider(private val kind: WidgetKind) : AppWidgetProvider() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action in REDRAW_ACTIONS) {
+            updateWidgets(context, kind)
+        }
+    }
+
+    /** Only draws. Starting work from here can cause an endless loop, see [RefreshWorker]. */
+    override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        appWidgetIds.forEach { updateWidget(context, manager, kind, it) }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        updateWidget(context, manager, kind, appWidgetId)
+    }
+
+    /** The first widget of this kind was added. */
+    override fun onEnabled(context: Context) {
+        if (kind.needsRefresh) RefreshWorker.sync(context)
+    }
+
+    /** The last widget of this kind was removed. */
+    override fun onDisabled(context: Context) {
+        if (kind.needsRefresh) RefreshWorker.sync(context)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        WidgetConfigStore(context).delete(appWidgetIds)
+    }
+
+    override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
+        WidgetConfigStore(context).remap(oldWidgetIds, newWidgetIds)
+        // Backups contain the widgets but not the scheduled work.
+        if (kind.needsRefresh) RefreshWorker.sync(context)
+    }
+
+    companion object {
+        private const val ACTION_REFRESH = "com.example.widgets_app.action.REFRESH"
+
+        private val REDRAW_ACTIONS = setOf(
+            ACTION_REFRESH,
+            // Some texts and their size depend on the language.
+            Intent.ACTION_LOCALE_CHANGED,
+            // Only for widgets that show times. Also sent when the 24-hour setting changes.
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
+
+        /** Redraws all widgets of [kind]. */
+        fun refreshIntent(context: Context, kind: WidgetKind): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, kind.provider).setAction(ACTION_REFRESH),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+    }
+}
+
+class AnalogClockWidgetProvider : BaseWidgetProvider(WidgetKind.ANALOG_CLOCK)
+
+class DigitalClockWidgetProvider : BaseWidgetProvider(WidgetKind.DIGITAL_CLOCK)
+
+class DateWidgetProvider : BaseWidgetProvider(WidgetKind.DATE)
+
+class BatteryWidgetProvider : BaseWidgetProvider(WidgetKind.BATTERY)
+
+class WeatherWidgetProvider : BaseWidgetProvider(WidgetKind.WEATHER)
+
+class ForecastWidgetProvider : BaseWidgetProvider(WidgetKind.FORECAST)
+
+class GlanceWidgetProvider : BaseWidgetProvider(WidgetKind.GLANCE)
+
+class CalendarWidgetProvider : BaseWidgetProvider(WidgetKind.CALENDAR)
+
+class NotesWidgetProvider : BaseWidgetProvider(WidgetKind.NOTES) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_TOGGLE) return
+        val appWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
+        )
+        if (WidgetKind.of(context, appWidgetId) != WidgetKind.NOTES) return
+        toggle(context, appWidgetId, index = intent.getIntExtra(EXTRA_ITEM, -1))
+    }
+
+    private fun toggle(context: Context, appWidgetId: Int, index: Int) {
+        val store = WidgetConfigStore(context)
+        val config = store.load(WidgetKind.NOTES, appWidgetId)
+        val content = config.content as WidgetContent.Notes
+        if (!content.isChecklist || index !in content.items.indices) return
+        val items = content.items.mapIndexed { i, item ->
+            if (i == index) item.copy(isChecked = !item.isChecked) else item
+        }
+        store.save(appWidgetId, config.copy(content = content.copy(items = items)))
+        updateWidget(
+            context, AppWidgetManager.getInstance(context), WidgetKind.NOTES, appWidgetId,
+        )
+    }
+
+    companion object {
+        /** Which note was tapped, added by its row in the list. */
+        const val EXTRA_ITEM = "item"
+        private const val ACTION_TOGGLE = "com.example.widgets_app.action.TOGGLE_NOTE"
+
+        fun toggleIntent(context: Context, appWidgetId: Int): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                appWidgetId,
+                Intent(context, NotesWidgetProvider::class.java)
+                    .setAction(ACTION_TOGGLE)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+                // Mutable because the rows add EXTRA_ITEM to it.
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+            )
+    }
+}
+
+class PhotoWidgetProvider : BaseWidgetProvider(WidgetKind.PHOTO) {
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        val store = WidgetConfigStore(context)
+        val photos = appWidgetIds.toList().mapNotNull { store.load(WidgetKind.PHOTO, it).photo }
+        super.onDeleted(context, appWidgetIds)
+        PhotoStore.deleteUnused(context, photos)
+    }
+}

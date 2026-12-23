@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown by the photo widget in the gallery and the widget picker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFF9D9B8"
+        android:pathData="M0,0h100v100h-100z" />
+    <path
+        android:fillColor="#FFFBE9D3"
+        android:pathData="M0,0h100v26h-100z" />
+    <path
+        android:fillColor="#FFEF8354"
+        android:pathData="M66,38m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+    <path
+        android:fillColor="#FFA9B8C9"
+        android:pathData="M0,58L22,36L40,54L58,42L82,60L100,50V100H0z" />
+    <path
+        android:fillColor="#FF6F87A3"
+        android:pathData="M0,72C18,58 34,60 52,68C70,76 86,66 100,62V100H0z" />
+    <path
+        android:fillColor="#FF3D5A73"
+        android:pathData="M0,86C20,74 44,78 62,83C78,87 90,84 100,80V100H0z" />
+</vector>

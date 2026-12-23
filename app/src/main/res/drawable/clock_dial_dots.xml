@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hour markers. Same 400dp size as the hands so they scale together. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="400"
+    android:viewportHeight="400">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M192.00,16.00a8,8 0,1 1,16 0a8,8 0,1 1,-16 0zM287.00,40.65a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM354.35,108.00a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM376.00,200.00a8,8 0,1 1,16 0a8,8 0,1 1,-16 0zM354.35,292.00a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM287.00,359.35a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM192.00,384.00a8,8 0,1 1,16 0a8,8 0,1 1,-16 0zM103.00,359.35a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM35.65,292.00a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM8.00,200.00a8,8 0,1 1,16 0a8,8 0,1 1,-16 0zM35.65,108.00a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM103.00,40.65a5,5 0,1 1,10 0a5,5 0,1 1,-10 0z" />
+</vector>

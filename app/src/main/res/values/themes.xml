@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Widgetsapp" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- DeviceDefault picks up the device's own font (Google Sans on Pixel). -->
+    <style name="Theme.Widgetsapp.Widget" parent="android:Theme.DeviceDefault.DayNight" />
+
+    <style name="WidgetText" parent="android:TextAppearance.DeviceDefault.Large">
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+</resources>

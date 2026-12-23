@@ -1,0 +1,71 @@
+package com.example.widgets_app.widget
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class WidgetConfigTest {
+    @Test
+    fun everyFieldSurvivesJson() {
+        val weather = WidgetContent.Weather(
+            City("São Paulo", -23.5475, -46.63611, isMyLocation = true), TemperatureUnit.FAHRENHEIT,
+        )
+        val contents = mapOf(
+            WidgetKind.ANALOG_CLOCK to WidgetContent.AnalogClock(
+                showSecondHand = true, showHourMarkers = true,
+            ),
+            WidgetKind.DIGITAL_CLOCK to WidgetContent.DigitalClock(HourFormat.H24),
+            WidgetKind.DATE to WidgetContent.Date(WeekdayStyle.FULL),
+            WidgetKind.BATTERY to WidgetContent.Battery(showBluetooth = true),
+            WidgetKind.WEATHER to weather,
+            WidgetKind.FORECAST to weather,
+            WidgetKind.GLANCE to weather,
+            WidgetKind.CALENDAR to WidgetContent.Calendar(),
+            WidgetKind.NOTES to WidgetContent.Notes(
+                title = "Say \"hi\"",
+                items = listOf(NoteItem("Milk\nand eggs", isChecked = true), NoteItem("日本")),
+                isChecklist = true,
+            ),
+            WidgetKind.PHOTO to WidgetContent.Photo("a.webp"),
+        )
+        assertEquals(WidgetKind.entries.toSet(), contents.keys)
+        contents.forEach { (kind, content) ->
+            val config = WidgetConfig(
+                palette = WidgetPalette.OCEAN,
+                mode = ColorMode.DARK,
+                shape = WidgetShape.ROUNDED_RECTANGLE,
+                cornerRadiusDp = 7,
+                backgroundOpacity = 42,
+                content = content,
+            )
+            assertEquals(config, WidgetConfig.fromJson(kind, config.toJson()))
+        }
+    }
+
+    @Test
+    fun missingOrBrokenJsonGivesTheDefaults() {
+        WidgetKind.entries.forEach { kind ->
+            listOf(null, "", "not json", "{}").forEach {
+                assertEquals(kind.defaultConfig, WidgetConfig.fromJson(kind, it))
+            }
+        }
+    }
+
+    @Test
+    fun unknownAndOutOfRangeValuesAreRepaired() {
+        val json = """{"palette":"GONE","shape":"PILL","cornerRadiusDp":9999,"backgroundOpacity":-5}"""
+        val expected = WidgetKind.DATE.defaultConfig.copy(
+            shape = WidgetShape.PILL,
+            cornerRadiusDp = WidgetConfig.MAX_CORNER_RADIUS_DP,
+            backgroundOpacity = 0,
+        )
+        assertEquals(expected, WidgetConfig.fromJson(WidgetKind.DATE, json))
+    }
+
+    @Test
+    fun palettesFromOlderVersionsBecomeTheWallpaperPalette() {
+        listOf("PRIMARY", "SECONDARY", "TERTIARY", "VIVID", "NEUTRAL").forEach {
+            val config = WidgetConfig.fromJson(WidgetKind.DATE, """{"palette":"$it"}""")
+            assertEquals(WidgetPalette.WALLPAPER, config.palette)
+        }
+    }
+}

@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">widgets-app</string>
+
+    <string name="widget_analog_clock">Analog clock</string>
+    <string name="widget_analog_clock_description">Clock hands on a Material shape</string>
+    <string name="widget_digital_clock">Digital clock</string>
+    <string name="widget_digital_clock_description">Hours stacked above minutes</string>
+    <string name="widget_date">Date</string>
+    <string name="widget_date_description">Weekday and day of the month</string>
+
+    <string name="widget_battery">Battery</string>
+    <string name="widget_battery_description">Phone and Bluetooth device levels</string>
+    <string name="widget_weather">Weather compact</string>
+    <string name="widget_weather_description">Current temperature on a Material shape</string>
+    <string name="widget_forecast">Weather forecast</string>
+    <string name="widget_forecast_description">Now, the next hours and days</string>
+    <string name="widget_glance">At a Glance</string>
+    <string name="widget_glance_description">Date and weather on your wallpaper</string>
+
+    <string name="widget_calendar">Calendar</string>
+    <string name="widget_calendar_description">Your events of the next 7 days</string>
+    <string name="widget_notes">Notes</string>
+    <string name="widget_notes_description">Short notes or a checklist</string>
+    <string name="widget_photo">Photo</string>
+    <string name="widget_photo_description">Your picture in a Material shape</string>
+
+    <string name="battery_percent">%1$d%%</string>
+    <string name="battery_charging">Charging</string>
+    <string name="option_bluetooth">Bluetooth devices</string>
+    <string name="bluetooth_hint">Shows connected devices that report their battery level.</string>
+    <string name="bluetooth_denied">To show Bluetooth devices, allow \"Nearby devices\" for this app in the system settings.</string>
+
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_thunder">Thunderstorm</string>
+    <string name="weather_credit">Weather data by Open-Meteo.com</string>
+
+    <string name="weather_now">Now</string>
+    <string name="weather_none">No weather yet</string>
+    <string name="weather_updated">Updated %1$s</string>
+
+    <string name="my_location">My location</string>
+    <string name="location_use">Use my location</string>
+    <string name="location_searching">Finding your location…</string>
+    <string name="location_failed">Couldn\'t find your location. Turn on location, or type a city.</string>
+    <string name="location_denied">Location isn\'t allowed for this app. You can type a city instead.</string>
+
+    <string name="section_city">City</string>
+    <string name="city_choose">Choose a city</string>
+    <string name="city_search">Type a city name</string>
+    <string name="city_searching">Searching…</string>
+    <string name="city_loading">Loading the weather…</string>
+    <string name="city_not_found">No city found with that name</string>
+    <string name="city_search_failed">Couldn\'t search. Check your internet connection.</string>
+    <string name="city_weather_failed">Couldn\'t load the weather. The widget will try again later.</string>
+    <string name="section_unit">Temperature</string>
+    <string name="unit_system">System</string>
+    <string name="unit_celsius">°C</string>
+    <string name="unit_fahrenheit">°F</string>
+
+    <string name="calendar_allow">Tap to allow calendar</string>
+    <string name="calendar_empty">No events in the next 7 days</string>
+    <string name="calendar_no_app">No calendar app found</string>
+    <string name="calendar_hint">Shows the events of all calendars that are visible in your calendar app.</string>
+    <string name="calendar_needed">The widget needs to read your calendar to show your events. They stay on this phone.</string>
+    <string name="calendar_denied">Calendar isn\'t allowed for this app. You can allow it in the system settings.</string>
+    <string name="calendar_allow_button">Allow calendar</string>
+    <string name="open_settings">Open settings</string>
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="event_all_day">All day</string>
+    <string name="event_no_title">(No title)</string>
+
+    <string name="notes_empty">Tap to add notes</string>
+    <string name="note_example">Buy milk</string>
+    <string name="note_done">Done</string>
+    <string name="note_open">Not done</string>
+    <string name="notes_title_label">Title</string>
+    <string name="notes_item_label">Note %1$d</string>
+    <string name="notes_add">Add note</string>
+    <string name="notes_remove">Remove</string>
+    <string name="option_checklist">Checklist</string>
+    <string name="section_notes">Notes</string>
+
+    <string name="photo_choose">Choose a photo</string>
+    <string name="photo_change">Choose another photo</string>
+    <string name="photo_loading">Loading the photo…</string>
+    <string name="photo_failed">Couldn\'t open this photo. Try another one.</string>
+
+    <string name="tab_gallery">Gallery</string>
+    <string name="tab_placed">Placed</string>
+    <string name="gallery_title">Widgets</string>
+    <string name="placed_title">On your home screen</string>
+    <string name="placed_empty">No widgets on your home screen yet. Pick one in the gallery to add it.</string>
+    <string name="action_back">Back</string>
+    <string name="action_add">Add to home screen</string>
+    <string name="action_save">Save</string>
+    <string name="pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen and choose Widgets instead.</string>
+
+    <string name="section_colors">Colors</string>
+    <string name="section_theme">Theme</string>
+    <string name="section_shape">Shape</string>
+    <string name="corner_radius_value">Corner radius: %1$d dp</string>
+    <string name="photo_opacity_value">Opacity: %1$d%%</string>
+    <string name="opacity_value">Background opacity: %1$d%%</string>
+    <string name="section_hour_format">Hour format</string>
+    <string name="section_weekday">Weekday</string>
+    <string name="option_second_hand">Second hand</string>
+    <string name="option_hour_markers">Hour markers</string>
+
+    <string name="section_text">Text</string>
+    <string name="text_dark">Dark text</string>
+    <string name="text_light">Light text</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="hour_format_system">System</string>
+    <string name="hour_format_12">12-hour</string>
+    <string name="hour_format_24">24-hour</string>
+    <string name="weekday_short">Short</string>
+    <string name="weekday_full">Full</string>
+
+    <string name="palette_wallpaper">Wallpaper</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_amber">Amber</string>
+    <string name="palette_lavender">Lavender</string>
+    <string name="palette_forest">Forest</string>
+    <string name="palette_ocean">Ocean</string>
+    <string name="palette_mono">Mono</string>
+
+    <string name="shape_rounded_rectangle">Rounded rectangle</string>
+    <string name="shape_circle">Circle</string>
+    <string name="shape_square">Square</string>
+    <string name="shape_pill">Pill</string>
+    <string name="shape_oval">Oval</string>
+    <string name="shape_cookie4">4-sided cookie</string>
+    <string name="shape_cookie6">6-sided cookie</string>
+    <string name="shape_cookie7">7-sided cookie</string>
+    <string name="shape_cookie9">9-sided cookie</string>
+    <string name="shape_cookie12">12-sided cookie</string>
+    <string name="shape_clover4">4-leaf clover</string>
+    <string name="shape_clover8">8-leaf clover</string>
+    <string name="shape_sunny">Sunny</string>
+    <string name="shape_very_sunny">Very sunny</string>
+    <string name="shape_flower">Flower</string>
+    <string name="shape_soft_burst">Soft burst</string>
+    <string name="shape_puffy">Puffy</string>
+    <string name="shape_pentagon">Pentagon</string>
+    <string name="shape_gem">Gem</string>
+    <string name="shape_arch">Arch</string>
+    <string name="shape_ghostish">Ghost</string>
+</resources>
