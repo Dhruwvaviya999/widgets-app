@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A number inside of a ring that fills up until the goal.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_shape_placeholder"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <ImageView
+        android:id="@+id/widget_ring_track"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_shape_placeholder"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <ImageView
+        android:id="@+id/widget_ring_level"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_shape_placeholder"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_counter_title"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:text="@string/widget_counter"
+            android:textColor="@color/widget_wallpaper_highlight"
+            android:textSize="13dp" />
+
+        <TextView
+            android:id="@+id/widget_counter_count"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="5"
+            android:textColor="@color/widget_wallpaper_content"
+            android:textSize="44dp" />
+
+        <TextView
+            android:id="@+id/widget_counter_goal"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/counter_preview"
+            android:textColor="@color/widget_wallpaper_content_variant"
+            android:textSize="13dp" />
+    </LinearLayout>
+</FrameLayout>

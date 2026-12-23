@@ -5,9 +5,14 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.min
 
 /**
  * Drawings made of a [WidgetShape], to be tinted by the launcher. They only have an alpha channel,
@@ -18,7 +23,15 @@ internal object Masks {
     /** Of the ring around the battery level, compared with the whole shape. */
     const val RING_HOLE = 0.62f
     private const val TRACK_ALPHA = 0x40
-    private val cache = LruCache<String, Bitmap>(12)
+    private const val MOON_NIGHT_ALPHA = 0x30
+    private const val CRATER_ALPHA = 0x2C
+    private const val DOT_CELL = 28
+    /** Where the craters are and how large, compared with the radius of the moon. */
+    private val CRATERS = listOf(
+        Triple(-0.35f, -0.4f, 0.22f), Triple(0.3f, -0.55f, 0.12f), Triple(0.45f, 0.05f, 0.18f),
+        Triple(-0.1f, 0.15f, 0.13f), Triple(-0.55f, 0.25f, 0.14f), Triple(0.12f, 0.6f, 0.2f),
+    )
+    private val cache = LruCache<String, Bitmap>(20)
 
     /** The part of the ring that is filled at [percent], clockwise from the top. */
     fun ringLevel(shape: WidgetShape, percent: Int): Bitmap = mask("ring $shape $percent") { canvas, paint ->
@@ -61,6 +74,60 @@ internal object Masks {
         }
     }
 
+    /** The lit part of the moon is opaque and the rest pale. */
+    fun moon(phase: MoonPhase): Bitmap {
+        // Steps too small to see, to draw it only a few times a day.
+        val degrees = (phase.degrees / 2).toInt() * 2
+        return mask("moon $degrees") { canvas, paint ->
+            val center = SIDE / 2f
+            val radius = 0.98f * center
+            val disc = RectF(center - radius, center - radius, center + radius, center + radius)
+            paint.alpha = MOON_NIGHT_ALPHA
+            canvas.drawOval(disc, paint)
+
+            // From the top along the bright edge to the bottom, and back along the border of the
+            // night: half an ellipse, which bulges to the bright side before the half moon.
+            val across = radius * cos(Math.toRadians(degrees.toDouble())).toFloat()
+            val border = RectF(center - abs(across), disc.top, center + abs(across), disc.bottom)
+            val lit = Path().apply {
+                arcTo(disc, -90f, 180f)
+                arcTo(border, 90f, if (across > 0) -180f else 180f)
+                close()
+            }
+            // The other side is lit while the moon is waning.
+            if (degrees > 180) lit.transform(Matrix().apply { setScale(-1f, 1f, center, center) })
+            paint.alpha = 0xFF
+            canvas.drawPath(lit, paint)
+
+            paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+            paint.alpha = CRATER_ALPHA
+            for ((x, y, size) in CRATERS) {
+                canvas.drawCircle(center + x * radius, center + y * radius, size * radius, paint)
+            }
+        }
+    }
+
+    /**
+     * [count] dots in rows, filling a space [aspect] times as wide as high. Those before [current]
+     * are opaque and the later ones pale, and [current] itself is larger.
+     */
+    fun dots(count: Int, current: Int, aspect: Float): Bitmap {
+        fun rows(columns: Int) = (count + columns - 1) / columns
+        val columns = (7..60).maxBy { min(aspect / it, 1f / rows(it)) }
+        val key = "dots $count $current $columns"
+        return mask(key, columns * DOT_CELL, rows(columns) * DOT_CELL) { canvas, paint ->
+            for (index in 0 until count) {
+                paint.alpha = if (index < current) 0xFF else TRACK_ALPHA
+                canvas.drawCircle(
+                    (index % columns + 0.5f) * DOT_CELL,
+                    (index / columns + 0.5f) * DOT_CELL,
+                    DOT_CELL * if (index == current - 1) 0.5f else 0.33f,
+                    paint,
+                )
+            }
+        }
+    }
+
     private fun ring(shape: WidgetShape): Path =
         shape.path(SIDE).apply { op(shape.path(SIDE, RING_HOLE), Path.Op.DIFFERENCE) }
 
@@ -69,8 +136,10 @@ internal object Masks {
         transform(Matrix().apply { setScale(scale, scale, side / 2f, side / 2f) })
     }
 
-    private inline fun mask(key: String, draw: (Canvas, Paint) -> Unit): Bitmap =
-        cache[key] ?: createBitmap(SIDE, SIDE, Bitmap.Config.ALPHA_8).also {
+    private inline fun mask(
+        key: String, width: Int = SIDE, height: Int = SIDE, draw: (Canvas, Paint) -> Unit,
+    ): Bitmap =
+        cache[key] ?: createBitmap(width, height, Bitmap.Config.ALPHA_8).also {
             draw(Canvas(it), Paint(Paint.ANTI_ALIAS_FLAG))
             cache.put(key, it)
         }

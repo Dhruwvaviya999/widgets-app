@@ -1,5 +1,6 @@
 package com.example.widgets_app.widget
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -39,6 +40,18 @@ class WidgetConfigTest {
             WidgetKind.MONTH to WidgetContent.Plain,
             WidgetKind.CONTACT to WidgetContent.Contact("Alex", "+91 123"),
             WidgetKind.APP to WidgetContent.App("a.b/a.b.C"),
+            WidgetKind.WORLD_CLOCK to WidgetContent.WorldClock(listOf("Asia/Kolkata"), HourFormat.H12),
+            WidgetKind.ALARM to WidgetContent.Alarm(),
+            WidgetKind.MOON to WidgetContent.Plain,
+            WidgetKind.RAIN to weather,
+            WidgetKind.COUNTDOWN to WidgetContent.Countdown("Goa", LocalDate.of(2027, 2, 3), true),
+            WidgetKind.YEAR to WidgetContent.Plain,
+            WidgetKind.COUNTER to WidgetContent.Counter(
+                "Water", goal = 5, count = 7, day = LocalDate.of(2026, 12, 23), resetsDaily = false,
+            ),
+            WidgetKind.QUOTE to WidgetContent.Quote("One\ntwo", "Me", QuoteFont.SCRIPT),
+            WidgetKind.TORCH to WidgetContent.Plain,
+            WidgetKind.BUTTONS to WidgetContent.Plain,
         )
         assertEquals(WidgetKind.entries.toSet(), contents.keys)
         contents.forEach { (kind, content) ->

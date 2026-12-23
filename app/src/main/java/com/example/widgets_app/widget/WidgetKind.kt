@@ -7,6 +7,7 @@ import android.util.SizeF
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import com.example.widgets_app.R
+import java.time.LocalDate
 
 enum class WidgetGroup(@get:StringRes val title: Int) {
     CLOCK(R.string.group_clock),
@@ -403,6 +404,167 @@ enum class WidgetKind(
         hasShapes = false,
         defaultWidthDp = 180f,
         defaultHeightDp = 72f,
+    ),
+    WORLD_CLOCK(
+        title = R.string.widget_world_clock,
+        description = R.string.widget_world_clock_description,
+        layout = R.layout.widget_world_clock,
+        provider = WorldClockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.WorldClock(),
+        ),
+        group = WidgetGroup.CLOCK,
+        hasShapes = false,
+        defaultWidthDp = 240f,
+        defaultHeightDp = 160f,
+    ),
+    ALARM(
+        title = R.string.widget_alarm,
+        description = R.string.widget_alarm_description,
+        layout = R.layout.widget_badge,
+        provider = AlarmWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Alarm(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Alarm(isSample = true),
+        ),
+        group = WidgetGroup.CLOCK,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 180f,
+        defaultHeightDp = 72f,
+    ),
+    MOON(
+        title = R.string.widget_moon,
+        description = R.string.widget_moon_description,
+        layout = R.layout.widget_moon,
+        provider = MoonWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.COOKIE_12,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.WEATHER,
+        needsRefresh = true,
+    ),
+    RAIN(
+        title = R.string.widget_rain,
+        description = R.string.widget_rain_description,
+        layout = R.layout.widget_rain,
+        provider = RainWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(City.SAMPLE),
+        ),
+        group = WidgetGroup.WEATHER,
+        hasShapes = false,
+        needsRefresh = true,
+    ),
+    COUNTDOWN(
+        title = R.string.widget_countdown,
+        description = R.string.widget_countdown_description,
+        layout = R.layout.widget_countdown,
+        provider = CountdownWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.CLOVER_8,
+            content = WidgetContent.Countdown(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.CLOVER_8,
+            content = WidgetContent.Countdown(
+                title = "New Year", date = LocalDate.of(2000, 1, 1), repeatsYearly = true,
+            ),
+        ),
+        group = WidgetGroup.PLANNING,
+        needsRefresh = true,
+    ),
+    YEAR(
+        title = R.string.widget_year,
+        description = R.string.widget_year_description,
+        layout = R.layout.widget_year,
+        provider = YearWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.PLANNING,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 240f,
+        defaultHeightDp = 160f,
+    ),
+    COUNTER(
+        title = R.string.widget_counter,
+        description = R.string.widget_counter_description,
+        layout = R.layout.widget_counter,
+        provider = CounterWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.COOKIE_9,
+            content = WidgetContent.Counter(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.COOKIE_9,
+            content = WidgetContent.Counter(
+                title = "Water", count = 5, resetsDaily = false,
+            ),
+        ),
+        group = WidgetGroup.PLANNING,
+        needsRefresh = true,
+    ),
+    QUOTE(
+        title = R.string.widget_quote,
+        description = R.string.widget_quote_description,
+        layout = R.layout.widget_quote,
+        provider = QuoteWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Quote(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Quote("Small steps, every day.", font = QuoteFont.SERIF),
+        ),
+        group = WidgetGroup.PLANNING,
+        hasShapes = false,
+        defaultWidthDp = 240f,
+        defaultHeightDp = 150f,
+    ),
+    TORCH(
+        title = R.string.widget_torch,
+        description = R.string.widget_torch_description,
+        layout = R.layout.widget_torch,
+        provider = TorchWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.SUNNY,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        defaultWidthDp = 110f,
+        defaultHeightDp = 110f,
+    ),
+    BUTTONS(
+        title = R.string.widget_buttons,
+        description = R.string.widget_buttons_description,
+        layout = R.layout.widget_buttons,
+        provider = ButtonsWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        hasShapes = false,
+        defaultWidthDp = 240f,
+        defaultHeightDp = 80f,
     );
 
     val defaultSize get() = SizeF(defaultWidthDp, defaultHeightDp)

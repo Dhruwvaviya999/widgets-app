@@ -86,8 +86,14 @@ data class HourForecast(
     val temperature: Double,
     val condition: WeatherCondition,
     val isDay: Boolean,
-    /** Null if the report was saved by an older version of the app. */
+    /** This and the rest are null if the report was saved by an older version of the app. */
     val uvIndex: Double? = null,
+    /** In percent. */
+    val rainChance: Int? = null,
+    /** In km/h. */
+    val windSpeed: Double? = null,
+    /** Where the wind comes from, in degrees clockwise from the north. */
+    val windDirection: Int? = null,
 )
 
 data class DayForecast(
@@ -158,6 +164,7 @@ data class WeatherReport(
                     val temperature = 22.0 + listOf(0, 1, 2, 2, 1, -1)[it % 6]
                     HourForecast(
                         hour.plus(it.toLong(), ChronoUnit.HOURS), temperature, conditions[it % 6], true, 6.0,
+                        rainChance = 40, windSpeed = 14.0, windDirection = 225,
                     )
                 },
                 days = List(7) {
@@ -235,6 +242,7 @@ object WeatherApi {
             "?latitude=${city.latitude}&longitude=${city.longitude}" +
             "&current=temperature_2m,weather_code,is_day" +
             "&hourly=temperature_2m,weather_code,is_day,uv_index" +
+            ",precipitation_probability,wind_speed_10m,wind_direction_10m" +
             "&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset" +
             "&timezone=auto&timeformat=unixtime&forecast_days=7&forecast_hours=48",
     )
@@ -280,7 +288,10 @@ object WeatherApi {
                     temperature = hourly.getJSONArray("temperature_2m").getDouble(it),
                     condition = WeatherCondition.of(hourly.getJSONArray("weather_code").getInt(it)),
                     isDay = hourly.getJSONArray("is_day").getInt(it) == 1,
-                    uvIndex = hourly.optJSONArray("uv_index")?.optDouble(it)?.takeIf(Double::isFinite),
+                    uvIndex = hourly.optNumber("uv_index", it),
+                    rainChance = hourly.optNumber("precipitation_probability", it)?.roundToInt(),
+                    windSpeed = hourly.optNumber("wind_speed_10m", it),
+                    windDirection = hourly.optNumber("wind_direction_10m", it)?.roundToInt(),
                 )
             },
             days = List(daily.getJSONArray("time").length()) {
@@ -300,6 +311,9 @@ object WeatherApi {
             },
         )
     }
+
+    private fun JSONObject.optNumber(name: String, index: Int): Double? =
+        optJSONArray(name)?.optDouble(index)?.takeIf(Double::isFinite)
 
     private fun JSONObject.optTime(name: String, index: Int): Instant? =
         optJSONArray(name)?.optLong(index)?.takeIf { it > 0 }?.let(Instant::ofEpochSecond)

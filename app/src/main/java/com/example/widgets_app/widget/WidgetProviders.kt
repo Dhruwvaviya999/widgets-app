@@ -1,11 +1,13 @@
 package com.example.widgets_app.widget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import java.time.LocalDate
 
 /**
  * Runs when a widget is added, resized, reconfigured, restored or tapped. The time itself is kept
@@ -64,6 +66,8 @@ abstract class BaseWidgetProvider(private val kind: WidgetKind) : AppWidgetProvi
             // Only for widgets that show times. Also sent when the 24-hour setting changes.
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            // Only for the next alarm.
+            AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED,
         )
 
         /** Redraws all widgets of [kind]. */
@@ -118,6 +122,58 @@ class MonthWidgetProvider : BaseWidgetProvider(WidgetKind.MONTH)
 class ContactWidgetProvider : BaseWidgetProvider(WidgetKind.CONTACT)
 
 class AppWidgetProvider : BaseWidgetProvider(WidgetKind.APP)
+
+class WorldClockWidgetProvider : BaseWidgetProvider(WidgetKind.WORLD_CLOCK)
+
+class AlarmWidgetProvider : BaseWidgetProvider(WidgetKind.ALARM)
+
+class CountdownWidgetProvider : BaseWidgetProvider(WidgetKind.COUNTDOWN)
+
+class YearWidgetProvider : BaseWidgetProvider(WidgetKind.YEAR)
+
+class MoonWidgetProvider : BaseWidgetProvider(WidgetKind.MOON)
+
+class RainWidgetProvider : BaseWidgetProvider(WidgetKind.RAIN)
+
+class TorchWidgetProvider : BaseWidgetProvider(WidgetKind.TORCH)
+
+class QuoteWidgetProvider : BaseWidgetProvider(WidgetKind.QUOTE)
+
+class ButtonsWidgetProvider : BaseWidgetProvider(WidgetKind.BUTTONS)
+
+class CounterWidgetProvider : BaseWidgetProvider(WidgetKind.COUNTER) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_ADD) return
+        val appWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
+        )
+        if (WidgetKind.of(context, appWidgetId) != WidgetKind.COUNTER) return
+        val store = WidgetConfigStore(context)
+        val config = store.load(WidgetKind.COUNTER, appWidgetId)
+        val content = config.content as WidgetContent.Counter
+        val today = LocalDate.now()
+        val added = content.withCount(content.countOn(today) + 1, today)
+        store.save(appWidgetId, config.copy(content = added))
+        updateWidget(
+            context, AppWidgetManager.getInstance(context), WidgetKind.COUNTER, appWidgetId,
+        )
+    }
+
+    companion object {
+        private const val ACTION_ADD = "com.example.widgets_app.action.ADD_TO_COUNTER"
+
+        fun addIntent(context: Context, appWidgetId: Int): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            appWidgetId,
+            Intent(context, CounterWidgetProvider::class.java)
+                .setAction(ACTION_ADD)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+}
 
 class NotesWidgetProvider : BaseWidgetProvider(WidgetKind.NOTES) {
 

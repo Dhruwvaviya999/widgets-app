@@ -15,7 +15,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
- * Redraws the battery, device, weather and calendar widgets every 15 minutes. The other widgets
+ * Redraws the widgets that show the battery, the weather, events or the date every 15 minutes. The other widgets
  * never need it. Changes in the calendar are shown sooner by [CalendarWorker].
  *
  * There is only this one periodic job. Don't enqueue one-time work from onUpdate: when WorkManager

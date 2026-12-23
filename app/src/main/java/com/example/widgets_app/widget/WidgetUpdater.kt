@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
 import com.example.widgets_app.R
 import com.example.widgets_app.ui.OpenCalendarActivity
+import com.example.widgets_app.ui.QuickButtonActivity
 import com.example.widgets_app.ui.WidgetConfigActivity
 
 fun updateWidget(
@@ -45,8 +46,15 @@ private fun RemoteViews.bindClicks(
         is WidgetContent.Battery, is WidgetContent.Device ->
             BaseWidgetProvider.refreshIntent(context, kind)
         is WidgetContent.Plain ->
-            if (kind == WidgetKind.MONTH) OpenCalendarActivity.pendingIntent(context)
-            else BaseWidgetProvider.refreshIntent(context, kind)
+            when (kind) {
+                WidgetKind.MONTH -> OpenCalendarActivity.pendingIntent(context)
+                WidgetKind.TORCH -> Torch.toggleIntent(context)
+                WidgetKind.BUTTONS -> null // Only the buttons themselves.
+                else -> BaseWidgetProvider.refreshIntent(context, kind)
+            }
+        is WidgetContent.Alarm ->
+            NextAlarm.read(context)?.open ?: BaseWidgetProvider.refreshIntent(context, kind)
+        is WidgetContent.Counter -> CounterWidgetProvider.addIntent(context, appWidgetId)
         // Opens the phone app with the number. Only the user can start the call.
         is WidgetContent.Contact -> if (content.number.isBlank()) editor else openIntent(
             context, appWidgetId, Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", content.number, null)),
@@ -57,11 +65,18 @@ private fun RemoteViews.bindClicks(
         // The editor asks for the permission.
         is WidgetContent.Calendar ->
             if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
-        is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo -> editor
-        is WidgetContent.AnalogClock, is WidgetContent.DigitalClock, is WidgetContent.Date -> null
+        is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo,
+        is WidgetContent.Countdown, is WidgetContent.Quote -> editor
+        is WidgetContent.AnalogClock, is WidgetContent.DigitalClock, is WidgetContent.Date,
+        is WidgetContent.WorldClock -> null
     }
     setOnClickPendingIntent(android.R.id.background, onClick)
 
+    if (kind == WidgetKind.BUTTONS) {
+        for (button in QuickButton.entries) {
+            setOnClickPendingIntent(button.id, QuickButtonActivity.pendingIntent(context, button))
+        }
+    }
     // The rows of a list add which one of them was tapped.
     if (content is WidgetContent.Calendar) {
         setPendingIntentTemplate(

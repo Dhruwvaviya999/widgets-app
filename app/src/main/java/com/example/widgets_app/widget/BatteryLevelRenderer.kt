@@ -4,12 +4,29 @@ import android.content.Context
 import android.util.SizeF
 import android.util.TypedValue.COMPLEX_UNIT_DIP
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
 import com.example.widgets_app.R
 import kotlin.math.min
 
 private const val FULL = 100
 
-/** A ring in the shape of the widget, around the level of the phone. */
+/** A ring in the shape of the widget. Returns the diameter in dp of the space inside of it. */
+internal fun RemoteViews.bindRing(
+    config: WidgetConfig,
+    colors: PaletteColors,
+    size: SizeF,
+    percent: Int,
+    @ColorRes color: Int = colors.highlight,
+): Float {
+    val shape = config.shape.takeIf { it != WidgetShape.ROUNDED_RECTANGLE } ?: WidgetShape.CIRCLE
+    setImageViewBitmap(R.id.widget_ring_track, Masks.ringTrack(shape))
+    setColorStateList(R.id.widget_ring_track, "setImageTintList", colors.contentVariant)
+    setImageViewBitmap(R.id.widget_ring_level, Masks.ringLevel(shape, percent))
+    setColorStateList(R.id.widget_ring_level, "setImageTintList", color)
+    return Masks.RING_HOLE * shape.innerDiameter * min(size.width, size.height)
+}
+
+/** A ring around the level of the phone. */
 internal fun RemoteViews.bindBatteryRing(
     context: Context,
     config: WidgetConfig,
@@ -18,17 +35,9 @@ internal fun RemoteViews.bindBatteryRing(
 ) {
     val battery = readBatteries(context, includeBluetooth = false).firstOrNull()
     val percent = battery?.percent ?: 0
-    val shape = config.shape.takeIf { it != WidgetShape.ROUNDED_RECTANGLE } ?: WidgetShape.CIRCLE
-    setImageViewBitmap(R.id.widget_ring_track, Masks.ringTrack(shape))
-    setColorStateList(R.id.widget_ring_track, "setImageTintList", colors.contentVariant)
-    setImageViewBitmap(R.id.widget_ring_level, Masks.ringLevel(shape, percent))
-    setColorStateList(
-        R.id.widget_ring_level,
-        "setImageTintList",
-        if (battery?.isLow == true) colors.accent else colors.highlight,
+    val hole = bindRing(
+        config, colors, size, percent, if (battery?.isLow == true) colors.accent else colors.highlight,
     )
-
-    val hole = Masks.RING_HOLE * shape.innerDiameter * min(size.width, size.height)
     val text = battery?.let { context.getString(R.string.battery_percent, it.percent) } ?: "–"
     setText(
         R.id.widget_ring_text, text, 0.86f * hole / textWidthEm("100%"), colors.content,

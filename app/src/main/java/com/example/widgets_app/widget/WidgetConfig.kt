@@ -1,5 +1,7 @@
 package com.example.widgets_app.widget
 
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -54,6 +56,50 @@ sealed interface WidgetContent {
 
     /** [component] is the activity to open, or [AppShortcut.SAMPLE]. */
     data class App(val component: String? = null) : WidgetContent
+
+    /** [zones] are the ids of time zones, such as "Europe/London". */
+    data class WorldClock(
+        val zones: List<String> = listOf("Europe/London", "America/New_York", "Asia/Tokyo"),
+        val hourFormat: HourFormat = HourFormat.SYSTEM,
+    ) : WidgetContent {
+        companion object {
+            const val MAX_ZONES = 3
+        }
+    }
+
+    /** The next alarm of the phone, or a made-up one for the gallery. */
+    data class Alarm(val isSample: Boolean = false) : WidgetContent
+
+    /** The widget asks to choose a date as long as [date] is null. */
+    data class Countdown(
+        val title: String = "",
+        val date: LocalDate? = null,
+        val repeatsYearly: Boolean = false,
+    ) : WidgetContent
+
+    data class Counter(
+        val title: String = "",
+        val goal: Int = 8,
+        val count: Int = 0,
+        /** When [count] was last changed. */
+        val day: LocalDate? = null,
+        val resetsDaily: Boolean = true,
+    ) : WidgetContent {
+        companion object {
+            const val MAX_GOAL = 50
+            const val MAX_COUNT = 9999
+        }
+    }
+
+    data class Quote(
+        val text: String = "",
+        val author: String = "",
+        val font: QuoteFont = QuoteFont.PLAIN,
+    ) : WidgetContent {
+        companion object {
+            const val MAX_LENGTH = 300
+        }
+    }
 
     /** For widgets without settings of their own. */
     data object Plain : WidgetContent
@@ -138,6 +184,14 @@ private const val KEY_INFO = "info"
 private const val KEY_NAME = "name"
 private const val KEY_NUMBER = "number"
 private const val KEY_COMPONENT = "component"
+private const val KEY_ZONES = "zones"
+private const val KEY_DATE = "date"
+private const val KEY_YEARLY = "repeatsYearly"
+private const val KEY_GOAL = "goal"
+private const val KEY_COUNT = "count"
+private const val KEY_DAILY = "resetsDaily"
+private const val KEY_AUTHOR = "author"
+private const val KEY_FONT = "font"
 
 private fun WidgetContent.toJson(): JSONObject = when (this) {
     is WidgetContent.AnalogClock -> JSONObject()
@@ -167,6 +221,24 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
     is WidgetContent.Device -> JSONObject().put(KEY_INFO, info.name)
     is WidgetContent.Contact -> JSONObject().put(KEY_NAME, name).put(KEY_NUMBER, number)
     is WidgetContent.App -> JSONObject().putOpt(KEY_COMPONENT, component)
+    is WidgetContent.WorldClock -> JSONObject()
+        .put(KEY_ZONES, JSONArray(zones))
+        .put(KEY_HOUR_FORMAT, hourFormat.name)
+    is WidgetContent.Alarm -> JSONObject()
+    is WidgetContent.Countdown -> JSONObject()
+        .put(KEY_TITLE, title)
+        .putOpt(KEY_DATE, date?.toString())
+        .put(KEY_YEARLY, repeatsYearly)
+    is WidgetContent.Counter -> JSONObject()
+        .put(KEY_TITLE, title)
+        .put(KEY_GOAL, goal)
+        .put(KEY_COUNT, count)
+        .putOpt(KEY_DATE, day?.toString())
+        .put(KEY_DAILY, resetsDaily)
+    is WidgetContent.Quote -> JSONObject()
+        .put(KEY_TEXT, text)
+        .put(KEY_AUTHOR, author)
+        .put(KEY_FONT, font.name)
     is WidgetContent.Plain -> JSONObject()
 }
 
@@ -214,6 +286,32 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
         )
         is WidgetContent.App ->
             WidgetContent.App(json.optString(KEY_COMPONENT).ifEmpty { default.component })
+        is WidgetContent.WorldClock -> WidgetContent.WorldClock(
+            zones = json.optJSONArray(KEY_ZONES)?.let { array ->
+                (0 until array.length()).map(array::optString).filter { it.isNotEmpty() }
+                    .take(WidgetContent.WorldClock.MAX_ZONES)
+            }?.ifEmpty { null } ?: default.zones,
+            hourFormat = json.enum(KEY_HOUR_FORMAT, default.hourFormat),
+        )
+        is WidgetContent.Alarm -> default
+        is WidgetContent.Countdown -> WidgetContent.Countdown(
+            title = json.optString(KEY_TITLE, default.title),
+            date = json.optDate(KEY_DATE) ?: default.date,
+            repeatsYearly = json.optBoolean(KEY_YEARLY, default.repeatsYearly),
+        )
+        is WidgetContent.Counter -> WidgetContent.Counter(
+            title = json.optString(KEY_TITLE, default.title),
+            goal = json.optInt(KEY_GOAL, default.goal).coerceIn(1, WidgetContent.Counter.MAX_GOAL),
+            count = json.optInt(KEY_COUNT, default.count)
+                .coerceIn(0, WidgetContent.Counter.MAX_COUNT),
+            day = json.optDate(KEY_DATE) ?: default.day,
+            resetsDaily = json.optBoolean(KEY_DAILY, default.resetsDaily),
+        )
+        is WidgetContent.Quote -> WidgetContent.Quote(
+            text = json.optString(KEY_TEXT, default.text),
+            author = json.optString(KEY_AUTHOR, default.author),
+            font = json.enum(KEY_FONT, default.font),
+        )
         is WidgetContent.Plain -> default
     }
 
@@ -221,6 +319,12 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
 internal fun photoInJson(json: String): String? = try {
     JSONObject(json).optJSONObject(KEY_CONTENT)?.optString(KEY_PHOTO)?.ifEmpty { null }
 } catch (_: JSONException) {
+    null
+}
+
+private fun JSONObject.optDate(key: String): LocalDate? = try {
+    optString(key).ifEmpty { null }?.let(LocalDate::parse)
+} catch (_: DateTimeParseException) {
     null
 }
 

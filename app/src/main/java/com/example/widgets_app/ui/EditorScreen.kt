@@ -111,6 +111,8 @@ fun EditorScreen(
                     is WidgetContent.Photo -> content.photo != null
                     is WidgetContent.Contact -> content.number.isNotBlank()
                     is WidgetContent.App -> content.component != null
+                    is WidgetContent.Countdown -> content.date != null
+                    is WidgetContent.Quote -> content.text.isNotBlank()
                     else -> true
                 },
                 modifier = Modifier
@@ -250,7 +252,7 @@ private fun ContentOptions(
         is WidgetContent.Weather -> {
             SectionTitle(stringResource(R.string.section_city))
             CityPicker(kind, content.city) { onChange(content.copy(city = it)) }
-            if (kind in setOf(WidgetKind.SUN, WidgetKind.UV, WidgetKind.AIR)) return
+            if (kind in setOf(WidgetKind.SUN, WidgetKind.UV, WidgetKind.AIR, WidgetKind.RAIN)) return
             SectionTitle(stringResource(R.string.section_unit))
             Choices(TemperatureUnit.entries, content.unit, { it.label }) {
                 onChange(content.copy(unit = it))
@@ -267,7 +269,18 @@ private fun ContentOptions(
         }
         is WidgetContent.Contact -> ContactPicker(content, onChange)
         is WidgetContent.App -> AppPicker(content.component) { onChange(content.copy(component = it)) }
-        is WidgetContent.Plain -> {}
+        is WidgetContent.WorldClock -> {
+            SectionTitle(stringResource(R.string.section_world))
+            ZonePicker(content.zones) { onChange(content.copy(zones = it)) }
+            SectionTitle(stringResource(R.string.section_hour_format))
+            Choices(HourFormat.entries, content.hourFormat, { it.label }) {
+                onChange(content.copy(hourFormat = it))
+            }
+        }
+        is WidgetContent.Countdown -> CountdownEditor(content, onChange)
+        is WidgetContent.Counter -> CounterEditor(content, onChange)
+        is WidgetContent.Quote -> QuoteEditor(content, onChange)
+        is WidgetContent.Alarm, is WidgetContent.Plain -> {}
     }
 }
 
@@ -350,8 +363,8 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
 }
 
 @Composable
-private fun IntSlider(value: Int, max: Int, onChange: (Int) -> Unit) {
-    val state = rememberSliderState(value.toFloat(), trackRange = 0f..max.toFloat())
+internal fun IntSlider(value: Int, max: Int, min: Int = 0, onChange: (Int) -> Unit) {
+    val state = rememberSliderState(value.toFloat(), trackRange = min.toFloat()..max.toFloat())
     Slider(
         state = state,
         onValueChange = {
@@ -363,7 +376,7 @@ private fun IntSlider(value: Int, max: Int, onChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun <T> Choices(options: List<T>, selected: T, label: (T) -> Int, onSelect: (T) -> Unit) {
+internal fun <T> Choices(options: List<T>, selected: T, label: (T) -> Int, onSelect: (T) -> Unit) {
     SingleChoiceSegmentedButtonRow(
         Modifier
             .fillMaxWidth()

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One city. The text and the time zone are only used by the widget picker. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_world_row"
+    android:layout_width="match_parent"
+    android:layout_height="46dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_world_city"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="start"
+            android:text="London"
+            android:textColor="@color/widget_wallpaper_highlight"
+            android:textSize="17dp" />
+
+        <TextClock
+            android:id="@+id/widget_world_day"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEEE"
+            android:format24Hour="EEEE"
+            android:gravity="start"
+            android:timeZone="Europe/London"
+            android:textColor="@color/widget_wallpaper_content_variant"
+            android:textSize="12dp" />
+    </LinearLayout>
+
+    <TextClock
+        android:id="@+id/widget_world_time"
+        style="@style/WidgetText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="h:mm a"
+        android:format24Hour="HH:mm"
+        android:layout_marginStart="6dp"
+        android:timeZone="Europe/London"
+        android:textColor="@color/widget_wallpaper_content"
+        android:textSize="26dp" />
+</LinearLayout>

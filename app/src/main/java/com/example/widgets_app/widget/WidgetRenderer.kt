@@ -49,6 +49,7 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
             WidgetKind.SUN -> views.bindSun(context, content, config, colors, size)
             WidgetKind.UV -> views.bindUv(context, content, config, colors, size)
             WidgetKind.AIR -> views.bindAir(context, content, config, colors, size)
+            WidgetKind.RAIN -> views.bindRain(context, content, config, colors, size)
             else -> views.bindWeather(context, content, colors, area)
         }
         is WidgetContent.Calendar -> views.bindCalendar(context, content, config, colors, size)
@@ -57,9 +58,18 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
         is WidgetContent.Device -> views.bindDevice(context, content, colors, size)
         is WidgetContent.Contact -> views.bindContact(context, content, colors, size)
         is WidgetContent.App -> views.bindApp(context, content, colors, size)
+        is WidgetContent.WorldClock -> views.bindWorldClock(context, content, config, colors, size)
+        is WidgetContent.Alarm -> views.bindAlarm(context, content, colors, size)
+        is WidgetContent.Countdown -> views.bindCountdown(context, content, colors, size, area)
+        is WidgetContent.Counter -> views.bindCounter(context, content, config, colors, size)
+        is WidgetContent.Quote -> views.bindQuote(context, content, config, colors, size)
         is WidgetContent.Plain -> when (kind) {
             WidgetKind.BATTERY_RING -> views.bindBatteryRing(context, config, colors, size)
             WidgetKind.BATTERY_LEVEL -> views.bindBatteryLevel(context, config, colors, size)
+            WidgetKind.YEAR -> views.bindYear(context, config, colors, size)
+            WidgetKind.MOON -> views.bindMoon(context, colors, area)
+            WidgetKind.TORCH -> views.bindTorch(context, colors, size, area)
+            WidgetKind.BUTTONS -> views.bindButtons(context, colors, size)
             else -> views.bindMonth(context, config, colors, size)
         }
     }
@@ -114,12 +124,14 @@ internal fun RemoteViews.setText(id: Int, text: String, sizeDp: Float, @ColorRes
 internal fun RemoteViews.show(id: Int, visible: Boolean) =
     setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
 
+internal fun px(context: Context, dp: Float): Int =
+    (dp * context.resources.displayMetrics.density).roundToInt()
+
 /** RemoteViews only takes pixels here. */
 internal fun RemoteViews.setPadding(
     context: Context, id: Int, start: Float, top: Float, end: Float, bottom: Float,
 ) {
-    fun px(dp: Float) = (dp * context.resources.displayMetrics.density).roundToInt()
-    setViewPadding(id, px(start), px(top), px(end), px(bottom))
+    setViewPadding(id, px(context, start), px(context, top), px(context, end), px(context, bottom))
 }
 
 internal fun cornerRadius(config: WidgetConfig, size: SizeF): Float =

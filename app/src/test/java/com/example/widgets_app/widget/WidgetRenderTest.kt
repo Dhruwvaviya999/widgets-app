@@ -30,11 +30,19 @@ class WidgetRenderTest {
 
     @Test
     fun everyKindShapeAndModeCanBeApplied() {
-        for (kind in WidgetKind.entries) for (shape in WidgetShape.entries) for (mode in ColorMode.entries) {
-            for (config in setOf(kind.defaultConfig, kind.previewConfig)) {
-                val views = config.copy(shape = shape, mode = mode)
-                inflate(render(context, kind, views, SizeF(160f, 200f)))
-                inflate(render(context, kind, views, SizeF(320f, 100f)))
+        for (kind in WidgetKind.entries) {
+            // The other kinds can't have another shape: see WidgetConfig.fromJson.
+            val shapes = if (kind.hasShapes) WidgetShape.entries else listOf(kind.defaultConfig.shape)
+            for (shape in shapes) for (mode in ColorMode.entries) {
+                for (config in setOf(kind.defaultConfig, kind.previewConfig)) {
+                    for (size in listOf(SizeF(160f, 200f), SizeF(320f, 100f))) {
+                        val views = render(context, kind, config.copy(shape = shape, mode = mode), size)
+                        // Robolectric is very slow at writing bitmaps to a Parcel, so that is only
+                        // done once per kind and size.
+                        if (shape == kind.defaultConfig.shape && mode == ColorMode.AUTO) inflate(views)
+                        else views.apply(context, AppWidgetHostView(context))
+                    }
+                }
             }
         }
     }

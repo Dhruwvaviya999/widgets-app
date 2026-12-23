@@ -11,7 +11,7 @@ import java.time.Instant
 import kotlin.math.min
 
 /** Sizes in dp of the parts of layout/widget_badge: a round badge, and texts next to it. */
-private class BadgeMetrics(size: SizeF) {
+internal class BadgeMetrics(size: SizeF) {
     val padding = 0.15f * min(size.height, 90f)
     val badge = min(min(size.height - 2 * padding, 0.35f * size.width), 84f)
     val textWidth = size.width - 3.2f * padding - badge
@@ -24,9 +24,9 @@ private class BadgeMetrics(size: SizeF) {
     val fullWidth = size.width - 2 * padding
 }
 
-private const val BADGE_PX = 240
+internal const val BADGE_PX = 240
 
-private fun RemoteViews.bindBadge(
+internal fun RemoteViews.bindBadge(
     context: Context,
     colors: PaletteColors,
     metrics: BadgeMetrics,

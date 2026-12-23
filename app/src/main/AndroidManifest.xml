@@ -9,9 +9,15 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Optional, for the calendar widget. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- To keep the torch on. Android grants these without asking. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <uses-feature
         android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.flash"
         android:required="false" />
 
     <!-- To list the apps that the app shortcut can open. -->
@@ -59,6 +65,14 @@
         <!-- Opens the calendar app from the calendar widget, without showing anything itself. -->
         <activity
             android:name=".ui.OpenCalendarActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Opens an app from the quick buttons, without showing anything itself. -->
+        <activity
+            android:name=".ui.QuickButtonActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
@@ -407,6 +421,169 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_app" />
         </receiver>
+
+        <receiver
+            android:name=".widget.WorldClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_world_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_world_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AlarmWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_alarm">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_alarm" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.CountdownWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_countdown">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_countdown" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.YearWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_year">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_year" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.CounterWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_counter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_counter" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MoonWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_moon">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_moon" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.RainWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_rain">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_rain" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TorchWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_torch">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_torch" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.QuoteWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_quote">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_quote" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ButtonsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_buttons">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_buttons" />
+        </receiver>
+
+        <!-- Android turns the torch off when the app that turned it on is stopped. -->
+        <service
+            android:name=".widget.TorchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the torch on after the user turned it on with a widget" />
+        </service>
 
         <receiver
             android:name=".widget.WidgetPinnedReceiver"
