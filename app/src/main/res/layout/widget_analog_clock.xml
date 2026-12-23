@@ -26,7 +26,7 @@
         android:layout_gravity="center"
         android:dial="@drawable/clock_dial_empty"
         android:hand_hour="@drawable/clock_hand_hour"
-        android:hand_hourTint="@color/widget_wallpaper_content"
+        android:hand_hourTint="@color/widget_wallpaper_muted"
         android:hand_minute="@drawable/clock_hand_minute"
-        android:hand_minuteTint="@color/widget_wallpaper_content_variant" />
+        android:hand_minuteTint="@color/widget_wallpaper_highlight" />
 </FrameLayout>

@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:format12Hour="EEE"
             android:format24Hour="EEE"
-            android:textColor="@color/widget_wallpaper_content_variant"
+            android:textColor="@color/widget_wallpaper_highlight"
             android:textSize="24dp" />
 
         <TextClock

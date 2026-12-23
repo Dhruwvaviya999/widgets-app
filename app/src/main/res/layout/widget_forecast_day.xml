@@ -21,7 +21,7 @@
         android:layout_width="22dp"
         android:layout_height="22dp"
         android:src="@drawable/weather_partly_cloudy_day"
-        android:tint="@color/widget_wallpaper_content_variant" />
+        android:tint="@color/widget_wallpaper_highlight" />
 
     <TextView
         android:id="@+id/widget_high_low"

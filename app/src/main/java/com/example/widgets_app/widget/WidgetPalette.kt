@@ -10,6 +10,10 @@ class PaletteColors(
     @get:ColorRes val content: Int,
     @get:ColorRes val contentVariant: Int,
     @get:ColorRes val accent: Int,
+    /** What should catch the eye first, like the minute hand and the weather icons. */
+    @get:ColorRes val highlight: Int = contentVariant,
+    /** The calm counterpart of [highlight], for the hour hand. */
+    @get:ColorRes val muted: Int = content,
 )
 
 /** The colors live in values/widget_palettes.xml and values-night/widget_palettes.xml. */
@@ -26,18 +30,24 @@ enum class WidgetPalette(
             content = R.color.widget_wallpaper_content,
             contentVariant = R.color.widget_wallpaper_content_variant,
             accent = R.color.widget_wallpaper_accent,
+            highlight = R.color.widget_wallpaper_highlight,
+            muted = R.color.widget_wallpaper_muted,
         ),
         light = PaletteColors(
             container = R.color.widget_wallpaper_container_light,
             content = R.color.widget_wallpaper_content_light,
             contentVariant = R.color.widget_wallpaper_content_variant_light,
             accent = R.color.widget_wallpaper_accent_light,
+            highlight = R.color.widget_wallpaper_highlight_light,
+            muted = R.color.widget_wallpaper_muted_light,
         ),
         dark = PaletteColors(
             container = R.color.widget_wallpaper_container_dark,
             content = R.color.widget_wallpaper_content_dark,
             contentVariant = R.color.widget_wallpaper_content_variant_dark,
             accent = R.color.widget_wallpaper_accent_dark,
+            highlight = R.color.widget_wallpaper_highlight_dark,
+            muted = R.color.widget_wallpaper_muted_dark,
         ),
     ),
     ROSE(

@@ -4,18 +4,26 @@
          overridden in values-night. system_* colors are resolved when the launcher applies the
          views, so they also follow the wallpaper. -->
 
+    <!-- The same tones as the clock widgets of Google: a calm accent2 background, and the strong
+         accent1 only for what matters most. -->
     <color name="widget_wallpaper_container">@color/widget_wallpaper_container_light</color>
-    <color name="widget_wallpaper_container_light">@android:color/system_accent1_100</color>
-    <color name="widget_wallpaper_container_dark">@android:color/system_accent1_700</color>
+    <color name="widget_wallpaper_container_light">@android:color/system_accent2_50</color>
+    <color name="widget_wallpaper_container_dark">@android:color/system_accent2_800</color>
     <color name="widget_wallpaper_content">@color/widget_wallpaper_content_light</color>
-    <color name="widget_wallpaper_content_light">@android:color/system_accent1_900</color>
-    <color name="widget_wallpaper_content_dark">@android:color/system_accent1_50</color>
+    <color name="widget_wallpaper_content_light">@android:color/system_neutral1_900</color>
+    <color name="widget_wallpaper_content_dark">@android:color/system_neutral1_50</color>
     <color name="widget_wallpaper_content_variant">@color/widget_wallpaper_content_variant_light</color>
-    <color name="widget_wallpaper_content_variant_light">@android:color/system_accent1_600</color>
-    <color name="widget_wallpaper_content_variant_dark">@android:color/system_accent1_200</color>
+    <color name="widget_wallpaper_content_variant_light">@android:color/system_accent2_600</color>
+    <color name="widget_wallpaper_content_variant_dark">@android:color/system_accent2_200</color>
+    <color name="widget_wallpaper_highlight">@color/widget_wallpaper_highlight_light</color>
+    <color name="widget_wallpaper_highlight_light">@android:color/system_accent1_600</color>
+    <color name="widget_wallpaper_highlight_dark">@android:color/system_accent1_100</color>
+    <color name="widget_wallpaper_muted">@color/widget_wallpaper_muted_light</color>
+    <color name="widget_wallpaper_muted_light">@android:color/system_accent2_700</color>
+    <color name="widget_wallpaper_muted_dark">@android:color/system_accent2_400</color>
     <color name="widget_wallpaper_accent">@color/widget_wallpaper_accent_light</color>
-    <color name="widget_wallpaper_accent_light">@android:color/system_accent3_600</color>
-    <color name="widget_wallpaper_accent_dark">@android:color/system_accent3_200</color>
+    <color name="widget_wallpaper_accent_light">@android:color/system_accent3_500</color>
+    <color name="widget_wallpaper_accent_dark">@android:color/system_accent3_100</color>
 
     <color name="widget_rose_container">@color/widget_rose_container_light</color>
     <color name="widget_rose_container_light">#FFD9E2</color>

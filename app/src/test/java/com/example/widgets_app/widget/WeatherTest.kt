@@ -1,6 +1,7 @@
 package com.example.widgets_app.widget
 
 import android.content.Context
+import android.graphics.Color
 import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
@@ -153,9 +154,10 @@ class WeatherTest {
         val view = render(context, kind, kind.previewConfig, SizeF(280f, 90f))
             .apply(context, FrameLayout(context))
         assertEquals(0, view.findViewById<ImageView>(R.id.widget_shape).imageAlpha)
-        assertEquals(
-            0xFFFFFFFF.toInt(), view.findViewById<TextView>(R.id.widget_date).currentTextColor,
-        )
+        // From the theme, and light enough for a wallpaper.
+        val color = view.findViewById<TextView>(R.id.widget_date).currentTextColor
+        assertEquals(context.getColor(android.R.color.system_neutral1_50), color)
+        assertTrue(Color.luminance(color) > 0.8f)
     }
 
     private fun texts(kind: WidgetKind, content: WidgetContent): List<String> {

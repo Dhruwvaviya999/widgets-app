@@ -18,7 +18,7 @@
         android:importantForAccessibility="no"
         android:scaleType="fitCenter"
         android:src="@drawable/widget_solid"
-        android:tint="@color/widget_mono_container_dark" />
+        android:tint="@color/widget_wallpaper_container_dark" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -38,7 +38,7 @@
             android:shadowColor="#66000000"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:textColor="@color/widget_mono_content_dark"
+            android:textColor="@color/widget_wallpaper_content_dark"
             android:textSize="26dp" />
 
         <LinearLayout
@@ -53,7 +53,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/weather_partly_cloudy_day"
-                android:tint="@color/widget_mono_content_dark" />
+                android:tint="@color/widget_wallpaper_content_dark" />
 
             <TextView
                 android:id="@+id/widget_temperature"
@@ -66,7 +66,7 @@
                 android:shadowDy="1"
                 android:shadowRadius="3"
                 android:text="22°"
-                android:textColor="@color/widget_mono_content_dark"
+                android:textColor="@color/widget_wallpaper_content_dark"
                 android:textSize="18dp" />
 
             <TextView
@@ -79,7 +79,7 @@
                 android:shadowDy="1"
                 android:shadowRadius="3"
                 android:text="@string/city_choose"
-                android:textColor="@color/widget_mono_content_dark"
+                android:textColor="@color/widget_wallpaper_content_dark"
                 android:textSize="18dp"
                 android:visibility="gone" />
         </LinearLayout>

@@ -105,16 +105,14 @@ enum class WidgetKind(
         description = R.string.widget_glance_description,
         layout = R.layout.widget_glance,
         provider = GlanceWidgetProvider::class.java,
-        // Directly on the wallpaper, in the light text of the mono palette's dark mode.
+        // Directly on the wallpaper, in the light text of the dark mode.
         defaultConfig = WidgetConfig(
-            palette = WidgetPalette.MONO,
             mode = ColorMode.DARK,
             shape = WidgetShape.ROUNDED_RECTANGLE,
             backgroundOpacity = 0,
             content = WidgetContent.Weather(),
         ),
         previewConfig = WidgetConfig(
-            palette = WidgetPalette.MONO,
             mode = ColorMode.DARK,
             shape = WidgetShape.ROUNDED_RECTANGLE,
             backgroundOpacity = 0,

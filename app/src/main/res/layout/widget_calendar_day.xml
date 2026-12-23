@@ -10,5 +10,5 @@
     android:paddingTop="6dp"
     android:paddingBottom="4dp"
     android:text="@string/day_today"
-    android:textColor="@color/widget_wallpaper_content_variant"
+    android:textColor="@color/widget_wallpaper_highlight"
     android:textSize="13dp" />

@@ -15,7 +15,7 @@
         android:layout_marginBottom="4dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_calendar"
-        android:tint="@color/widget_wallpaper_content_variant" />
+        android:tint="@color/widget_wallpaper_highlight" />
 
     <TextView
         android:id="@+id/widget_message_text"

@@ -43,7 +43,7 @@
             android:layout_marginTop="-20dp"
             android:format12Hour="mm"
             android:format24Hour="mm"
-            android:textColor="@color/widget_wallpaper_content_variant"
+            android:textColor="@color/widget_wallpaper_highlight"
             android:textSize="64dp" />
     </LinearLayout>
 </FrameLayout>

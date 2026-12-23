@@ -14,7 +14,7 @@
         android:layout_width="21dp"
         android:layout_height="21dp"
         android:src="@drawable/ic_unchecked"
-        android:tint="@color/widget_wallpaper_content_variant" />
+        android:tint="@color/widget_wallpaper_highlight" />
 
     <TextView
         android:id="@+id/widget_note_text"

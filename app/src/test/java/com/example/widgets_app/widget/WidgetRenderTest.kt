@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextClock
+import androidx.core.graphics.ColorUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.widgets_app.R
@@ -47,6 +48,25 @@ class WidgetRenderTest {
             assertEquals(day.getColor(palette.colors(ColorMode.LIGHT).container), day.getColor(auto))
             assertEquals(night.getColor(palette.colors(ColorMode.DARK).container), night.getColor(auto))
             assertNotEquals(palette.name, day.getColor(auto), night.getColor(auto))
+        }
+    }
+
+    /** WCAG asks for 4.5 for text and 3 for graphics such as the clock hands. */
+    @Test
+    fun everyPaletteIsReadable() {
+        for (palette in WidgetPalette.entries) for (mode in listOf(ColorMode.LIGHT, ColorMode.DARK)) {
+            val colors = palette.colors(mode)
+            fun check(name: String, color: Int, minimum: Double) {
+                val contrast = ColorUtils.calculateContrast(
+                    context.getColor(color), context.getColor(colors.container),
+                )
+                assertTrue("$palette $mode $name: $contrast", contrast >= minimum)
+            }
+            check("content", colors.content, 4.5)
+            check("contentVariant", colors.contentVariant, 4.5)
+            check("highlight", colors.highlight, 4.5)
+            check("muted", colors.muted, 3.0)
+            check("accent", colors.accent, 3.0)
         }
     }
 

@@ -60,7 +60,7 @@ internal fun RemoteViews.bindCalendar(
         val dayLabel = dayLabel(context, day, today)
         if (hasDayRows && day != previousDay) {
             val row = RemoteViews(context.packageName, R.layout.widget_calendar_day)
-            row.setText(R.id.widget_event_day, dayLabel, 13f * scale, colors.contentVariant)
+            row.setText(R.id.widget_event_day, dayLabel, 13f * scale, colors.highlight)
             rows.addItem(rowId++, row)
         }
         previousDay = day

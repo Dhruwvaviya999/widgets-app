@@ -387,7 +387,7 @@ private fun PalettePicker(config: WidgetConfig, onSelect: (WidgetPalette) -> Uni
                 .background(colorResource(colors.container), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(18.dp).background(colorResource(colors.contentVariant), CircleShape))
+            Box(Modifier.size(18.dp).background(colorResource(colors.highlight), CircleShape))
         }
     }
 }

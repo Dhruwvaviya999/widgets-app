@@ -5,6 +5,8 @@
     <color name="widget_wallpaper_container">@color/widget_wallpaper_container_dark</color>
     <color name="widget_wallpaper_content">@color/widget_wallpaper_content_dark</color>
     <color name="widget_wallpaper_content_variant">@color/widget_wallpaper_content_variant_dark</color>
+    <color name="widget_wallpaper_highlight">@color/widget_wallpaper_highlight_dark</color>
+    <color name="widget_wallpaper_muted">@color/widget_wallpaper_muted_dark</color>
     <color name="widget_wallpaper_accent">@color/widget_wallpaper_accent_dark</color>
 
     <color name="widget_rose_container">@color/widget_rose_container_dark</color>

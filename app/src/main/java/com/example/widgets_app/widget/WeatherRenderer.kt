@@ -25,7 +25,7 @@ internal fun RemoteViews.bindWeather(
 ) {
     val report = content.city?.let { WeatherStore(context).load(it) }?.asOf(Instant.now())
     val unit = min(area.width, area.height)
-    bindIcon(context, report, 0.44f * unit, colors.contentVariant)
+    bindIcon(context, report, 0.44f * unit, colors.highlight)
     setText(
         R.id.widget_temperature,
         report?.let { content.unit.format(it.temperature) } ?: NO_TEMPERATURE,
@@ -61,7 +61,7 @@ internal fun RemoteViews.bindForecast(
     val height = size.height - 2 * padding
     val scale = min(width / 300f, height / HEADER_HEIGHT).coerceIn(0.7f, 1.25f)
 
-    bindIcon(context, report, 42f * scale, colors.contentVariant)
+    bindIcon(context, report, 42f * scale, colors.highlight)
     setText(
         R.id.widget_temperature,
         report?.let { content.unit.format(it.temperature) } ?: NO_TEMPERATURE,
@@ -95,7 +95,7 @@ internal fun RemoteViews.bindForecast(
             else formatter.format(hour.time.atOffset(report!!.offset))
             val item = RemoteViews(context.packageName, R.layout.widget_forecast_hour)
             item.setText(R.id.widget_hour, label, 11f * scale, colors.contentVariant)
-            item.setIcon(context, R.id.widget_hour_icon, hour.condition, hour.isDay, 24f * scale, colors.contentVariant)
+            item.setIcon(context, R.id.widget_hour_icon, hour.condition, hour.isDay, 24f * scale, colors.highlight)
             item.setText(
                 R.id.widget_hour_temperature, content.unit.format(hour.temperature), 14f * scale, colors.content,
             )
@@ -117,7 +117,7 @@ internal fun RemoteViews.bindForecast(
             val item = RemoteViews(context.packageName, R.layout.widget_forecast_day)
             item.setViewLayoutHeight(R.id.widget_day_row, rowHeight, COMPLEX_UNIT_DIP)
             item.setText(R.id.widget_weekday, formatter.format(day.date), 14f * scale, colors.content)
-            item.setIcon(context, R.id.widget_day_icon, day.condition, true, 22f * scale, colors.contentVariant)
+            item.setIcon(context, R.id.widget_day_icon, day.condition, true, 22f * scale, colors.highlight)
             item.setText(R.id.widget_high_low, content.unit.range(day), 14f * scale, colors.content)
             addView(R.id.widget_daily, item)
         }

@@ -69,7 +69,7 @@ internal fun RemoteViews.bindNotes(
         )
         row.setViewLayoutWidth(icon, 1.4f * textSize, COMPLEX_UNIT_DIP)
         row.setViewLayoutHeight(icon, 1.4f * textSize, COMPLEX_UNIT_DIP)
-        row.setColorStateList(icon, "setImageTintList", colors.contentVariant)
+        row.setColorStateList(icon, "setImageTintList", colors.highlight)
 
         val text = R.id.widget_note_text
         // Keyboards add spaces after words, which would be crossed out too.

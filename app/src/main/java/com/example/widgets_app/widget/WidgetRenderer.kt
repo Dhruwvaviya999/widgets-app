@@ -143,7 +143,7 @@ internal fun RemoteViews.bindMessage(
     setImageViewResource(iconId, icon)
     setViewLayoutWidth(iconId, 1.8f * textSize, COMPLEX_UNIT_DIP)
     setViewLayoutHeight(iconId, 1.8f * textSize, COMPLEX_UNIT_DIP)
-    setColorStateList(iconId, "setImageTintList", colors.contentVariant)
+    setColorStateList(iconId, "setImageTintList", colors.highlight)
 }
 
 private fun RemoteViews.bindBackground(
@@ -178,8 +178,8 @@ private fun RemoteViews.bindAnalogClock(
 
     // Tints first: the clock only redraws itself when a drawable is set.
     setColorStateList(id, "setDialTintList", colors.contentVariant)
-    setColorStateList(id, "setHourHandTintList", colors.content)
-    setColorStateList(id, "setMinuteHandTintList", colors.contentVariant)
+    setColorStateList(id, "setHourHandTintList", colors.muted)
+    setColorStateList(id, "setMinuteHandTintList", colors.highlight)
     setColorStateList(id, "setSecondHandTintList", colors.accent)
     setIcon(
         id,
@@ -219,7 +219,7 @@ private fun RemoteViews.bindDigitalClock(
         R.id.widget_hours, "setFormat24Hour", if (format == HourFormat.H12) "hh" else "HH",
     )
     setColor(R.id.widget_hours, "setTextColor", colors.content)
-    setColor(R.id.widget_minutes, "setTextColor", colors.contentVariant)
+    setColor(R.id.widget_minutes, "setTextColor", colors.highlight)
 }
 
 private fun RemoteViews.bindDate(
@@ -243,7 +243,7 @@ private fun RemoteViews.bindDate(
     )
     setCharSequence(R.id.widget_weekday, "setFormat12Hour", format)
     setCharSequence(R.id.widget_weekday, "setFormat24Hour", format)
-    setColor(R.id.widget_weekday, "setTextColor", colors.contentVariant)
+    setColor(R.id.widget_weekday, "setTextColor", colors.highlight)
     setColor(R.id.widget_day, "setTextColor", colors.content)
 }
 
