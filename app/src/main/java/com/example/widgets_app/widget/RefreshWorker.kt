@@ -15,8 +15,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
- * Redraws the battery, weather and calendar widgets every 15 minutes. The other widgets never need
- * it. Changes in the calendar are shown sooner by [CalendarWorker].
+ * Redraws the battery, device, weather and calendar widgets every 15 minutes. The other widgets
+ * never need it. Changes in the calendar are shown sooner by [CalendarWorker].
  *
  * There is only this one periodic job. Don't enqueue one-time work from onUpdate: when WorkManager
  * runs out of work it disables a component, which makes the system send another onUpdate.
@@ -24,9 +24,14 @@ import kotlinx.coroutines.withContext
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val cities = placedWidgets(applicationContext).mapNotNull { it.city }
+        val (airWidgets, widgets) =
+            placedWidgets(applicationContext).partition { it.kind == WidgetKind.AIR }
+        val cities = widgets.mapNotNull { it.city }
         refreshOldWeather(applicationContext, cities)
         WeatherStore(applicationContext).prune(cities)
+        val airCities = airWidgets.mapNotNull { it.city }
+        refreshOldAirQuality(applicationContext, airCities)
+        AirStore(applicationContext).prune(airCities)
 
         // Watches again if the permission was given in the system settings.
         CalendarWorker.sync(applicationContext)
@@ -55,6 +60,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             } else {
                 workManager.cancelUniqueWork(NAME)
                 WeatherStore(context).prune(emptyList())
+                AirStore(context).prune(emptyList())
             }
         }
     }
@@ -75,16 +81,31 @@ internal fun placedWidgets(context: Context): List<RefreshedWidget> {
 }
 
 /** Downloads the weather for [cities] whose last report is too old. Failures keep the old report. */
-internal suspend fun refreshOldWeather(context: Context, cities: List<City>) =
-    withContext(Dispatchers.IO) {
-        val store = WeatherStore(context)
-        for (city in cities.distinctBy { it.latitude to it.longitude }) {
-            ensureActive()
-            if (store.load(city)?.isOlderThan(MAX_WEATHER_AGE, Instant.now()) == false) continue
-            try {
-                store.fetch(city)
-            } catch (_: IOException) {
-                // Tried again by the next run.
-            }
+internal suspend fun refreshOldWeather(context: Context, cities: List<City>) {
+    val store = WeatherStore(context)
+    val now = Instant.now()
+    refreshOld(cities, { store.load(it)?.isOlderThan(MAX_WEATHER_AGE, now) != false }, store::fetch)
+}
+
+/** The same for the air quality, which comes from another service. */
+internal suspend fun refreshOldAirQuality(context: Context, cities: List<City>) {
+    val store = AirStore(context)
+    val now = Instant.now()
+    refreshOld(cities, { store.load(it)?.isOlderThan(MAX_WEATHER_AGE, now) != false }, store::fetch)
+}
+
+private suspend fun refreshOld(
+    cities: List<City>,
+    isOld: (City) -> Boolean,
+    fetch: (City) -> Unit,
+) = withContext(Dispatchers.IO) {
+    for (city in cities.distinctBy { it.latitude to it.longitude }) {
+        ensureActive()
+        if (!isOld(city)) continue
+        try {
+            fetch(city)
+        } catch (_: IOException) {
+            // Tried again by the next run.
         }
     }
+}

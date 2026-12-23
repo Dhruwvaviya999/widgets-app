@@ -32,11 +32,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.widgets_app.R
+import com.example.widgets_app.widget.AirStore
 import com.example.widgets_app.widget.City
 import com.example.widgets_app.widget.CityMatch
 import com.example.widgets_app.widget.MyLocation
 import com.example.widgets_app.widget.WeatherApi
 import com.example.widgets_app.widget.WeatherStore
+import com.example.widgets_app.widget.WidgetKind
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,7 +51,7 @@ import kotlinx.coroutines.withContext
  * selected, so that the preview can show it right away.
  */
 @Composable
-fun CityPicker(selected: City?, onSelect: (City) -> Unit) {
+fun CityPicker(kind: WidgetKind, selected: City?, onSelect: (City) -> Unit) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -86,7 +88,7 @@ fun CityPicker(selected: City?, onSelect: (City) -> Unit) {
                 return@launch
             }
             message = R.string.city_loading
-            message = if (loadWeather(context, city)) null else R.string.city_weather_failed
+            message = if (loadWeather(context, kind, city)) null else R.string.city_weather_failed
             currentOnSelect(city)
         }
     }
@@ -140,10 +142,11 @@ fun CityPicker(selected: City?, onSelect: (City) -> Unit) {
     }
 }
 
-private suspend fun loadWeather(context: Context, city: City): Boolean =
+private suspend fun loadWeather(context: Context, kind: WidgetKind, city: City): Boolean =
     withContext(Dispatchers.IO) {
         try {
-            WeatherStore(context).fetch(city)
+            if (kind == WidgetKind.AIR) AirStore(context).fetch(city)
+            else WeatherStore(context).fetch(city)
             true
         } catch (_: IOException) {
             false

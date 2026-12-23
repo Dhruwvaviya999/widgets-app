@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunrise above sunset. Both suns are half below the edge of their part.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_solid"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <FrameLayout
+        android:id="@+id/widget_sun_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true">
+
+        <LinearLayout
+            android:id="@+id/widget_sun_halves"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/widget_sunrise_background"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_solid"
+                    android:tint="@color/widget_wallpaper_highlight" />
+
+                <ImageView
+                    android:id="@+id/widget_sunrise_sun"
+                    android:layout_width="90dp"
+                    android:layout_height="90dp"
+                    android:importantForAccessibility="no"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginBottom="-45dp"
+                    android:layout_marginEnd="6dp"
+                    android:src="@drawable/widget_shape_placeholder"
+                    android:tint="@color/widget_wallpaper_container" />
+
+                <LinearLayout
+                    android:id="@+id/widget_sunrise_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/widget_sunrise_arrow"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@string/sunrise"
+                        android:layout_marginStart="12dp"
+                        android:src="@drawable/ic_arrow_up"
+                        android:tint="@color/widget_wallpaper_container" />
+
+                    <TextView
+                        android:id="@+id/widget_sunrise_time"
+                        style="@style/WidgetText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="6:53 AM"
+                        android:textColor="@color/widget_wallpaper_container"
+                        android:textSize="18dp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/widget_sunset_sun"
+                    android:layout_width="90dp"
+                    android:layout_height="90dp"
+                    android:importantForAccessibility="no"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginBottom="-45dp"
+                    android:layout_marginEnd="6dp"
+                    android:src="@drawable/widget_shape_placeholder"
+                    android:tint="@color/widget_wallpaper_highlight" />
+
+                <LinearLayout
+                    android:id="@+id/widget_sunset_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/widget_sunset_arrow"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@string/sunset"
+                        android:layout_marginStart="12dp"
+                        android:src="@drawable/ic_arrow_down"
+                        android:tint="@color/widget_wallpaper_highlight" />
+
+                    <TextView
+                        android:id="@+id/widget_sunset_time"
+                        style="@style/WidgetText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="7:13 PM"
+                        android:textColor="@color/widget_wallpaper_content"
+                        android:textSize="18dp" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <include layout="@layout/widget_message" />
+    </FrameLayout>
+</FrameLayout>

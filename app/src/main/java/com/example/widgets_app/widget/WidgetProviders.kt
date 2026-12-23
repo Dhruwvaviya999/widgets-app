@@ -93,6 +93,32 @@ class GlanceWidgetProvider : BaseWidgetProvider(WidgetKind.GLANCE)
 
 class CalendarWidgetProvider : BaseWidgetProvider(WidgetKind.CALENDAR)
 
+class TallClockWidgetProvider : BaseWidgetProvider(WidgetKind.TALL_CLOCK)
+
+class ShapeClockWidgetProvider : BaseWidgetProvider(WidgetKind.SHAPE_CLOCK)
+
+class DatePillWidgetProvider : BaseWidgetProvider(WidgetKind.DATE_PILL)
+
+class BatteryRingWidgetProvider : BaseWidgetProvider(WidgetKind.BATTERY_RING)
+
+class BatteryLevelWidgetProvider : BaseWidgetProvider(WidgetKind.BATTERY_LEVEL)
+
+class DeviceWidgetProvider : BaseWidgetProvider(WidgetKind.DEVICE)
+
+class WeatherPillWidgetProvider : BaseWidgetProvider(WidgetKind.WEATHER_PILL)
+
+class SunWidgetProvider : BaseWidgetProvider(WidgetKind.SUN)
+
+class UvWidgetProvider : BaseWidgetProvider(WidgetKind.UV)
+
+class AirWidgetProvider : BaseWidgetProvider(WidgetKind.AIR)
+
+class MonthWidgetProvider : BaseWidgetProvider(WidgetKind.MONTH)
+
+class ContactWidgetProvider : BaseWidgetProvider(WidgetKind.CONTACT)
+
+class AppWidgetProvider : BaseWidgetProvider(WidgetKind.APP)
+
 class NotesWidgetProvider : BaseWidgetProvider(WidgetKind.NOTES) {
 
     override fun onReceive(context: Context, intent: Intent) {

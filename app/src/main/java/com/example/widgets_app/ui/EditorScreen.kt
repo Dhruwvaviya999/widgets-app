@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import com.example.widgets_app.R
 import com.example.widgets_app.widget.BLUETOOTH_PERMISSION
 import com.example.widgets_app.widget.ColorMode
+import com.example.widgets_app.widget.DeviceInfo
 import com.example.widgets_app.widget.HourFormat
 import com.example.widgets_app.widget.TemperatureUnit
 import com.example.widgets_app.widget.WeekdayStyle
@@ -108,6 +109,8 @@ fun EditorScreen(
                 enabled = when (val content = config.content) {
                     is WidgetContent.Weather -> content.city != null
                     is WidgetContent.Photo -> content.photo != null
+                    is WidgetContent.Contact -> content.number.isNotBlank()
+                    is WidgetContent.App -> content.component != null
                     else -> true
                 },
                 modifier = Modifier
@@ -175,7 +178,7 @@ private fun Options(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 16.dp),
     ) {
-        ContentOptions(config.content) { onChange(config.copy(content = it)) }
+        ContentOptions(kind, config.content) { onChange(config.copy(content = it)) }
 
         if (kind.hasShapes) {
             SectionTitle(stringResource(R.string.section_shape))
@@ -215,7 +218,11 @@ private fun Options(
 }
 
 @Composable
-private fun ContentOptions(content: WidgetContent, onChange: (WidgetContent) -> Unit) {
+private fun ContentOptions(
+    kind: WidgetKind,
+    content: WidgetContent,
+    onChange: (WidgetContent) -> Unit,
+) {
     when (content) {
         is WidgetContent.AnalogClock -> {
             SwitchRow(stringResource(R.string.option_second_hand), content.showSecondHand) {
@@ -242,7 +249,8 @@ private fun ContentOptions(content: WidgetContent, onChange: (WidgetContent) -> 
         }
         is WidgetContent.Weather -> {
             SectionTitle(stringResource(R.string.section_city))
-            CityPicker(content.city) { onChange(content.copy(city = it)) }
+            CityPicker(kind, content.city) { onChange(content.copy(city = it)) }
+            if (kind in setOf(WidgetKind.SUN, WidgetKind.UV, WidgetKind.AIR)) return
             SectionTitle(stringResource(R.string.section_unit))
             Choices(TemperatureUnit.entries, content.unit, { it.label }) {
                 onChange(content.copy(unit = it))
@@ -251,6 +259,15 @@ private fun ContentOptions(content: WidgetContent, onChange: (WidgetContent) -> 
         is WidgetContent.Calendar -> CalendarAccess()
         is WidgetContent.Notes -> NotesEditor(content, onChange)
         is WidgetContent.Photo -> PhotoPicker(content.photo) { onChange(content.copy(photo = it)) }
+        is WidgetContent.Device -> {
+            SectionTitle(stringResource(R.string.section_device))
+            Choices(DeviceInfo.entries, content.info, { it.label }) {
+                onChange(content.copy(info = it))
+            }
+        }
+        is WidgetContent.Contact -> ContactPicker(content, onChange)
+        is WidgetContent.App -> AppPicker(content.component) { onChange(content.copy(component = it)) }
+        is WidgetContent.Plain -> {}
     }
 }
 

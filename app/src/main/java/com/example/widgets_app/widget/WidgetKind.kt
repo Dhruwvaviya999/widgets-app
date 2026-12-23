@@ -8,6 +8,14 @@ import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import com.example.widgets_app.R
 
+enum class WidgetGroup(@get:StringRes val title: Int) {
+    CLOCK(R.string.group_clock),
+    WEATHER(R.string.group_weather),
+    PHONE(R.string.group_phone),
+    PLANNING(R.string.group_planning),
+    SHORTCUTS(R.string.group_shortcuts),
+}
+
 enum class WidgetKind(
     @get:StringRes val title: Int,
     @get:StringRes val description: Int,
@@ -16,6 +24,8 @@ enum class WidgetKind(
     val defaultConfig: WidgetConfig,
     /** What the gallery and the widget picker show. */
     val previewConfig: WidgetConfig = defaultConfig,
+    /** The section of the gallery. */
+    val group: WidgetGroup = WidgetGroup.CLOCK,
     /** False if the content fills the widget and only fits in a rounded rectangle. */
     val hasShapes: Boolean = true,
     /** Set for widgets that [RefreshWorker] has to redraw. */
@@ -58,6 +68,7 @@ enum class WidgetKind(
         description = R.string.widget_battery_description,
         layout = R.layout.widget_battery,
         provider = BatteryWidgetProvider::class.java,
+        group = WidgetGroup.PHONE,
         defaultConfig = WidgetConfig(
             shape = WidgetShape.ROUNDED_RECTANGLE,
             content = WidgetContent.Battery(),
@@ -72,6 +83,7 @@ enum class WidgetKind(
         description = R.string.widget_weather_description,
         layout = R.layout.widget_weather,
         provider = WeatherWidgetProvider::class.java,
+        group = WidgetGroup.WEATHER,
         defaultConfig = WidgetConfig(
             shape = WidgetShape.PILL,
             content = WidgetContent.Weather(),
@@ -87,6 +99,7 @@ enum class WidgetKind(
         description = R.string.widget_forecast_description,
         layout = R.layout.widget_forecast,
         provider = ForecastWidgetProvider::class.java,
+        group = WidgetGroup.WEATHER,
         defaultConfig = WidgetConfig(
             shape = WidgetShape.ROUNDED_RECTANGLE,
             content = WidgetContent.Weather(),
@@ -105,6 +118,7 @@ enum class WidgetKind(
         description = R.string.widget_glance_description,
         layout = R.layout.widget_glance,
         provider = GlanceWidgetProvider::class.java,
+        group = WidgetGroup.WEATHER,
         // Directly on the wallpaper, in the light text of the dark mode.
         defaultConfig = WidgetConfig(
             mode = ColorMode.DARK,
@@ -128,6 +142,7 @@ enum class WidgetKind(
         description = R.string.widget_calendar_description,
         layout = R.layout.widget_calendar,
         provider = CalendarWidgetProvider::class.java,
+        group = WidgetGroup.PLANNING,
         defaultConfig = WidgetConfig(
             shape = WidgetShape.ROUNDED_RECTANGLE,
             content = WidgetContent.Calendar(),
@@ -146,6 +161,7 @@ enum class WidgetKind(
         description = R.string.widget_notes_description,
         layout = R.layout.widget_notes,
         provider = NotesWidgetProvider::class.java,
+        group = WidgetGroup.PLANNING,
         defaultConfig = WidgetConfig(
             shape = WidgetShape.ROUNDED_RECTANGLE,
             content = WidgetContent.Notes(),
@@ -180,6 +196,213 @@ enum class WidgetKind(
             shape = WidgetShape.CLOVER_4,
             content = WidgetContent.Photo(PhotoStore.SAMPLE),
         ),
+        group = WidgetGroup.SHORTCUTS,
+    ),
+    TALL_CLOCK(
+        title = R.string.widget_tall_clock,
+        description = R.string.widget_tall_clock_description,
+        layout = R.layout.widget_tall_clock,
+        provider = TallClockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.DigitalClock(),
+        ),
+        group = WidgetGroup.CLOCK,
+    ),
+    SHAPE_CLOCK(
+        title = R.string.widget_shape_clock,
+        description = R.string.widget_shape_clock_description,
+        layout = R.layout.widget_shape_clock,
+        provider = ShapeClockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.DigitalClock(),
+        ),
+        group = WidgetGroup.CLOCK,
+        defaultHeightDp = 200f,
+    ),
+    DATE_PILL(
+        title = R.string.widget_date_pill,
+        description = R.string.widget_date_pill_description,
+        layout = R.layout.widget_badge,
+        provider = DatePillWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Date(WeekdayStyle.FULL),
+        ),
+        group = WidgetGroup.CLOCK,
+        hasShapes = false,
+        defaultWidthDp = 180f,
+        defaultHeightDp = 72f,
+    ),
+    BATTERY_RING(
+        title = R.string.widget_battery_ring,
+        description = R.string.widget_battery_ring_description,
+        layout = R.layout.widget_battery_ring,
+        provider = BatteryRingWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.COOKIE_12,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.PHONE,
+        needsRefresh = true,
+    ),
+    BATTERY_LEVEL(
+        title = R.string.widget_battery_level,
+        description = R.string.widget_battery_level_description,
+        layout = R.layout.widget_battery_level,
+        provider = BatteryLevelWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.PHONE,
+        hasShapes = false,
+        needsRefresh = true,
+    ),
+    DEVICE(
+        title = R.string.widget_device,
+        description = R.string.widget_device_description,
+        layout = R.layout.widget_badge,
+        provider = DeviceWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Device(),
+        ),
+        group = WidgetGroup.PHONE,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 200f,
+        defaultHeightDp = 72f,
+    ),
+    WEATHER_PILL(
+        title = R.string.widget_weather_pill,
+        description = R.string.widget_weather_pill_description,
+        layout = R.layout.widget_badge,
+        provider = WeatherPillWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Weather(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Weather(City.SAMPLE),
+        ),
+        group = WidgetGroup.WEATHER,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 280f,
+        defaultHeightDp = 72f,
+    ),
+    SUN(
+        title = R.string.widget_sun,
+        description = R.string.widget_sun_description,
+        layout = R.layout.widget_sun,
+        provider = SunWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(City.SAMPLE),
+        ),
+        group = WidgetGroup.WEATHER,
+        hasShapes = false,
+        needsRefresh = true,
+    ),
+    UV(
+        title = R.string.widget_uv,
+        description = R.string.widget_uv_description,
+        layout = R.layout.widget_level,
+        provider = UvWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(City.SAMPLE),
+        ),
+        group = WidgetGroup.WEATHER,
+        hasShapes = false,
+        needsRefresh = true,
+    ),
+    AIR(
+        title = R.string.widget_air,
+        description = R.string.widget_air_description,
+        layout = R.layout.widget_level,
+        provider = AirWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(City.SAMPLE),
+        ),
+        group = WidgetGroup.WEATHER,
+        hasShapes = false,
+        needsRefresh = true,
+    ),
+    MONTH(
+        title = R.string.widget_month,
+        description = R.string.widget_month_description,
+        layout = R.layout.widget_month,
+        provider = MonthWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.PLANNING,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 200f,
+        defaultHeightDp = 200f,
+    ),
+    CONTACT(
+        title = R.string.widget_contact,
+        description = R.string.widget_contact_description,
+        layout = R.layout.widget_badge,
+        provider = ContactWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Contact(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Contact("Alex"),
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        hasShapes = false,
+        defaultWidthDp = 180f,
+        defaultHeightDp = 72f,
+    ),
+    APP(
+        title = R.string.widget_app,
+        description = R.string.widget_app_description,
+        layout = R.layout.widget_badge,
+        provider = AppWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.App(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.App(AppShortcut.SAMPLE),
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        hasShapes = false,
+        defaultWidthDp = 180f,
+        defaultHeightDp = 72f,
     );
 
     val defaultSize get() = SizeF(defaultWidthDp, defaultHeightDp)

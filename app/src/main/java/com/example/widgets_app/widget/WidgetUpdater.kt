@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.SizeF
 import android.widget.RemoteViews
@@ -41,7 +42,18 @@ private fun RemoteViews.bindClicks(
 ) {
     val editor = editorIntent(context, appWidgetId)
     val onClick = when (content) {
-        is WidgetContent.Battery -> BaseWidgetProvider.refreshIntent(context, kind)
+        is WidgetContent.Battery, is WidgetContent.Device ->
+            BaseWidgetProvider.refreshIntent(context, kind)
+        is WidgetContent.Plain ->
+            if (kind == WidgetKind.MONTH) OpenCalendarActivity.pendingIntent(context)
+            else BaseWidgetProvider.refreshIntent(context, kind)
+        // Opens the phone app with the number. Only the user can start the call.
+        is WidgetContent.Contact -> if (content.number.isBlank()) editor else openIntent(
+            context, appWidgetId, Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", content.number, null)),
+        )
+        is WidgetContent.App -> content.component
+            ?.takeIf { AppShortcut.load(context, it) != null }
+            ?.let { openIntent(context, appWidgetId, AppShortcut.openIntent(it)) } ?: editor
         // The editor asks for the permission.
         is WidgetContent.Calendar ->
             if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
@@ -64,6 +76,14 @@ private fun RemoteViews.bindClicks(
         )
     }
 }
+
+private fun openIntent(context: Context, appWidgetId: Int, intent: Intent): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        appWidgetId,
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
 private fun editorIntent(context: Context, appWidgetId: Int): PendingIntent =
     PendingIntent.getActivity(

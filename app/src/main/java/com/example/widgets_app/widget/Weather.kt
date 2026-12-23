@@ -86,6 +86,8 @@ data class HourForecast(
     val temperature: Double,
     val condition: WeatherCondition,
     val isDay: Boolean,
+    /** Null if the report was saved by an older version of the app. */
+    val uvIndex: Double? = null,
 )
 
 data class DayForecast(
@@ -93,6 +95,9 @@ data class DayForecast(
     val high: Double,
     val low: Double,
     val condition: WeatherCondition,
+    /** Null on days without one, near the poles. */
+    val sunrise: Instant? = null,
+    val sunset: Instant? = null,
 )
 
 /** Temperatures are always in Celsius here; widgets convert them when they are drawn. */
@@ -152,12 +157,14 @@ data class WeatherReport(
                 hours = List(12) {
                     val temperature = 22.0 + listOf(0, 1, 2, 2, 1, -1)[it % 6]
                     HourForecast(
-                        hour.plus(it.toLong(), ChronoUnit.HOURS), temperature, conditions[it % 6], true,
+                        hour.plus(it.toLong(), ChronoUnit.HOURS), temperature, conditions[it % 6], true, 6.0,
                     )
                 },
                 days = List(7) {
                     DayForecast(
                         today.plusDays(it.toLong()), 24.0 - it % 3, 15.0 - it % 2, conditions[it % 6],
+                        sunrise = today.plusDays(it.toLong()).atTime(6, 53).toInstant(ZoneOffset.UTC),
+                        sunset = today.plusDays(it.toLong()).atTime(19, 13).toInstant(ZoneOffset.UTC),
                     )
                 },
             )
@@ -227,10 +234,21 @@ object WeatherApi {
         "https://api.open-meteo.com/v1/forecast" +
             "?latitude=${city.latitude}&longitude=${city.longitude}" +
             "&current=temperature_2m,weather_code,is_day" +
-            "&hourly=temperature_2m,weather_code,is_day" +
-            "&daily=temperature_2m_max,temperature_2m_min,weather_code" +
+            "&hourly=temperature_2m,weather_code,is_day,uv_index" +
+            "&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset" +
             "&timezone=auto&timeformat=unixtime&forecast_days=7&forecast_hours=48",
     )
+
+    /** The current US air quality index. */
+    fun fetchAirQuality(city: City): Int = parseAirQuality(
+        get(
+            "https://air-quality-api.open-meteo.com/v1/air-quality" +
+                "?latitude=${city.latitude}&longitude=${city.longitude}&current=us_aqi",
+        ),
+    )
+
+    internal fun parseAirQuality(json: String): Int =
+        parse(json) { it.getJSONObject("current").getInt("us_aqi") }
 
     internal fun parseCities(json: String): List<CityMatch> = parse(json) { root ->
         // The service leaves "results" out when nothing matches.
@@ -262,19 +280,29 @@ object WeatherApi {
                     temperature = hourly.getJSONArray("temperature_2m").getDouble(it),
                     condition = WeatherCondition.of(hourly.getJSONArray("weather_code").getInt(it)),
                     isDay = hourly.getJSONArray("is_day").getInt(it) == 1,
+                    uvIndex = hourly.optJSONArray("uv_index")?.optDouble(it)?.takeIf(Double::isFinite),
                 )
             },
             days = List(daily.getJSONArray("time").length()) {
+                val sunrise = daily.optTime("sunrise", it)
+                val sunset = daily.optTime("sunset", it)
+                // The service sends the same time for both if the sun stays down all day.
+                val hasSun = sunrise != sunset
                 DayForecast(
                     date = Instant.ofEpochSecond(daily.getJSONArray("time").getLong(it))
                         .atOffset(offset).toLocalDate(),
                     high = daily.getJSONArray("temperature_2m_max").getDouble(it),
                     low = daily.getJSONArray("temperature_2m_min").getDouble(it),
                     condition = WeatherCondition.of(daily.getJSONArray("weather_code").getInt(it)),
+                    sunrise = sunrise.takeIf { hasSun },
+                    sunset = sunset.takeIf { hasSun },
                 )
             },
         )
     }
+
+    private fun JSONObject.optTime(name: String, index: Int): Instant? =
+        optJSONArray(name)?.optLong(index)?.takeIf { it > 0 }?.let(Instant::ofEpochSecond)
 
     private inline fun <T> parse(json: String, read: (JSONObject) -> T): T = try {
         read(JSONObject(json))

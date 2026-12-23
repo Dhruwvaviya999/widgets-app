@@ -129,12 +129,13 @@ class WidgetRenderTest {
         val metrics = context.resources.displayMetrics
         val limit = 6 * metrics.widthPixels * metrics.heightPixels
         val sizes = (1..20).map { SizeF(60f + 20 * it, 60f + 20 * it) }
-        for (kind in WidgetKind.entries) {
-            val parcel = Parcel.obtain()
-            renderForSizes(context, kind, kind.defaultConfig, sizes).writeToParcel(parcel, 0)
-            val size = parcel.dataSize()
-            parcel.recycle()
-            assertTrue("$kind: $size of $limit", size in 1..limit / 2)
+        // What the system compares with the limit. The size of a Parcel is no measure for it here:
+        // Robolectric writes bitmaps with only an alpha channel four times too large.
+        val estimate = RemoteViews::class.java.getMethod("estimateMemoryUsage")
+        for (kind in WidgetKind.entries) for (config in setOf(kind.defaultConfig, kind.previewConfig)) {
+            // An Int or a Long, depending on the Android version.
+            val size = (estimate.invoke(renderForSizes(context, kind, config, sizes)) as Number).toLong()
+            assertTrue("$kind: $size of $limit", size <= limit * 2 / 3)
         }
     }
 

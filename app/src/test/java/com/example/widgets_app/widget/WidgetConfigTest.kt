@@ -26,6 +26,19 @@ class WidgetConfigTest {
                 isChecklist = true,
             ),
             WidgetKind.PHOTO to WidgetContent.Photo("a.webp"),
+            WidgetKind.TALL_CLOCK to WidgetContent.DigitalClock(HourFormat.H24),
+            WidgetKind.SHAPE_CLOCK to WidgetContent.DigitalClock(HourFormat.H12),
+            WidgetKind.DATE_PILL to WidgetContent.Date(WeekdayStyle.SHORT),
+            WidgetKind.BATTERY_RING to WidgetContent.Plain,
+            WidgetKind.BATTERY_LEVEL to WidgetContent.Plain,
+            WidgetKind.DEVICE to WidgetContent.Device(DeviceInfo.ANDROID),
+            WidgetKind.WEATHER_PILL to weather,
+            WidgetKind.SUN to weather,
+            WidgetKind.UV to weather,
+            WidgetKind.AIR to weather,
+            WidgetKind.MONTH to WidgetContent.Plain,
+            WidgetKind.CONTACT to WidgetContent.Contact("Alex", "+91 123"),
+            WidgetKind.APP to WidgetContent.App("a.b/a.b.C"),
         )
         assertEquals(WidgetKind.entries.toSet(), contents.keys)
         contents.forEach { (kind, content) ->

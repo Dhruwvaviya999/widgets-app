@@ -8,7 +8,7 @@ enum class ColorMode { AUTO, LIGHT, DARK }
 
 enum class HourFormat { SYSTEM, H12, H24 }
 
-enum class WeekdayStyle { SHORT, FULL }
+enum class WeekdayStyle(val format: String) { SHORT("EEE"), FULL("EEEE") }
 
 /** Settings that only make sense for one [WidgetKind]. */
 sealed interface WidgetContent {
@@ -46,6 +46,17 @@ sealed interface WidgetContent {
 
     /** [photo] is a file in [PhotoStore]. The widget asks to choose one as long as it is null. */
     data class Photo(val photo: String? = null) : WidgetContent
+
+    data class Device(val info: DeviceInfo = DeviceInfo.STORAGE) : WidgetContent
+
+    /** Copied from the contacts app when it is chosen. The widget asks for one while it is empty. */
+    data class Contact(val name: String = "", val number: String = "") : WidgetContent
+
+    /** [component] is the activity to open, or [AppShortcut.SAMPLE]. */
+    data class App(val component: String? = null) : WidgetContent
+
+    /** For widgets without settings of their own. */
+    data object Plain : WidgetContent
 }
 
 data class NoteItem(val text: String, val isChecked: Boolean = false)
@@ -123,6 +134,10 @@ private const val KEY_TEXT = "text"
 private const val KEY_CHECKED = "isChecked"
 private const val KEY_CHECKLIST = "isChecklist"
 private const val KEY_PHOTO = "photo"
+private const val KEY_INFO = "info"
+private const val KEY_NAME = "name"
+private const val KEY_NUMBER = "number"
+private const val KEY_COMPONENT = "component"
 
 private fun WidgetContent.toJson(): JSONObject = when (this) {
     is WidgetContent.AnalogClock -> JSONObject()
@@ -149,6 +164,10 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
             ),
         )
     is WidgetContent.Photo -> JSONObject().putOpt(KEY_PHOTO, photo)
+    is WidgetContent.Device -> JSONObject().put(KEY_INFO, info.name)
+    is WidgetContent.Contact -> JSONObject().put(KEY_NAME, name).put(KEY_NUMBER, number)
+    is WidgetContent.App -> JSONObject().putOpt(KEY_COMPONENT, component)
+    is WidgetContent.Plain -> JSONObject()
 }
 
 private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetContent =
@@ -188,6 +207,14 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
         )
         is WidgetContent.Photo ->
             WidgetContent.Photo(json.optString(KEY_PHOTO).ifEmpty { default.photo })
+        is WidgetContent.Device -> WidgetContent.Device(json.enum(KEY_INFO, default.info))
+        is WidgetContent.Contact -> WidgetContent.Contact(
+            name = json.optString(KEY_NAME, default.name),
+            number = json.optString(KEY_NUMBER, default.number),
+        )
+        is WidgetContent.App ->
+            WidgetContent.App(json.optString(KEY_COMPONENT).ifEmpty { default.component })
+        is WidgetContent.Plain -> default
     }
 
 /** The photo in a stored config, if it is one of a photo widget. */

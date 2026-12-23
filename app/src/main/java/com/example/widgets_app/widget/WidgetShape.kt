@@ -4,9 +4,9 @@ package com.example.widgets_app.widget
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.util.LruCache
 import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -56,7 +56,10 @@ enum class WidgetShape(
      */
     val innerDiameter: Float get() = geometry?.innerDiameter ?: 1f
 
-    /** The shape in white on a transparent square, or null for [ROUNDED_RECTANGLE]. */
+    /** The outline in a square of [sidePx]. Not for [ROUNDED_RECTANGLE]. */
+    fun outline(sidePx: Int): Path = checkNotNull(geometry) { "$this has no outline" }.outline(sidePx)
+
+    /** The shape as the alpha channel of a square, or null for [ROUNDED_RECTANGLE]. */
     fun bitmap(sidePx: Int): Bitmap? {
         val geometry = geometry ?: return null
         val key = this to sidePx
@@ -94,18 +97,21 @@ private class ShapeGeometry(private val polygon: RoundedPolygon) {
         innerDiameter = innerRadius / halfExtent
     }
 
-    fun draw(sidePx: Int): Bitmap {
+    fun outline(sidePx: Int): Path {
         val scale = sidePx / (2 * halfExtent)
-        val path = polygon.toPath()
-        path.transform(
-            Matrix().apply {
-                setTranslate(-cx, -cy)
-                postScale(scale, scale)
-                postTranslate(sidePx / 2f, sidePx / 2f)
-            },
-        )
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        return createBitmap(sidePx, sidePx).also { Canvas(it).drawPath(path, paint) }
+        return polygon.toPath().apply {
+            transform(
+                Matrix().apply {
+                    setTranslate(-cx, -cy)
+                    postScale(scale, scale)
+                    postTranslate(sidePx / 2f, sidePx / 2f)
+                },
+            )
+        }
+    }
+
+    fun draw(sidePx: Int): Bitmap = createBitmap(sidePx, sidePx, Bitmap.Config.ALPHA_8).also {
+        Canvas(it).drawPath(outline(sidePx), Paint(Paint.ANTI_ALIAS_FLAG))
     }
 
     private fun bezier(t: Float, p0: Float, p1: Float, p2: Float, p3: Float): Float {

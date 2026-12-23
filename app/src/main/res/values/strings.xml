@@ -24,6 +24,70 @@
     <string name="widget_photo">Photo</string>
     <string name="widget_photo_description">Your picture in a Material shape</string>
 
+    <string name="group_clock">Clock and date</string>
+    <string name="group_weather">Weather</string>
+    <string name="group_phone">Battery and phone</string>
+    <string name="group_planning">Calendar and notes</string>
+    <string name="group_shortcuts">Photo and shortcuts</string>
+
+    <string name="widget_tall_clock">Tall clock</string>
+    <string name="widget_tall_clock_description">Tall digits above the date</string>
+    <string name="widget_shape_clock">Shape clock</string>
+    <string name="widget_shape_clock_description">Digits made of circles and blocks</string>
+    <string name="widget_date_pill">Date pill</string>
+    <string name="widget_date_pill_description">The day on a badge, next to the weekday</string>
+    <string name="widget_battery_ring">Battery ring</string>
+    <string name="widget_battery_ring_description">A ring in any Material shape</string>
+    <string name="widget_battery_level">Battery level</string>
+    <string name="widget_battery_level_description">A shape that fills up as you charge</string>
+    <string name="widget_device">Phone info</string>
+    <string name="widget_device_description">Storage, memory or Android version</string>
+    <string name="widget_weather_pill">Weather pill</string>
+    <string name="widget_weather_pill_description">Temperature, city and condition</string>
+    <string name="widget_sun">Sunrise and sunset</string>
+    <string name="widget_sun_description">Today\'s times for your city</string>
+    <string name="widget_uv">UV index</string>
+    <string name="widget_uv_description">How strong the sun is now</string>
+    <string name="widget_air">Air quality</string>
+    <string name="widget_air_description">The US index for your city</string>
+    <string name="widget_month">Month</string>
+    <string name="widget_month_description">This month, with today marked</string>
+    <string name="widget_contact">Contact</string>
+    <string name="widget_contact_description">Tap to call someone</string>
+    <string name="widget_app">App shortcut</string>
+    <string name="widget_app_description">Opens any app on your phone</string>
+
+    <string name="battery_in_use">Battery in use</string>
+    <string name="battery_full">Fully charged</string>
+    <string name="level_none">No data yet</string>
+    <string name="level_low">Low</string>
+    <string name="level_moderate">Moderate</string>
+    <string name="level_high">High</string>
+    <string name="level_very_high">Very high</string>
+    <string name="level_extreme">Extreme</string>
+    <string name="air_good">Good</string>
+    <string name="air_sensitive">Bad if sensitive</string>
+    <string name="air_unhealthy">Unhealthy</string>
+    <string name="air_very_unhealthy">Very unhealthy</string>
+    <string name="air_hazardous">Hazardous</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="sunset">Sunset</string>
+
+    <string name="section_device">Show</string>
+    <string name="device_storage">Storage</string>
+    <string name="device_memory">Memory</string>
+    <string name="device_android">System</string>
+    <string name="device_android_version">Android %1$s</string>
+
+    <string name="contact_choose">Choose a contact</string>
+    <string name="contact_change">Choose another contact</string>
+    <string name="contact_hint">Tapping the widget opens your phone app with the number. It doesn\'t call by itself.</string>
+    <string name="contact_failed">Couldn\'t read this contact. Try another one.</string>
+    <string name="app_choose">Choose an app</string>
+    <string name="app_change">Choose another app</string>
+    <string name="app_removed">App not installed</string>
+    <string name="action_cancel">Cancel</string>
+
     <string name="battery_percent">%1$d%%</string>
     <string name="battery_charging">Charging</string>
     <string name="option_bluetooth">Bluetooth devices</string>

@@ -12,4 +12,10 @@
         <item name="android:maxLines">1</item>
         <item name="android:textFontWeight">600</item>
     </style>
+
+    <!-- For the fonts in res/font, which only have digits in one weight. -->
+    <style name="WidgetDigits" parent="WidgetText">
+        <item name="android:textFontWeight">400</item>
+        <item name="android:textStyle">normal</item>
+    </style>
 </resources>

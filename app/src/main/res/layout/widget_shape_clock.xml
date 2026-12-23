@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every row has two clocks on top of each other: the digits, and the dots in them.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_solid"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/widget_shape_hours_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextClock
+                android:id="@+id/widget_shape_hours"
+                style="@style/WidgetDigits"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/widget_shapes"
+                android:format12Hour="hh"
+                android:format24Hour="HH"
+                android:textColor="@color/widget_wallpaper_muted"
+                android:textSize="72dp" />
+
+            <TextClock
+                android:id="@+id/widget_shape_hour_dots"
+                style="@style/WidgetDigits"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/widget_shape_dots"
+                android:importantForAccessibility="no"
+                android:format12Hour="hh"
+                android:format24Hour="HH"
+                android:textColor="@color/widget_wallpaper_highlight"
+                android:textSize="72dp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/widget_shape_minutes_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp">
+
+            <TextClock
+                android:id="@+id/widget_shape_minutes"
+                style="@style/WidgetDigits"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/widget_shapes"
+                android:format12Hour="mm"
+                android:format24Hour="mm"
+                android:textColor="@color/widget_wallpaper_muted"
+                android:textSize="72dp" />
+
+            <TextClock
+                android:id="@+id/widget_shape_minute_dots"
+                style="@style/WidgetDigits"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/widget_shape_dots"
+                android:importantForAccessibility="no"
+                android:format12Hour="mm"
+                android:format24Hour="mm"
+                android:textColor="@color/widget_wallpaper_highlight"
+                android:textSize="72dp" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

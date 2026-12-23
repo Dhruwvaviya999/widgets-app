@@ -51,7 +51,8 @@ object MyLocation {
         val moved = widgets.filter { distance(it.city!!, here) > MOVED_METERS }
         if (moved.isEmpty()) return
 
-        refreshOldWeather(context, listOf(here))
+        if (moved.any { it.kind != WidgetKind.AIR }) refreshOldWeather(context, listOf(here))
+        if (moved.any { it.kind == WidgetKind.AIR }) refreshOldAirQuality(context, listOf(here))
         val store = WidgetConfigStore(context)
         for (widget in moved) {
             val content = (widget.config.content as WidgetContent.Weather).copy(city = here)

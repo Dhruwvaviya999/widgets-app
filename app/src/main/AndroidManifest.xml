@@ -14,6 +14,15 @@
         android:name="android.hardware.bluetooth"
         android:required="false" />
 
+    <!-- To list the apps that the app shortcut can open. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -211,6 +220,192 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_photo" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TallClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_tall_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tall_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ShapeClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_shape_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_shape_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DatePillWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_date_pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_date_pill" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BatteryRingWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_battery_ring">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_battery_ring" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BatteryLevelWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_battery_level">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_battery_level" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DeviceWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_device">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_device" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WeatherPillWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_weather_pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_weather_pill" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SunWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_sun">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_sun" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.UvWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_uv">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_uv" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AirWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_air">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_air" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MonthWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_month" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ContactWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_contact">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_contact" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AppWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_app">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_app" />
         </receiver>
 
         <receiver

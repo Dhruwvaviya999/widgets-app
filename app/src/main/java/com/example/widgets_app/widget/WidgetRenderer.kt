@@ -33,17 +33,35 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
     val area = ContentArea.of(config.shape, size)
     when (val content = config.content) {
         is WidgetContent.AnalogClock -> views.bindAnalogClock(context, content, colors, area)
-        is WidgetContent.DigitalClock -> views.bindDigitalClock(content, colors, area)
-        is WidgetContent.Date -> views.bindDate(content, colors, area)
+        is WidgetContent.DigitalClock -> when (kind) {
+            WidgetKind.TALL_CLOCK -> views.bindTallClock(content, colors, area)
+            WidgetKind.SHAPE_CLOCK -> views.bindShapeClock(content, colors, area)
+            else -> views.bindDigitalClock(content, colors, area)
+        }
+        is WidgetContent.Date ->
+            if (kind == WidgetKind.DATE_PILL) views.bindDatePill(context, content, colors, size)
+            else views.bindDate(content, colors, area)
         is WidgetContent.Battery -> views.bindBattery(context, content, colors, size)
         is WidgetContent.Weather -> when (kind) {
             WidgetKind.FORECAST -> views.bindForecast(context, content, config, colors, size)
             WidgetKind.GLANCE -> views.bindGlance(context, content, colors, size)
+            WidgetKind.WEATHER_PILL -> views.bindWeatherPill(context, content, colors, size)
+            WidgetKind.SUN -> views.bindSun(context, content, config, colors, size)
+            WidgetKind.UV -> views.bindUv(context, content, config, colors, size)
+            WidgetKind.AIR -> views.bindAir(context, content, config, colors, size)
             else -> views.bindWeather(context, content, colors, area)
         }
         is WidgetContent.Calendar -> views.bindCalendar(context, content, config, colors, size)
         is WidgetContent.Notes -> views.bindNotes(context, content, config, colors, size)
         is WidgetContent.Photo -> views.bindPhoto(context, content, config, colors, size, area)
+        is WidgetContent.Device -> views.bindDevice(context, content, colors, size)
+        is WidgetContent.Contact -> views.bindContact(context, content, colors, size)
+        is WidgetContent.App -> views.bindApp(context, content, colors, size)
+        is WidgetContent.Plain -> when (kind) {
+            WidgetKind.BATTERY_RING -> views.bindBatteryRing(context, config, colors, size)
+            WidgetKind.BATTERY_LEVEL -> views.bindBatteryLevel(context, config, colors, size)
+            else -> views.bindMonth(context, config, colors, size)
+        }
     }
     return views
 }
@@ -209,17 +227,75 @@ private fun RemoteViews.bindDigitalClock(
         R.id.widget_minutes, RemoteViews.MARGIN_TOP, -0.31f * textSize, COMPLEX_UNIT_DIP,
     )
 
-    // TextClock picks one of its two formats from the system setting, so to force a format both
-    // have to be the same.
-    val format = content.hourFormat
-    setCharSequence(
-        R.id.widget_hours, "setFormat12Hour", if (format == HourFormat.H24) "HH" else "hh",
-    )
-    setCharSequence(
-        R.id.widget_hours, "setFormat24Hour", if (format == HourFormat.H12) "hh" else "HH",
-    )
+    setHourFormat(R.id.widget_hours, content.hourFormat)
     setColor(R.id.widget_hours, "setTextColor", colors.content)
     setColor(R.id.widget_minutes, "setTextColor", colors.highlight)
+}
+
+/**
+ * TextClock picks one of its two formats from the system setting, so to force a format both have
+ * to be the same.
+ */
+private fun RemoteViews.setHourFormat(id: Int, format: HourFormat, suffix: String = "") {
+    setCharSequence(id, "setFormat12Hour", (if (format == HourFormat.H24) "HH" else "hh") + suffix)
+    setCharSequence(id, "setFormat24Hour", (if (format == HourFormat.H12) "hh" else "HH") + suffix)
+}
+
+/** All four digits in the font widget_tall, whose lines are 1em high, and the date below them. */
+private fun RemoteViews.bindTallClock(
+    content: WidgetContent.DigitalClock,
+    colors: PaletteColors,
+    area: ContentArea,
+) {
+    // Four digits are 1.05em wide.
+    val fill = if (area.isRound) 0.9f else 0.94f
+    // In a low widget the date would be too small to read.
+    val hasDate = area.height >= 80f
+    val textSize = fill * min(area.width / 1.05f, area.height / if (hasDate) 1.24f else 1.04f)
+    val time = R.id.widget_tall_time
+    setTextViewTextSize(time, COMPLEX_UNIT_DIP, textSize)
+    setHourFormat(time, content.hourFormat, suffix = "mm")
+    setColor(time, "setTextColor", colors.highlight)
+
+    val date = R.id.widget_tall_date
+    show(date, hasDate)
+    val dateSize = min(0.115f * textSize, 0.86f * textSize / (widestWeekdayEm("EEEE") * 1.15f + 1.6f))
+    setTextViewTextSize(date, COMPLEX_UNIT_DIP, dateSize)
+    setViewLayoutMargin(date, RemoteViews.MARGIN_TOP, 0.05f * textSize, COMPLEX_UNIT_DIP)
+    setColor(date, "setTextColor", colors.container)
+    setColorStateList(date, "setBackgroundTintList", colors.highlight)
+}
+
+/**
+ * Hours above minutes, or all in one line if the widget is wide. Each line has a second TextClock
+ * on top, with only the dots of the digits.
+ */
+private fun RemoteViews.bindShapeClock(
+    content: WidgetContent.DigitalClock,
+    colors: PaletteColors,
+    area: ContentArea,
+) {
+    // Two digits are 1.44em wide, and a line is 1em high.
+    val isOneLine = !area.isRound && area.width > 1.9f * area.height
+    val textSize = if (isOneLine) 0.9f * min(area.width / 2.88f, area.height)
+    else 0.9f * min(area.width / 1.44f, area.height / 2.1f)
+    show(R.id.widget_shape_minutes_row, !isOneLine)
+    val hoursSuffix = if (isOneLine) "mm" else ""
+    setViewLayoutMargin(
+        R.id.widget_shape_minutes_row, RemoteViews.MARGIN_TOP, 0.1f * textSize, COMPLEX_UNIT_DIP,
+    )
+    for (id in listOf(
+        R.id.widget_shape_hours, R.id.widget_shape_hour_dots,
+        R.id.widget_shape_minutes, R.id.widget_shape_minute_dots,
+    )) {
+        setTextViewTextSize(id, COMPLEX_UNIT_DIP, textSize)
+    }
+    setHourFormat(R.id.widget_shape_hours, content.hourFormat, hoursSuffix)
+    setHourFormat(R.id.widget_shape_hour_dots, content.hourFormat, hoursSuffix)
+    setColor(R.id.widget_shape_hours, "setTextColor", colors.muted)
+    setColor(R.id.widget_shape_minutes, "setTextColor", colors.muted)
+    setColor(R.id.widget_shape_hour_dots, "setTextColor", colors.highlight)
+    setColor(R.id.widget_shape_minute_dots, "setTextColor", colors.highlight)
 }
 
 private fun RemoteViews.bindDate(
@@ -227,10 +303,7 @@ private fun RemoteViews.bindDate(
     colors: PaletteColors,
     area: ContentArea,
 ) {
-    val format = when (content.weekdayStyle) {
-        WeekdayStyle.SHORT -> "EEE"
-        WeekdayStyle.FULL -> "EEEE"
-    }
+    val format = content.weekdayStyle.format
     val daySize = min(area.width / 1.5f, area.height / 1.6f)
     // The weekday sits above the center, where a round shape is already narrower.
     val weekdayWidth = area.width * if (area.isRound) 0.74f else 0.92f
@@ -248,14 +321,20 @@ private fun RemoteViews.bindDate(
 }
 
 /** Width of the longest weekday in the current language, so the text size is the same every day. */
-private fun widestWeekdayEm(format: String): Float {
+internal fun widestWeekdayEm(format: String): Float {
+    val day = GregorianCalendar()
+    return (0 until 7).maxOf {
+        day.add(Calendar.DAY_OF_YEAR, 1)
+        textWidthEm(DateFormat.format(format, day).toString())
+    }
+}
+
+/** Width of a single line of [text] in the style WidgetText, at a text size of 1. */
+internal fun textWidthEm(text: String): Float {
     val paint = Paint().apply {
         textSize = 100f
         typeface = Typeface.create(Typeface.DEFAULT, 600, false)
     }
-    val day = GregorianCalendar()
-    return (0 until 7).maxOf {
-        day.add(Calendar.DAY_OF_YEAR, 1)
-        paint.measureText(DateFormat.format(format, day).toString())
-    } / 100f
+    // Some phones have a wider font of their own in widgets.
+    return (1.04f * paint.measureText(text) / 100f).coerceAtLeast(0.1f)
 }
