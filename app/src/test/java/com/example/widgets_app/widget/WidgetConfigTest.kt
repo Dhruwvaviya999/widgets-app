@@ -1,6 +1,8 @@
 package com.example.widgets_app.widget
 
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -52,6 +54,21 @@ class WidgetConfigTest {
             WidgetKind.QUOTE to WidgetContent.Quote("One\ntwo", "Me", QuoteFont.SCRIPT),
             WidgetKind.TORCH to WidgetContent.Plain,
             WidgetKind.BUTTONS to WidgetContent.Plain,
+            WidgetKind.DOCK to WidgetContent.Dock(listOf("a.b/a.b.C", "d.e/.F")),
+            WidgetKind.TIMETABLE to WidgetContent.Timetable(
+                listOf(
+                    TimetableEntry(
+                        "Maths", setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY),
+                        LocalTime.of(9, 0), LocalTime.of(23, 59),
+                    ),
+                ),
+            ),
+            WidgetKind.HABIT to WidgetContent.Habit(
+                "Run", setOf(LocalDate.of(2026, 12, 24), LocalDate.of(2026, 12, 22)),
+            ),
+            WidgetKind.QR to WidgetContent.Qr(
+                QrType.WIFI, "Home", "https://a.b", "a@b", "Me", "My \"net\"", " p;w ",
+            ),
         )
         assertEquals(WidgetKind.entries.toSet(), contents.keys)
         contents.forEach { (kind, content) ->
@@ -85,6 +102,26 @@ class WidgetConfigTest {
             backgroundOpacity = 0,
         )
         assertEquals(expected, WidgetConfig.fromJson(WidgetKind.DATE, json))
+    }
+
+    @Test
+    fun brokenEntriesAndDaysAreLeftOut() {
+        val timetable = """{"content":{"entries":[{"title":"A","days":[1,9],"start":"09:00","end":"10:00"},
+            {"title":"B","days":[1],"start":"10:00","end":"09:00"},
+            {"title":"C","days":[],"start":"09:00","end":"10:00"},
+            {"title":"D","days":[1],"start":"nine","end":"10:00"}, 5]}}"""
+        val entry = TimetableEntry(
+            "A", setOf(DayOfWeek.MONDAY), LocalTime.of(9, 0), LocalTime.of(10, 0),
+        )
+        assertEquals(
+            WidgetContent.Timetable(listOf(entry)),
+            WidgetConfig.fromJson(WidgetKind.TIMETABLE, timetable).content,
+        )
+        val habit = """{"content":{"title":"Run","done":["x",20000,99999999999999]}}"""
+        assertEquals(
+            WidgetContent.Habit("Run", setOf(LocalDate.ofEpochDay(20000))),
+            WidgetConfig.fromJson(WidgetKind.HABIT, habit).content,
+        )
     }
 
     @Test

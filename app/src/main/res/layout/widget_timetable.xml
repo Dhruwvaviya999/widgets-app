@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The weekday above a list of what happens on it.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_solid"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <LinearLayout
+        android:id="@+id/widget_timetable_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_timetable_day"
+            style="@style/WidgetText"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical|start"
+            android:textColor="@color/widget_wallpaper_highlight"
+            android:textSize="17dp" />
+
+        <ListView
+            android:id="@+id/widget_timetable_entries"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:overScrollMode="never"
+            android:scrollbars="none" />
+    </LinearLayout>
+
+    <include layout="@layout/widget_message" />
+</FrameLayout>

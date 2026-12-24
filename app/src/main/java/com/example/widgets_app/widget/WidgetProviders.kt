@@ -56,6 +56,20 @@ abstract class BaseWidgetProvider(private val kind: WidgetKind) : AppWidgetProvi
         if (kind.needsRefresh) RefreshWorker.sync(context)
     }
 
+    /** Saves what a tap on the widget in [intent] changed, and shows it. */
+    protected fun changeContent(
+        context: Context, intent: Intent, change: (WidgetContent) -> WidgetContent,
+    ) {
+        val appWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
+        )
+        if (WidgetKind.of(context, appWidgetId) != kind) return
+        val store = WidgetConfigStore(context)
+        val config = store.load(kind, appWidgetId)
+        store.save(appWidgetId, config.copy(content = change(config.content)))
+        updateWidget(context, AppWidgetManager.getInstance(context), kind, appWidgetId)
+    }
+
     companion object {
         private const val ACTION_REFRESH = "com.example.widgets_app.action.REFRESH"
 
@@ -78,6 +92,18 @@ abstract class BaseWidgetProvider(private val kind: WidgetKind) : AppWidgetProvi
                 Intent(context, kind.provider).setAction(ACTION_REFRESH),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
+
+        /** Tells the provider of [kind] that the widget was tapped, see [changeContent]. */
+        internal fun tapIntent(
+            context: Context, kind: WidgetKind, action: String, appWidgetId: Int,
+        ): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            appWidgetId,
+            Intent(context, kind.provider)
+                .setAction(action)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }
 
@@ -141,37 +167,47 @@ class QuoteWidgetProvider : BaseWidgetProvider(WidgetKind.QUOTE)
 
 class ButtonsWidgetProvider : BaseWidgetProvider(WidgetKind.BUTTONS)
 
+class DockWidgetProvider : BaseWidgetProvider(WidgetKind.DOCK)
+
+class TimetableWidgetProvider : BaseWidgetProvider(WidgetKind.TIMETABLE)
+
+class QrWidgetProvider : BaseWidgetProvider(WidgetKind.QR)
+
 class CounterWidgetProvider : BaseWidgetProvider(WidgetKind.COUNTER) {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action != ACTION_ADD) return
-        val appWidgetId = intent.getIntExtra(
-            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
-        )
-        if (WidgetKind.of(context, appWidgetId) != WidgetKind.COUNTER) return
-        val store = WidgetConfigStore(context)
-        val config = store.load(WidgetKind.COUNTER, appWidgetId)
-        val content = config.content as WidgetContent.Counter
-        val today = LocalDate.now()
-        val added = content.withCount(content.countOn(today) + 1, today)
-        store.save(appWidgetId, config.copy(content = added))
-        updateWidget(
-            context, AppWidgetManager.getInstance(context), WidgetKind.COUNTER, appWidgetId,
-        )
+        changeContent(context, intent) { content ->
+            val today = LocalDate.now()
+            (content as WidgetContent.Counter).withCount(content.countOn(today) + 1, today)
+        }
     }
 
     companion object {
         private const val ACTION_ADD = "com.example.widgets_app.action.ADD_TO_COUNTER"
 
-        fun addIntent(context: Context, appWidgetId: Int): PendingIntent = PendingIntent.getBroadcast(
-            context,
-            appWidgetId,
-            Intent(context, CounterWidgetProvider::class.java)
-                .setAction(ACTION_ADD)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        fun addIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.COUNTER, ACTION_ADD, appWidgetId)
+    }
+}
+
+class HabitWidgetProvider : BaseWidgetProvider(WidgetKind.HABIT) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_TOGGLE) return
+        changeContent(context, intent) {
+            (it as WidgetContent.Habit).toggled(LocalDate.now())
+        }
+    }
+
+    companion object {
+        private const val ACTION_TOGGLE = "com.example.widgets_app.action.TOGGLE_HABIT"
+
+        /** Ticks off today, or takes that back. */
+        fun toggleIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.HABIT, ACTION_TOGGLE, appWidgetId)
     }
 }
 
@@ -180,25 +216,15 @@ class NotesWidgetProvider : BaseWidgetProvider(WidgetKind.NOTES) {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action != ACTION_TOGGLE) return
-        val appWidgetId = intent.getIntExtra(
-            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
-        )
-        if (WidgetKind.of(context, appWidgetId) != WidgetKind.NOTES) return
-        toggle(context, appWidgetId, index = intent.getIntExtra(EXTRA_ITEM, -1))
-    }
-
-    private fun toggle(context: Context, appWidgetId: Int, index: Int) {
-        val store = WidgetConfigStore(context)
-        val config = store.load(WidgetKind.NOTES, appWidgetId)
-        val content = config.content as WidgetContent.Notes
-        if (!content.isChecklist || index !in content.items.indices) return
-        val items = content.items.mapIndexed { i, item ->
-            if (i == index) item.copy(isChecked = !item.isChecked) else item
+        val index = intent.getIntExtra(EXTRA_ITEM, -1)
+        changeContent(context, intent) { content ->
+            content as WidgetContent.Notes
+            if (!content.isChecklist) return@changeContent content
+            val items = content.items.mapIndexed { i, item ->
+                if (i == index) item.copy(isChecked = !item.isChecked) else item
+            }
+            content.copy(items = items)
         }
-        store.save(appWidgetId, config.copy(content = content.copy(items = items)))
-        updateWidget(
-            context, AppWidgetManager.getInstance(context), WidgetKind.NOTES, appWidgetId,
-        )
     }
 
     companion object {

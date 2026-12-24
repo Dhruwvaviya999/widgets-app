@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picture and the letter are only used by the widget picker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_habit_day"
+    android:layout_width="32dp"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/widget_habit_day_name"
+        style="@style/WidgetText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_wallpaper_content_variant"
+        android:textSize="12dp" />
+
+    <ImageView
+        android:id="@+id/widget_habit_day_icon"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginTop="3dp"
+        android:contentDescription="@string/note_done"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_checked"
+        android:tint="@color/widget_wallpaper_highlight" />
+</LinearLayout>

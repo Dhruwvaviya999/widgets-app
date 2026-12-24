@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Up to eight apps. Their margins put them into rows.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_solid"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <FrameLayout
+        android:id="@+id/widget_dock_apps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center">
+
+        <ImageView
+            android:id="@+id/widget_dock_app1"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="0dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_call"
+            android:tint="@color/widget_wallpaper_highlight" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app2"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="62dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_camera"
+            android:tint="@color/widget_wallpaper_highlight" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app3"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="124dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_calendar"
+            android:tint="@color/widget_wallpaper_highlight" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app4"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="186dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_gallery"
+            android:tint="@color/widget_wallpaper_highlight" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app5"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="0dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_call"
+            android:tint="@color/widget_wallpaper_highlight"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app6"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="62dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_camera"
+            android:tint="@color/widget_wallpaper_highlight"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app7"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="124dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_calendar"
+            android:tint="@color/widget_wallpaper_highlight"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_dock_app8"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="186dp"
+            android:contentDescription="@string/widget_app"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_gallery"
+            android:tint="@color/widget_wallpaper_highlight"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <include layout="@layout/widget_message" />
+</FrameLayout>

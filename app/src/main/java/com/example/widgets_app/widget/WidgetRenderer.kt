@@ -63,6 +63,10 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
         is WidgetContent.Countdown -> views.bindCountdown(context, content, colors, size, area)
         is WidgetContent.Counter -> views.bindCounter(context, content, config, colors, size)
         is WidgetContent.Quote -> views.bindQuote(context, content, config, colors, size)
+        is WidgetContent.Dock -> views.bindDock(context, content, config, colors, size)
+        is WidgetContent.Timetable -> views.bindTimetable(context, content, config, colors, size)
+        is WidgetContent.Habit -> views.bindHabit(context, content, config, colors, size)
+        is WidgetContent.Qr -> views.bindQr(context, content, config, colors, size)
         is WidgetContent.Plain -> when (kind) {
             WidgetKind.BATTERY_RING -> views.bindBatteryRing(context, config, colors, size)
             WidgetKind.BATTERY_LEVEL -> views.bindBatteryLevel(context, config, colors, size)

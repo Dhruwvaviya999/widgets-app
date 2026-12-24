@@ -20,7 +20,7 @@
         android:name="android.hardware.camera.flash"
         android:required="false" />
 
-    <!-- To list the apps that the app shortcut can open. -->
+    <!-- To list the apps that the app shortcut and the dock can open. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -573,6 +573,66 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_buttons" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_dock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_dock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TimetableWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_timetable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_timetable" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.HabitWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_habit">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_habit" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.QrWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_qr">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_qr" />
         </receiver>
 
         <!-- Android turns the torch off when the app that turned it on is stopped. -->

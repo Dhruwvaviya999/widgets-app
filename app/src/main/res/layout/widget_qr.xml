@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A QR code on a light plate, with a label below or next to it.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_solid"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <LinearLayout
+        android:id="@+id/widget_qr_body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/widget_qr_plate"
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:clipToOutline="true"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_solid"
+                    android:tint="@color/widget_wallpaper_container_light" />
+
+                <ImageView
+                    android:id="@+id/widget_qr_code"
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:contentDescription="@string/widget_qr"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_qr"
+                    android:tint="@color/widget_wallpaper_content_light" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/widget_qr_label"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:text="@string/widget_qr"
+                android:textColor="@color/widget_wallpaper_content"
+                android:textSize="14dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_qr_label_end"
+            style="@style/WidgetText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textColor="@color/widget_wallpaper_content"
+            android:textSize="16dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <include layout="@layout/widget_message" />
+</FrameLayout>

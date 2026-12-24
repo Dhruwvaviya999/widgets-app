@@ -1,6 +1,8 @@
 package com.example.widgets_app.widget
 
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeParseException
 import org.json.JSONArray
 import org.json.JSONException
@@ -101,11 +103,62 @@ sealed interface WidgetContent {
         }
     }
 
+    /** [components] are the activities to open. The gallery shows made-up ones. */
+    data class Dock(
+        val components: List<String> = emptyList(),
+        val isSample: Boolean = false,
+    ) : WidgetContent {
+        companion object {
+            const val MAX_APPS = 8
+        }
+    }
+
+    data class Timetable(val entries: List<TimetableEntry> = emptyList()) : WidgetContent {
+        companion object {
+            const val MAX_ENTRIES = 60
+        }
+    }
+
+    /** [done] are the days on which the habit was ticked off. */
+    data class Habit(
+        val title: String = "",
+        val done: Set<LocalDate> = emptySet(),
+    ) : WidgetContent {
+        companion object {
+            /** Older days are forgotten, so a streak can't get longer than this. */
+            const val MAX_DAYS = 1000
+        }
+    }
+
+    /** What is in the code depends on [type]. The other fields only keep what was typed before. */
+    data class Qr(
+        val type: QrType = QrType.LINK,
+        val label: String = "",
+        val text: String = "",
+        val upiId: String = "",
+        val upiName: String = "",
+        val network: String = "",
+        val password: String = "",
+    ) : WidgetContent {
+        companion object {
+            /** Of [text], in bytes. */
+            const val MAX_LENGTH = 300
+        }
+    }
+
     /** For widgets without settings of their own. */
     data object Plain : WidgetContent
 }
 
 data class NoteItem(val text: String, val isChecked: Boolean = false)
+
+/** Something that happens every week on [days], and ends on the same day. */
+data class TimetableEntry(
+    val title: String,
+    val days: Set<DayOfWeek>,
+    val start: LocalTime,
+    val end: LocalTime,
+)
 
 data class WidgetConfig(
     val palette: WidgetPalette = WidgetPalette.WALLPAPER,
@@ -192,6 +245,18 @@ private const val KEY_COUNT = "count"
 private const val KEY_DAILY = "resetsDaily"
 private const val KEY_AUTHOR = "author"
 private const val KEY_FONT = "font"
+private const val KEY_COMPONENTS = "components"
+private const val KEY_ENTRIES = "entries"
+private const val KEY_DAYS = "days"
+private const val KEY_START = "start"
+private const val KEY_END = "end"
+private const val KEY_DONE = "done"
+private const val KEY_TYPE = "type"
+private const val KEY_LABEL = "label"
+private const val KEY_UPI_ID = "upiId"
+private const val KEY_UPI_NAME = "upiName"
+private const val KEY_NETWORK = "network"
+private const val KEY_PASSWORD = "password"
 
 private fun WidgetContent.toJson(): JSONObject = when (this) {
     is WidgetContent.AnalogClock -> JSONObject()
@@ -239,6 +304,30 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
         .put(KEY_TEXT, text)
         .put(KEY_AUTHOR, author)
         .put(KEY_FONT, font.name)
+    is WidgetContent.Dock -> JSONObject().put(KEY_COMPONENTS, JSONArray(components))
+    is WidgetContent.Timetable -> JSONObject().put(
+        KEY_ENTRIES,
+        JSONArray(
+            entries.map { entry ->
+                JSONObject()
+                    .put(KEY_TITLE, entry.title)
+                    .put(KEY_DAYS, JSONArray(entry.days.map { it.value }.sorted()))
+                    .put(KEY_START, entry.start.toString())
+                    .put(KEY_END, entry.end.toString())
+            },
+        ),
+    )
+    is WidgetContent.Habit -> JSONObject()
+        .put(KEY_TITLE, title)
+        .put(KEY_DONE, JSONArray(done.map { it.toEpochDay() }.sorted()))
+    is WidgetContent.Qr -> JSONObject()
+        .put(KEY_TYPE, type.name)
+        .put(KEY_LABEL, label)
+        .put(KEY_TEXT, text)
+        .put(KEY_UPI_ID, upiId)
+        .put(KEY_UPI_NAME, upiName)
+        .put(KEY_NETWORK, network)
+        .put(KEY_PASSWORD, password)
     is WidgetContent.Plain -> JSONObject()
 }
 
@@ -312,8 +401,53 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
             author = json.optString(KEY_AUTHOR, default.author),
             font = json.enum(KEY_FONT, default.font),
         )
+        is WidgetContent.Dock -> WidgetContent.Dock(
+            json.optJSONArray(KEY_COMPONENTS)?.let { array ->
+                (0 until array.length()).map(array::optString).filter { it.isNotEmpty() }
+                    .take(WidgetContent.Dock.MAX_APPS)
+            } ?: default.components,
+        )
+        is WidgetContent.Timetable -> WidgetContent.Timetable(
+            json.optJSONArray(KEY_ENTRIES)?.let { array ->
+                (0 until array.length()).mapNotNull(array::optJSONObject)
+                    .mapNotNull(::timetableEntryFromJson)
+                    .take(WidgetContent.Timetable.MAX_ENTRIES)
+            } ?: default.entries,
+        )
+        is WidgetContent.Habit -> WidgetContent.Habit(
+            title = json.optString(KEY_TITLE, default.title),
+            done = json.optJSONArray(KEY_DONE)?.let { array ->
+                (0 until array.length()).map(array::optLong)
+                    // 0 stands for a value that is no number, and LocalDate has a limit.
+                    .filter { it in 1..MAX_EPOCH_DAY }
+                    .mapTo(mutableSetOf(), LocalDate::ofEpochDay)
+            } ?: default.done,
+        )
+        is WidgetContent.Qr -> WidgetContent.Qr(
+            type = json.enum(KEY_TYPE, default.type),
+            label = json.optString(KEY_LABEL, default.label),
+            text = json.optString(KEY_TEXT, default.text),
+            upiId = json.optString(KEY_UPI_ID, default.upiId),
+            upiName = json.optString(KEY_UPI_NAME, default.upiName),
+            network = json.optString(KEY_NETWORK, default.network),
+            password = json.optString(KEY_PASSWORD, default.password),
+        )
         is WidgetContent.Plain -> default
     }
+
+/** About the year 4700. */
+private const val MAX_EPOCH_DAY = 1_000_000L
+
+/** Null if something is missing or can't be right. */
+private fun timetableEntryFromJson(json: JSONObject): TimetableEntry? {
+    val days = json.optJSONArray(KEY_DAYS)?.let { array ->
+        (0 until array.length()).map(array::optInt).filter { it in 1..7 }.map(DayOfWeek::of).toSet()
+    }.orEmpty()
+    val start = json.optTime(KEY_START)
+    val end = json.optTime(KEY_END)
+    if (days.isEmpty() || start == null || end == null || end <= start) return null
+    return TimetableEntry(json.optString(KEY_TITLE), days, start, end)
+}
 
 /** The photo in a stored config, if it is one of a photo widget. */
 internal fun photoInJson(json: String): String? = try {
@@ -324,6 +458,12 @@ internal fun photoInJson(json: String): String? = try {
 
 private fun JSONObject.optDate(key: String): LocalDate? = try {
     optString(key).ifEmpty { null }?.let(LocalDate::parse)
+} catch (_: DateTimeParseException) {
+    null
+}
+
+private fun JSONObject.optTime(key: String): LocalTime? = try {
+    optString(key).ifEmpty { null }?.let(LocalTime::parse)
 } catch (_: DateTimeParseException) {
     null
 }

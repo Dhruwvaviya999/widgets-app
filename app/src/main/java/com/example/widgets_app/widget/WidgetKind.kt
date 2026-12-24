@@ -7,7 +7,9 @@ import android.util.SizeF
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import com.example.widgets_app.R
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 
 enum class WidgetGroup(@get:StringRes val title: Int) {
     CLOCK(R.string.group_clock),
@@ -565,6 +567,96 @@ enum class WidgetKind(
         hasShapes = false,
         defaultWidthDp = 240f,
         defaultHeightDp = 80f,
+    ),
+    DOCK(
+        title = R.string.widget_dock,
+        description = R.string.widget_dock_description,
+        layout = R.layout.widget_dock,
+        provider = DockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Dock(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 48,
+            content = WidgetContent.Dock(isSample = true),
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        hasShapes = false,
+        defaultWidthDp = 320f,
+        defaultHeightDp = 80f,
+    ),
+    TIMETABLE(
+        title = R.string.widget_timetable,
+        description = R.string.widget_timetable_description,
+        layout = R.layout.widget_timetable,
+        provider = TimetableWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Timetable(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Timetable(
+                listOf("Maths" to 9, "Physics" to 11, "Lunch" to 13, "Football" to 17, "Reading" to 21)
+                    .map { (title, hour) ->
+                        TimetableEntry(
+                            title,
+                            DayOfWeek.entries.toSet(),
+                            LocalTime.of(hour, 0),
+                            LocalTime.of(hour + 1, 30),
+                        )
+                    },
+            ),
+        ),
+        group = WidgetGroup.PLANNING,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 200f,
+        defaultHeightDp = 180f,
+    ),
+    HABIT(
+        title = R.string.widget_habit,
+        description = R.string.widget_habit_description,
+        layout = R.layout.widget_habit,
+        provider = HabitWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Habit(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Habit(
+                title = "Exercise",
+                // The last days, but not today.
+                done = (1L..4L).mapTo(mutableSetOf()) { LocalDate.now().minusDays(it) },
+            ),
+        ),
+        group = WidgetGroup.PLANNING,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 280f,
+        defaultHeightDp = 110f,
+    ),
+    QR(
+        title = R.string.widget_qr,
+        description = R.string.widget_qr_description,
+        layout = R.layout.widget_qr,
+        provider = QrWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Qr(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Qr(label = "My link", text = "https://example.com"),
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        hasShapes = false,
+        defaultWidthDp = 170f,
+        defaultHeightDp = 180f,
     );
 
     val defaultSize get() = SizeF(defaultWidthDp, defaultHeightDp)

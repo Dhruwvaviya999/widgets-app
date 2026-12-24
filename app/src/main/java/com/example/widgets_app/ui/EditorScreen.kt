@@ -76,6 +76,7 @@ import com.example.widgets_app.widget.WidgetContent
 import com.example.widgets_app.widget.WidgetKind
 import com.example.widgets_app.widget.WidgetPalette
 import com.example.widgets_app.widget.WidgetShape
+import com.example.widgets_app.widget.code
 import com.example.widgets_app.widget.hasBluetoothPermission
 import kotlin.math.roundToInt
 
@@ -113,6 +114,8 @@ fun EditorScreen(
                     is WidgetContent.App -> content.component != null
                     is WidgetContent.Countdown -> content.date != null
                     is WidgetContent.Quote -> content.text.isNotBlank()
+                    is WidgetContent.Dock -> content.components.isNotEmpty()
+                    is WidgetContent.Qr -> content.code != null
                     else -> true
                 },
                 modifier = Modifier
@@ -280,6 +283,12 @@ private fun ContentOptions(
         is WidgetContent.Countdown -> CountdownEditor(content, onChange)
         is WidgetContent.Counter -> CounterEditor(content, onChange)
         is WidgetContent.Quote -> QuoteEditor(content, onChange)
+        is WidgetContent.Dock -> DockEditor(content.components) {
+            onChange(content.copy(components = it))
+        }
+        is WidgetContent.Timetable -> TimetableEditor(content, onChange)
+        is WidgetContent.Habit -> HabitEditor(content, onChange)
+        is WidgetContent.Qr -> QrEditor(content, onChange)
         is WidgetContent.Alarm, is WidgetContent.Plain -> {}
     }
 }

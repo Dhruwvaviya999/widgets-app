@@ -19,11 +19,14 @@ class AppShortcut(
     /** True for a one-color icon that takes the color of the widget. */
     val isThemed: Boolean,
 ) {
+    /** A one-color icon as a hole in a [WidgetShape], or the icon itself if it has its own colors. */
+    val badge: Bitmap by lazy { if (isThemed) Masks.badge(icon) else icon }
+
     companion object {
         /** Stands for any app in the gallery. Shows this app. */
         const val SAMPLE = "sample"
         private const val ICON_PX = 192
-        private val cache = LruCache<String, AppShortcut>(12)
+        private val cache = LruCache<String, AppShortcut>(24)
 
         /** Null if the app was removed. */
         fun load(context: Context, name: String): AppShortcut? {

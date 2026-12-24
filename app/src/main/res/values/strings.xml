@@ -78,6 +78,51 @@
     <string name="widget_buttons">Quick buttons</string>
     <string name="widget_buttons_description">Camera, calculator and search</string>
 
+    <string name="widget_dock">App dock</string>
+    <string name="widget_dock_description">Up to eight of your apps, side by side</string>
+    <string name="widget_timetable">Timetable</string>
+    <string name="widget_timetable_description">Your classes or tasks of the day</string>
+    <string name="widget_habit">Habit</string>
+    <string name="widget_habit_description">Tap to tick off today, and keep your streak</string>
+    <string name="widget_qr">QR code</string>
+    <string name="widget_qr_description">A link, your UPI ID or your Wi-Fi to scan</string>
+
+    <string name="dock_choose">Choose your apps</string>
+    <string name="section_apps">Apps: %1$d of %2$d</string>
+    <string name="dock_add">Add an app</string>
+    <string name="dock_forward">Move %1$s forward</string>
+    <string name="section_timetable">Every week</string>
+    <string name="timetable_empty">Tap to add your classes</string>
+    <string name="timetable_add">Add a class or task</string>
+    <string name="timetable_entry">Class or task</string>
+    <string name="timetable_name">Name, such as maths</string>
+    <string name="timetable_start">Starts</string>
+    <string name="timetable_end">Ends</string>
+    <string name="timetable_order">It has to end after it starts</string>
+    <string name="timetable_time">%1$s – %2$s</string>
+    <string name="timetable_example">Maths</string>
+    <string name="timetable_example_time">9:00 – 10:30</string>
+    <string name="habit_name">Name, such as exercise</string>
+    <string name="section_habit">Done this week</string>
+    <plurals name="habit_streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="qr_choose">Tap to make a QR code</string>
+    <string name="section_qr">What the code opens</string>
+    <string name="qr_type_link">Link or text</string>
+    <string name="qr_type_upi">UPI</string>
+    <string name="qr_type_wifi">Wi-Fi</string>
+    <string name="qr_text">Link or text</string>
+    <string name="qr_upi_id">UPI ID, such as name@bank</string>
+    <string name="qr_upi_name">Your name (optional)</string>
+    <string name="qr_upi_hint">Scan the code once with a payment app and check the name before you use it. With a typing mistake, money would go to someone else.</string>
+    <string name="qr_upi_invalid">This doesn\'t look like a UPI ID. It should be like name@bank.</string>
+    <string name="qr_network">Wi-Fi name</string>
+    <string name="qr_password">Password (empty if there is none)</string>
+    <string name="qr_wifi_hint">Anyone who can see your home screen can join your Wi-Fi with this code.</string>
+    <string name="qr_label">Label on the widget (optional)</string>
+
     <string name="section_world">Cities</string>
     <string name="world_add">Add a city</string>
     <string name="world_remove">Remove %1$s</string>

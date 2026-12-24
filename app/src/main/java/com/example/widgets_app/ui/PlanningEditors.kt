@@ -41,12 +41,16 @@ import java.time.format.FormatStyle
 private const val MAX_NAME_LENGTH = 40
 
 @Composable
-private fun NameField(
+internal fun NameField(
     value: String,
     label: Int,
     onChange: (String) -> Unit,
     maxLength: Int = MAX_NAME_LENGTH,
     isSingleLine: Boolean = true,
+    keyboard: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    modifier: Modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp, vertical = 8.dp),
 ) {
     OutlinedTextField(
         value = value,
@@ -54,10 +58,8 @@ private fun NameField(
         label = { Text(stringResource(label)) },
         singleLine = isSingleLine,
         maxLines = if (isSingleLine) 1 else 5,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        keyboardOptions = keyboard,
+        modifier = modifier,
     )
 }
 

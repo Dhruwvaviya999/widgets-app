@@ -1,5 +1,6 @@
 package com.example.widgets_app.widget
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
@@ -9,6 +10,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.LruCache
+import androidx.annotation.DrawableRes
 import androidx.core.graphics.createBitmap
 import kotlin.math.abs
 import kotlin.math.cos
@@ -26,12 +28,14 @@ internal object Masks {
     private const val MOON_NIGHT_ALPHA = 0x30
     private const val CRATER_ALPHA = 0x2C
     private const val DOT_CELL = 28
+    private const val DAY_PX = 144
+    private const val QR_BORDER = 4
     /** Where the craters are and how large, compared with the radius of the moon. */
     private val CRATERS = listOf(
         Triple(-0.35f, -0.4f, 0.22f), Triple(0.3f, -0.55f, 0.12f), Triple(0.45f, 0.05f, 0.18f),
         Triple(-0.1f, 0.15f, 0.13f), Triple(-0.55f, 0.25f, 0.14f), Triple(0.12f, 0.6f, 0.2f),
     )
-    private val cache = LruCache<String, Bitmap>(20)
+    private val cache = LruCache<String, Bitmap>(24)
 
     /** The part of the ring that is filled at [percent], clockwise from the top. */
     fun ringLevel(shape: WidgetShape, percent: Int): Bitmap = mask("ring $shape $percent") { canvas, paint ->
@@ -126,6 +130,83 @@ internal object Masks {
                 )
             }
         }
+    }
+
+    /** [icon] as a hole in a shape. The size of the icon already includes a margin around it. */
+    fun badge(icon: Bitmap): Bitmap =
+        createBitmap(BADGE_PX, BADGE_PX, Bitmap.Config.ALPHA_8).also {
+            Canvas(it).run {
+                drawPath(WidgetShape.COOKIE_12.path(BADGE_PX), Paint(Paint.ANTI_ALIAS_FLAG))
+                val margin = 0.07f * BADGE_PX
+                val inside = RectF(margin, margin, BADGE_PX - margin, BADGE_PX - margin)
+                drawBitmap(icon, null, inside, holePaint().apply { isFilterBitmap = true })
+            }
+        }
+
+    /** The same for one of the icons of this app. */
+    fun badge(context: Context, @DrawableRes icon: Int): Bitmap {
+        val key = "badge $icon"
+        return cache[key] ?: run {
+            val bitmap = createBitmap(BADGE_PX, BADGE_PX, Bitmap.Config.ALPHA_8)
+            context.getDrawable(icon)!!.run {
+                val margin = BADGE_PX / 4
+                setBounds(margin, margin, BADGE_PX - margin, BADGE_PX - margin)
+                draw(Canvas(bitmap))
+            }
+            badge(bitmap).also { cache.put(key, it) }
+        }
+    }
+
+    /** A day of a habit: with a check mark, or as an outline while it can still be ticked off. */
+    fun day(state: HabitDay): Bitmap = mask("day $state", DAY_PX, DAY_PX) { canvas, paint ->
+        val shape = WidgetShape.COOKIE_9
+        when (state) {
+            HabitDay.DONE -> {
+                canvas.drawPath(shape.path(DAY_PX), paint)
+                val check = Path().apply {
+                    moveTo(0.3f * DAY_PX, 0.52f * DAY_PX)
+                    lineTo(0.44f * DAY_PX, 0.66f * DAY_PX)
+                    lineTo(0.71f * DAY_PX, 0.37f * DAY_PX)
+                }
+                canvas.drawPath(
+                    check,
+                    holePaint().apply {
+                        style = Paint.Style.STROKE
+                        strokeWidth = 0.1f * DAY_PX
+                        strokeCap = Paint.Cap.ROUND
+                        strokeJoin = Paint.Join.ROUND
+                    },
+                )
+            }
+            HabitDay.OPEN -> canvas.drawPath(
+                shape.path(DAY_PX).apply { op(shape.path(DAY_PX, 0.82f), Path.Op.DIFFERENCE) }, paint,
+            )
+            HabitDay.OTHER -> {
+                paint.alpha = TRACK_ALPHA
+                canvas.drawPath(shape.path(DAY_PX), paint)
+            }
+        }
+    }
+
+    /** The dark squares of a QR code, inside of the empty border that scanners need. */
+    fun qr(text: String): Bitmap = cache["qr $text"] ?: run {
+        val code = encodeQr(text)
+        val cells = code.width + 2 * QR_BORDER
+        val cell = (SIDE / cells).coerceAtLeast(2)
+        mask("qr $text", cell * cells, cell * cells) { canvas, paint ->
+            // Neighbors would have a thin line between them.
+            paint.isAntiAlias = false
+            for (y in 0 until code.height) for (x in 0 until code.width) {
+                if (code[x, y].toInt() != 1) continue
+                val left = ((x + QR_BORDER) * cell).toFloat()
+                val top = ((y + QR_BORDER) * cell).toFloat()
+                canvas.drawRect(left, top, left + cell, top + cell, paint)
+            }
+        }
+    }
+
+    private fun holePaint() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
     }
 
     private fun ring(shape: WidgetShape): Path =

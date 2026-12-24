@@ -66,7 +66,11 @@ private fun RemoteViews.bindClicks(
         is WidgetContent.Calendar ->
             if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
         is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo,
-        is WidgetContent.Countdown, is WidgetContent.Quote -> editor
+        is WidgetContent.Countdown, is WidgetContent.Quote, is WidgetContent.Timetable,
+        is WidgetContent.Qr -> editor
+        is WidgetContent.Habit -> HabitWidgetProvider.toggleIntent(context, appWidgetId)
+        // Otherwise only the apps themselves.
+        is WidgetContent.Dock -> if (content.components.isEmpty()) editor else null
         is WidgetContent.AnalogClock, is WidgetContent.DigitalClock, is WidgetContent.Date,
         is WidgetContent.WorldClock -> null
     }
@@ -76,6 +80,19 @@ private fun RemoteViews.bindClicks(
         for (button in QuickButton.entries) {
             setOnClickPendingIntent(button.id, QuickButtonActivity.pendingIntent(context, button))
         }
+    }
+    if (content is WidgetContent.Dock) {
+        for ((id, component) in DOCK_IDS.zip(content.components)) {
+            val isInstalled = AppShortcut.load(context, component) != null
+            setOnClickPendingIntent(
+                id,
+                if (isInstalled) openIntent(context, appWidgetId, AppShortcut.openIntent(component))
+                else editor,
+            )
+        }
+    }
+    if (content is WidgetContent.Timetable) {
+        setPendingIntentTemplate(R.id.widget_timetable_entries, editor)
     }
     // The rows of a list add which one of them was tapped.
     if (content is WidgetContent.Calendar) {
