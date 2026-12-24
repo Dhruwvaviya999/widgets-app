@@ -146,6 +146,13 @@ data class WeatherReport(
     }
 
     companion object {
+        /** How much warmer or colder than at first it gets in 24 hours. */
+        private val SAMPLE_DAY = listOf(
+            0.0, 1.2, 2.0, 1.9, 0.9, -0.6, -2.2, -3.6, -4.8, -5.7, -6.4, -6.9,
+            -7.3, -7.6, -7.7, -7.3, -6.4, -5.0, -3.5, -2.2, -1.2, -0.5, -0.2, -0.1,
+        )
+        private val SAMPLE_RAIN = listOf(40, 20, 0, 0, 10, 30, 60, 40)
+
         /** Made up, for the gallery and the widget picker. */
         fun sample(now: Instant): WeatherReport {
             val conditions = listOf(
@@ -160,11 +167,11 @@ data class WeatherReport(
                 temperature = 22.0,
                 condition = conditions[0],
                 isDay = true,
-                hours = List(12) {
-                    val temperature = 22.0 + listOf(0, 1, 2, 2, 1, -1)[it % 6]
+                hours = List(48) {
+                    val temperature = 22.0 + SAMPLE_DAY[it % SAMPLE_DAY.size]
                     HourForecast(
                         hour.plus(it.toLong(), ChronoUnit.HOURS), temperature, conditions[it % 6], true, 6.0,
-                        rainChance = 40, windSpeed = 14.0, windDirection = 225,
+                        rainChance = SAMPLE_RAIN[it / 3 % SAMPLE_RAIN.size], windSpeed = 14.0, windDirection = 225,
                     )
                 },
                 days = List(7) {

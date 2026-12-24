@@ -657,6 +657,73 @@ enum class WidgetKind(
         hasShapes = false,
         defaultWidthDp = 170f,
         defaultHeightDp = 180f,
+    ),
+    ALBUM(
+        title = R.string.widget_album,
+        description = R.string.widget_album_description,
+        layout = R.layout.widget_photo,
+        provider = AlbumWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Album(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Album(listOf(PhotoStore.SAMPLE)),
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        needsRefresh = true,
+        defaultWidthDp = 200f,
+    ),
+    PHOTO_CLOCK(
+        title = R.string.widget_photo_clock,
+        description = R.string.widget_photo_clock_description,
+        layout = R.layout.widget_photo_clock,
+        provider = PhotoClockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.PhotoClock(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.PhotoClock(PhotoStore.SAMPLE),
+        ),
+        group = WidgetGroup.CLOCK,
+        defaultWidthDp = 200f,
+    ),
+    STOPWATCH(
+        title = R.string.widget_stopwatch,
+        description = R.string.widget_stopwatch_description,
+        layout = R.layout.widget_stopwatch,
+        provider = StopwatchWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.COOKIE_12,
+            content = WidgetContent.Stopwatch(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.COOKIE_12,
+            content = WidgetContent.Stopwatch(elapsed = 754_000),
+        ),
+        group = WidgetGroup.CLOCK,
+    ),
+    WEATHER_GRAPH(
+        title = R.string.widget_weather_graph,
+        description = R.string.widget_weather_graph_description,
+        layout = R.layout.widget_weather_graph,
+        provider = WeatherGraphWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Weather(City.SAMPLE),
+        ),
+        group = WidgetGroup.WEATHER,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 320f,
+        defaultHeightDp = 170f,
     );
 
     val defaultSize get() = SizeF(defaultWidthDp, defaultHeightDp)

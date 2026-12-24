@@ -12,6 +12,9 @@ enum class ColorMode { AUTO, LIGHT, DARK }
 
 enum class HourFormat { SYSTEM, H12, H24 }
 
+/** When an album shows the next photo by itself. It always does when it is tapped. */
+enum class AlbumInterval { TAP, QUARTER, HOUR, DAY }
+
 enum class WeekdayStyle(val format: String) { SHORT("EEE"), FULL("EEEE") }
 
 /** Settings that only make sense for one [WidgetKind]. */
@@ -50,6 +53,28 @@ sealed interface WidgetContent {
 
     /** [photo] is a file in [PhotoStore]. The widget asks to choose one as long as it is null. */
     data class Photo(val photo: String? = null) : WidgetContent
+
+    /** [photos] are files in [PhotoStore], and [taps] counts how often the next one was asked for. */
+    data class Album(
+        val photos: List<String> = emptyList(),
+        val interval: AlbumInterval = AlbumInterval.HOUR,
+        val taps: Int = 0,
+    ) : WidgetContent {
+        companion object {
+            const val MAX_PHOTOS = 12
+        }
+    }
+
+    data class PhotoClock(
+        val photo: String? = null,
+        val hourFormat: HourFormat = HourFormat.SYSTEM,
+    ) : WidgetContent
+
+    /** [elapsed] are the milliseconds before [start], which is null while the stopwatch is paused. */
+    data class Stopwatch(
+        val elapsed: Long = 0,
+        val start: StopwatchMoment? = null,
+    ) : WidgetContent
 
     data class Device(val info: DeviceInfo = DeviceInfo.STORAGE) : WidgetContent
 
@@ -170,8 +195,14 @@ data class WidgetConfig(
     val backgroundOpacity: Int = 100,
     val content: WidgetContent,
 ) {
-    /** The file of a photo widget. */
-    val photo: String? get() = (content as? WidgetContent.Photo)?.photo
+    /** The files of a widget with photos. */
+    val photos: List<String>
+        get() = when (content) {
+            is WidgetContent.Photo -> listOfNotNull(content.photo)
+            is WidgetContent.PhotoClock -> listOfNotNull(content.photo)
+            is WidgetContent.Album -> content.photos
+            else -> emptyList()
+        }
 
     fun toJson(): String = JSONObject()
         .put(KEY_PALETTE, palette.name)
@@ -233,6 +264,13 @@ private const val KEY_TEXT = "text"
 private const val KEY_CHECKED = "isChecked"
 private const val KEY_CHECKLIST = "isChecklist"
 private const val KEY_PHOTO = "photo"
+private const val KEY_PHOTOS = "photos"
+private const val KEY_INTERVAL = "interval"
+private const val KEY_TAPS = "taps"
+private const val KEY_ELAPSED = "elapsed"
+private const val KEY_WALL = "startWall"
+private const val KEY_UPTIME = "startUptime"
+private const val KEY_BOOT = "startBoot"
 private const val KEY_INFO = "info"
 private const val KEY_NAME = "name"
 private const val KEY_NUMBER = "number"
@@ -283,6 +321,18 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
             ),
         )
     is WidgetContent.Photo -> JSONObject().putOpt(KEY_PHOTO, photo)
+    is WidgetContent.Album -> JSONObject()
+        .put(KEY_PHOTOS, JSONArray(photos))
+        .put(KEY_INTERVAL, interval.name)
+        .put(KEY_TAPS, taps)
+    is WidgetContent.PhotoClock -> JSONObject()
+        .putOpt(KEY_PHOTO, photo)
+        .put(KEY_HOUR_FORMAT, hourFormat.name)
+    is WidgetContent.Stopwatch -> JSONObject()
+        .put(KEY_ELAPSED, elapsed)
+        .putOpt(KEY_WALL, start?.wall)
+        .putOpt(KEY_UPTIME, start?.uptime)
+        .putOpt(KEY_BOOT, start?.boot)
     is WidgetContent.Device -> JSONObject().put(KEY_INFO, info.name)
     is WidgetContent.Contact -> JSONObject().put(KEY_NAME, name).put(KEY_NUMBER, number)
     is WidgetContent.App -> JSONObject().putOpt(KEY_COMPONENT, component)
@@ -368,6 +418,22 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
         )
         is WidgetContent.Photo ->
             WidgetContent.Photo(json.optString(KEY_PHOTO).ifEmpty { default.photo })
+        is WidgetContent.Album -> WidgetContent.Album(
+            photos = json.optJSONArray(KEY_PHOTOS)?.strings()?.take(WidgetContent.Album.MAX_PHOTOS)
+                ?: default.photos,
+            interval = json.enum(KEY_INTERVAL, default.interval),
+            taps = json.optInt(KEY_TAPS, default.taps).coerceAtLeast(0),
+        )
+        is WidgetContent.PhotoClock -> WidgetContent.PhotoClock(
+            photo = json.optString(KEY_PHOTO).ifEmpty { default.photo },
+            hourFormat = json.enum(KEY_HOUR_FORMAT, default.hourFormat),
+        )
+        is WidgetContent.Stopwatch -> WidgetContent.Stopwatch(
+            elapsed = json.optLong(KEY_ELAPSED, default.elapsed).coerceAtLeast(0),
+            start = if (json.has(KEY_WALL)) StopwatchMoment(
+                json.optLong(KEY_WALL), json.optLong(KEY_UPTIME), json.optInt(KEY_BOOT),
+            ) else default.start,
+        )
         is WidgetContent.Device -> WidgetContent.Device(json.enum(KEY_INFO, default.info))
         is WidgetContent.Contact -> WidgetContent.Contact(
             name = json.optString(KEY_NAME, default.name),
@@ -449,12 +515,17 @@ private fun timetableEntryFromJson(json: JSONObject): TimetableEntry? {
     return TimetableEntry(json.optString(KEY_TITLE), days, start, end)
 }
 
-/** The photo in a stored config, if it is one of a photo widget. */
-internal fun photoInJson(json: String): String? = try {
-    JSONObject(json).optJSONObject(KEY_CONTENT)?.optString(KEY_PHOTO)?.ifEmpty { null }
+/** The photos in a stored config, if it is one of a widget with photos. */
+internal fun photosInJson(json: String): List<String> = try {
+    val content = JSONObject(json).optJSONObject(KEY_CONTENT)
+    listOfNotNull(content?.optString(KEY_PHOTO)?.ifEmpty { null }) +
+        content?.optJSONArray(KEY_PHOTOS)?.strings().orEmpty()
 } catch (_: JSONException) {
-    null
+    emptyList()
 }
+
+private fun JSONArray.strings(): List<String> =
+    (0 until length()).map(::optString).filter { it.isNotEmpty() }
 
 private fun JSONObject.optDate(key: String): LocalDate? = try {
     optString(key).ifEmpty { null }?.let(LocalDate::parse)

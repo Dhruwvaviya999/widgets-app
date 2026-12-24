@@ -69,6 +69,10 @@ class WidgetConfigTest {
             WidgetKind.QR to WidgetContent.Qr(
                 QrType.WIFI, "Home", "https://a.b", "a@b", "Me", "My \"net\"", " p;w ",
             ),
+            WidgetKind.ALBUM to WidgetContent.Album(listOf("a.webp", "b.webp"), AlbumInterval.DAY, taps = 1),
+            WidgetKind.PHOTO_CLOCK to WidgetContent.PhotoClock("a.webp", HourFormat.H12),
+            WidgetKind.STOPWATCH to WidgetContent.Stopwatch(5_000, StopwatchMoment(1_798_000_000_000, 9_000, 3)),
+            WidgetKind.WEATHER_GRAPH to weather,
         )
         assertEquals(WidgetKind.entries.toSet(), contents.keys)
         contents.forEach { (kind, content) ->

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the texts in a row of the weather graph. The drop is only for the chance of rain. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/widget_graph_drop"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_marginEnd="1dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_drop"
+        android:tint="@color/widget_wallpaper_content_variant"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_graph_text"
+        style="@style/WidgetText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_wallpaper_content"
+        android:textSize="12dp" />
+</LinearLayout>

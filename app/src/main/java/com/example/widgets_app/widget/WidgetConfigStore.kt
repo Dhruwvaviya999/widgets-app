@@ -18,7 +18,7 @@ class WidgetConfigStore(context: Context) {
 
     /** Every photo that a widget uses, including widgets that are still being restored. */
     fun photos(): Set<String> =
-        prefs.all.values.mapNotNullTo(mutableSetOf()) { (it as? String)?.let(::photoInJson) }
+        prefs.all.values.flatMapTo(mutableSetOf()) { (it as? String)?.let(::photosInJson).orEmpty() }
 
     /** Moves configs to the new ids that the system assigns after a backup is restored. */
     fun remap(oldIds: IntArray, newIds: IntArray) {

@@ -87,6 +87,33 @@
     <string name="widget_qr">QR code</string>
     <string name="widget_qr_description">A link, your UPI ID or your Wi-Fi to scan</string>
 
+    <string name="widget_album">Photo album</string>
+    <string name="widget_album_description">Several photos that take turns, or tap for the next one</string>
+    <string name="widget_photo_clock">Photo clock</string>
+    <string name="widget_photo_clock_description">The time and date on your picture</string>
+    <string name="widget_stopwatch">Stopwatch</string>
+    <string name="widget_stopwatch_description">Start, pause and reset on the home screen</string>
+    <string name="widget_weather_graph">Weather graph</string>
+    <string name="widget_weather_graph_description">The temperature and rain of the next 24 hours</string>
+
+    <string name="album_choose">Choose photos</string>
+    <string name="album_add">Add photos</string>
+    <string name="album_remove">Remove photo %1$d</string>
+    <string name="album_full">An album can have up to %1$d photos.</string>
+    <string name="album_some_failed">Some photos couldn\'t be added.</string>
+    <string name="section_photos">Photos: %1$d of %2$d</string>
+    <string name="section_interval">Next photo</string>
+    <string name="interval_tap">On tap</string>
+    <string name="interval_quarter">15 min</string>
+    <string name="interval_hour">Hourly</string>
+    <string name="interval_day">Daily</string>
+    <string name="stopwatch_start">Start</string>
+    <string name="stopwatch_continue">Continue</string>
+    <string name="stopwatch_pause">Pause</string>
+    <string name="stopwatch_reset">Reset</string>
+    <string name="stopwatch_zero">00:00</string>
+    <string name="graph_range">Next 24 hours: %1$s to %2$s</string>
+
     <string name="dock_choose">Choose your apps</string>
     <string name="section_apps">Apps: %1$d of %2$d</string>
     <string name="dock_add">Add an app</string>

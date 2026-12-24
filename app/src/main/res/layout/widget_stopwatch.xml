@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The time that has passed, and buttons below or next to it.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_shape_placeholder"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <!-- Only one of the two is visible. -->
+            <Chronometer
+                android:id="@+id/widget_stopwatch_running"
+                style="@style/WidgetText"
+                android:layout_width="110dp"
+                android:layout_height="48dp"
+                android:autoSizeMaxTextSize="112dp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/widget_wallpaper_highlight"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/widget_stopwatch_paused"
+                style="@style/WidgetText"
+                android:layout_width="110dp"
+                android:layout_height="48dp"
+                android:autoSizeMaxTextSize="112dp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:fontFeatureSettings="tnum"
+                android:text="@string/stopwatch_zero"
+                android:textColor="@color/widget_wallpaper_content" />
+
+            <LinearLayout
+                android:id="@+id/widget_stopwatch_buttons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/widget_stopwatch_toggle"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@string/stopwatch_start"
+                    android:src="@drawable/ic_play"
+                    android:tint="@color/widget_wallpaper_highlight" />
+
+                <ImageView
+                    android:id="@+id/widget_stopwatch_reset"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="10dp"
+                    android:contentDescription="@string/stopwatch_reset"
+                    android:src="@drawable/ic_replay"
+                    android:tint="@color/widget_wallpaper_muted"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_stopwatch_buttons_side"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/widget_stopwatch_toggle_side"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:contentDescription="@string/stopwatch_start"
+                android:src="@drawable/ic_play"
+                android:tint="@color/widget_wallpaper_highlight" />
+
+            <ImageView
+                android:id="@+id/widget_stopwatch_reset_side"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@string/stopwatch_reset"
+                android:src="@drawable/ic_replay"
+                android:tint="@color/widget_wallpaper_muted"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

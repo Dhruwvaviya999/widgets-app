@@ -635,6 +635,66 @@
                 android:resource="@xml/widget_info_qr" />
         </receiver>
 
+        <receiver
+            android:name=".widget.AlbumWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_album">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_album" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PhotoClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_photo_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_photo_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.StopwatchWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_stopwatch">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_stopwatch" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WeatherGraphWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_weather_graph">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_weather_graph" />
+        </receiver>
+
         <!-- Android turns the torch off when the app that turned it on is stopped. -->
         <service
             android:name=".widget.TorchService"

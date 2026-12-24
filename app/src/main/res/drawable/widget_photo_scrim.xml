@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the text at the bottom of a photo. How strong it is depends on the photo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:centerColor="#80000000"
+        android:centerY="0.4"
+        android:endColor="#FF000000"
+        android:startColor="#00000000" />
+</shape>

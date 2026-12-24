@@ -159,7 +159,7 @@ internal fun RemoteViews.bindGlance(
     bindCityPrompt(context, content.city, weatherSize, colors.content)
 }
 
-private fun describe(
+internal fun describe(
     context: Context,
     report: WeatherReport,
     unit: TemperatureUnit,
@@ -182,7 +182,7 @@ private fun describe(
 
 private fun TemperatureUnit.range(day: DayForecast) = "${format(day.high)} / ${format(day.low)}"
 
-private fun RemoteViews.bindIcon(
+internal fun RemoteViews.bindIcon(
     context: Context,
     report: WeatherReport?,
     size: Float,

@@ -13,6 +13,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.example.widgets_app.R
+import java.time.Instant
 import java.util.Calendar
 import java.util.GregorianCalendar
 import kotlin.math.min
@@ -50,11 +51,21 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
             WidgetKind.UV -> views.bindUv(context, content, config, colors, size)
             WidgetKind.AIR -> views.bindAir(context, content, config, colors, size)
             WidgetKind.RAIN -> views.bindRain(context, content, config, colors, size)
+            WidgetKind.WEATHER_GRAPH ->
+                views.bindWeatherGraph(context, content, config, colors, size)
             else -> views.bindWeather(context, content, colors, area)
         }
         is WidgetContent.Calendar -> views.bindCalendar(context, content, config, colors, size)
         is WidgetContent.Notes -> views.bindNotes(context, content, config, colors, size)
-        is WidgetContent.Photo -> views.bindPhoto(context, content, config, colors, size, area)
+        is WidgetContent.Photo -> views.bindPhoto(
+            context, content.photo, R.string.photo_choose, config, colors, size, area,
+        )
+        is WidgetContent.Album -> views.bindPhoto(
+            context, content.photoAt(Instant.now()), R.string.album_choose, config, colors, size, area,
+        )
+        is WidgetContent.PhotoClock ->
+            views.bindPhotoClock(context, content, config, colors, size, area)
+        is WidgetContent.Stopwatch -> views.bindStopwatch(context, content, colors, size, area)
         is WidgetContent.Device -> views.bindDevice(context, content, colors, size)
         is WidgetContent.Contact -> views.bindContact(context, content, colors, size)
         is WidgetContent.App -> views.bindApp(context, content, colors, size)

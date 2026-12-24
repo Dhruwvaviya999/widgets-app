@@ -67,7 +67,10 @@ private fun RemoteViews.bindClicks(
             if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
         is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo,
         is WidgetContent.Countdown, is WidgetContent.Quote, is WidgetContent.Timetable,
-        is WidgetContent.Qr -> editor
+        is WidgetContent.Qr, is WidgetContent.PhotoClock -> editor
+        is WidgetContent.Album ->
+            if (content.photos.size < 2) editor else AlbumWidgetProvider.nextIntent(context, appWidgetId)
+        is WidgetContent.Stopwatch -> StopwatchWidgetProvider.toggleIntent(context, appWidgetId)
         is WidgetContent.Habit -> HabitWidgetProvider.toggleIntent(context, appWidgetId)
         // Otherwise only the apps themselves.
         is WidgetContent.Dock -> if (content.components.isEmpty()) editor else null
@@ -90,6 +93,12 @@ private fun RemoteViews.bindClicks(
                 else editor,
             )
         }
+    }
+    if (content is WidgetContent.Stopwatch) {
+        // The same as a tap next to it, but a screen reader can find a button.
+        STOPWATCH_TOGGLES.forEach { setOnClickPendingIntent(it, onClick) }
+        val reset = StopwatchWidgetProvider.resetIntent(context, appWidgetId)
+        STOPWATCH_RESETS.forEach { setOnClickPendingIntent(it, reset) }
     }
     if (content is WidgetContent.Timetable) {
         setPendingIntentTemplate(R.id.widget_timetable_entries, editor)

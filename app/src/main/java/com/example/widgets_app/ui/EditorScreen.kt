@@ -110,6 +110,8 @@ fun EditorScreen(
                 enabled = when (val content = config.content) {
                     is WidgetContent.Weather -> content.city != null
                     is WidgetContent.Photo -> content.photo != null
+                    is WidgetContent.Album -> content.photos.isNotEmpty()
+                    is WidgetContent.PhotoClock -> content.photo != null
                     is WidgetContent.Contact -> content.number.isNotBlank()
                     is WidgetContent.App -> content.component != null
                     is WidgetContent.Countdown -> content.date != null
@@ -196,12 +198,14 @@ private fun Options(
             }
         }
 
-        // A photo has its own colors.
-        val isPhoto = kind == WidgetKind.PHOTO
-        if (!isPhoto) {
+        // A photo has its own colors, and only the time on it can have another one.
+        val isPhotoClock = kind == WidgetKind.PHOTO_CLOCK
+        val isPhoto = isPhotoClock || kind == WidgetKind.PHOTO || kind == WidgetKind.ALBUM
+        if (!isPhoto || isPhotoClock) {
             SectionTitle(stringResource(R.string.section_colors))
             PalettePicker(config) { onChange(config.copy(palette = it)) }
-
+        }
+        if (!isPhoto) {
             // At a Glance is mostly text, and there "dark" would mean light text.
             val isText = kind == WidgetKind.GLANCE
             SectionTitle(stringResource(if (isText) R.string.section_text else R.string.section_theme))
@@ -264,6 +268,14 @@ private fun ContentOptions(
         is WidgetContent.Calendar -> CalendarAccess()
         is WidgetContent.Notes -> NotesEditor(content, onChange)
         is WidgetContent.Photo -> PhotoPicker(content.photo) { onChange(content.copy(photo = it)) }
+        is WidgetContent.Album -> AlbumEditor(content, onChange)
+        is WidgetContent.PhotoClock -> {
+            PhotoPicker(content.photo) { onChange(content.copy(photo = it)) }
+            SectionTitle(stringResource(R.string.section_hour_format))
+            Choices(HourFormat.entries, content.hourFormat, { it.label }) {
+                onChange(content.copy(hourFormat = it))
+            }
+        }
         is WidgetContent.Device -> {
             SectionTitle(stringResource(R.string.section_device))
             Choices(DeviceInfo.entries, content.info, { it.label }) {
@@ -289,7 +301,7 @@ private fun ContentOptions(
         is WidgetContent.Timetable -> TimetableEditor(content, onChange)
         is WidgetContent.Habit -> HabitEditor(content, onChange)
         is WidgetContent.Qr -> QrEditor(content, onChange)
-        is WidgetContent.Alarm, is WidgetContent.Plain -> {}
+        is WidgetContent.Alarm, is WidgetContent.Stopwatch, is WidgetContent.Plain -> {}
     }
 }
 

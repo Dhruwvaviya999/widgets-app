@@ -79,9 +79,9 @@ class WidgetConfigActivity : ComponentActivity() {
                     onChange = { config = it },
                     onConfirm = {
                         if (isPlaced) {
-                            val oldPhoto = store.load(kind, appWidgetId).photo
+                            val oldPhotos = store.load(kind, appWidgetId).photos
                             store.save(appWidgetId, config)
-                            PhotoStore.deleteUnused(this, listOfNotNull(oldPhoto))
+                            PhotoStore.deleteUnused(this, oldPhotos)
                             updateWidget(this, manager, kind, appWidgetId)
                             setResult(RESULT_OK, result)
                             finish()

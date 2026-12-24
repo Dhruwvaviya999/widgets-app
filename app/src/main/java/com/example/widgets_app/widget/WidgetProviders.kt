@@ -167,6 +167,8 @@ class QuoteWidgetProvider : BaseWidgetProvider(WidgetKind.QUOTE)
 
 class ButtonsWidgetProvider : BaseWidgetProvider(WidgetKind.BUTTONS)
 
+class WeatherGraphWidgetProvider : BaseWidgetProvider(WidgetKind.WEATHER_GRAPH)
+
 class DockWidgetProvider : BaseWidgetProvider(WidgetKind.DOCK)
 
 class TimetableWidgetProvider : BaseWidgetProvider(WidgetKind.TIMETABLE)
@@ -245,12 +247,61 @@ class NotesWidgetProvider : BaseWidgetProvider(WidgetKind.NOTES) {
     }
 }
 
-class PhotoWidgetProvider : BaseWidgetProvider(WidgetKind.PHOTO) {
+/** Deletes the photos of a widget together with it. */
+abstract class PhotosWidgetProvider(private val kind: WidgetKind) : BaseWidgetProvider(kind) {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val store = WidgetConfigStore(context)
-        val photos = appWidgetIds.toList().mapNotNull { store.load(WidgetKind.PHOTO, it).photo }
+        val photos = appWidgetIds.flatMap { store.load(kind, it).photos }
         super.onDeleted(context, appWidgetIds)
         PhotoStore.deleteUnused(context, photos)
+    }
+}
+
+class PhotoWidgetProvider : PhotosWidgetProvider(WidgetKind.PHOTO)
+
+class PhotoClockWidgetProvider : PhotosWidgetProvider(WidgetKind.PHOTO_CLOCK)
+
+class AlbumWidgetProvider : PhotosWidgetProvider(WidgetKind.ALBUM) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_NEXT) return
+        changeContent(context, intent) { content ->
+            content as WidgetContent.Album
+            // Any multiple of the number of photos can be left out.
+            content.copy(taps = (content.taps + 1) % content.photos.size.coerceAtLeast(1))
+        }
+    }
+
+    companion object {
+        private const val ACTION_NEXT = "com.example.widgets_app.action.NEXT_PHOTO"
+
+        fun nextIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.ALBUM, ACTION_NEXT, appWidgetId)
+    }
+}
+
+class StopwatchWidgetProvider : BaseWidgetProvider(WidgetKind.STOPWATCH) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_TOGGLE -> changeContent(context, intent) {
+                (it as WidgetContent.Stopwatch).toggled(StopwatchMoment.now(context))
+            }
+            ACTION_RESET -> changeContent(context, intent) { WidgetContent.Stopwatch() }
+        }
+    }
+
+    companion object {
+        private const val ACTION_TOGGLE = "com.example.widgets_app.action.TOGGLE_STOPWATCH"
+        private const val ACTION_RESET = "com.example.widgets_app.action.RESET_STOPWATCH"
+
+        fun toggleIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.STOPWATCH, ACTION_TOGGLE, appWidgetId)
+
+        fun resetIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.STOPWATCH, ACTION_RESET, appWidgetId)
     }
 }
