@@ -28,21 +28,22 @@
 
         <TextClock
             android:id="@+id/widget_tall_time"
-            style="@style/WidgetDigits"
+            style="@style/WidgetText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/widget_tall"
+            android:fontFeatureSettings="tnum"
             android:format12Hour="hhmm"
             android:format24Hour="HHmm"
             android:textColor="@color/widget_wallpaper_highlight"
-            android:textSize="118dp" />
+            android:textScaleX="0.5"
+            android:textSize="112dp" />
 
         <TextClock
             android:id="@+id/widget_tall_date"
             style="@style/WidgetText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="-10dp"
             android:background="@drawable/widget_pill"
             android:backgroundTint="@color/widget_wallpaper_highlight"
             android:paddingHorizontal="8dp"

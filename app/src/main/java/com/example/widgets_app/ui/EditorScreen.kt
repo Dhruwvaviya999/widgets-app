@@ -118,6 +118,7 @@ fun EditorScreen(
                     is WidgetContent.Quote -> content.text.isNotBlank()
                     is WidgetContent.Dock -> content.components.isNotEmpty()
                     is WidgetContent.Qr -> content.code != null
+                    is WidgetContent.Stock -> content.instrument != null
                     else -> true
                 },
                 modifier = Modifier
@@ -301,6 +302,7 @@ private fun ContentOptions(
         is WidgetContent.Timetable -> TimetableEditor(content, onChange)
         is WidgetContent.Habit -> HabitEditor(content, onChange)
         is WidgetContent.Qr -> QrEditor(content, onChange)
+        is WidgetContent.Stock -> StockPicker(content, onChange)
         is WidgetContent.Alarm, is WidgetContent.Stopwatch, is WidgetContent.Plain -> {}
     }
 }

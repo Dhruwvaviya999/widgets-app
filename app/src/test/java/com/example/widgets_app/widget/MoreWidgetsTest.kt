@@ -238,9 +238,7 @@ class MoreWidgetsTest {
         val kind = WidgetKind.SHAPE_CLOCK
         val wide = view(kind, WidgetContent.DigitalClock(HourFormat.H24), SizeF(320f, 90f))
         assertEquals(View.GONE, wide.findViewById<View>(R.id.widget_shape_minutes_row).visibility)
-        for (id in listOf(R.id.widget_shape_hours, R.id.widget_shape_hour_dots)) {
-            assertEquals("HHmm", wide.findViewById<android.widget.TextClock>(id).format12Hour)
-        }
+        assertEquals("HHmm", wide.findViewById<android.widget.TextClock>(R.id.widget_shape_hours).format12Hour)
         val square = view(kind, WidgetContent.DigitalClock(HourFormat.H24))
         assertEquals("HH", square.findViewById<android.widget.TextClock>(R.id.widget_shape_hours).format12Hour)
         assertTrue(square.findViewById<TextView>(R.id.widget_shape_hours).textSize > 0)

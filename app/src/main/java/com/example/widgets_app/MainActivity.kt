@@ -21,7 +21,9 @@ import com.example.widgets_app.widget.PhotoStore
 import com.example.widgets_app.widget.RefreshWorker
 import com.example.widgets_app.widget.WidgetConfigStore
 import com.example.widgets_app.widget.WidgetKind
+import com.example.widgets_app.widget.placedWidgets
 import com.example.widgets_app.widget.publishWidgetPreviews
+import com.example.widgets_app.widget.refreshOldStocks
 import com.example.widgets_app.widget.updateWidgets
 import com.example.widgets_app.widget.widgetSizes
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +47,8 @@ class MainActivity : ComponentActivity() {
                 }
                 MyLocation.updatePlacedWidgets(applicationContext)
                 loadPlacedWidgets()
+                refreshOldStocks(applicationContext, placedWidgets(applicationContext).mapNotNull { it.stock })
+                updateWidgets(applicationContext, WidgetKind.STOCK)
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {

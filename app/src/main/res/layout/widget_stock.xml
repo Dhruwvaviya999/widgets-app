@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A price and its change, above a graph.
+     Also used as previewLayout, so the static attributes are what the widget picker shows.
+     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
+     corners itself, which would cut into the shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <ImageView
+        android:id="@+id/widget_shape"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_solid"
+        android:tint="@color/widget_wallpaper_container" />
+
+    <LinearLayout
+        android:id="@+id/widget_stock_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:id="@+id/widget_stock_header"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_stock_symbol"
+                        style="@style/WidgetText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:gravity="start"
+                        android:text="@string/widget_stock"
+                        android:textColor="@color/widget_wallpaper_content"
+                        android:textSize="15dp" />
+
+                    <TextView
+                        android:id="@+id/widget_stock_name"
+                        style="@style/WidgetText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:gravity="start"
+                        android:text="@string/group_market"
+                        android:textColor="@color/widget_wallpaper_content_variant"
+                        android:textSize="11.5dp" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/widget_stock_refresh"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="@string/stock_refresh"
+                android:src="@drawable/ic_refresh"
+                android:tint="@color/widget_wallpaper_highlight" />
+
+            <ProgressBar
+                android:id="@+id/widget_stock_loading"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="@string/stock_loading"
+                android:indeterminateTint="@color/widget_wallpaper_highlight"
+                android:padding="5dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_stock_price_row"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_stock_price"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="₹1,518"
+                android:textColor="@color/widget_wallpaper_content"
+                android:textSize="27dp" />
+
+            <TextView
+                android:id="@+id/widget_stock_percent"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/widget_pill"
+                android:backgroundTint="@color/widget_gain"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="▲ 1.88%"
+                android:textColor="@color/widget_on_gain"
+                android:textSize="12.5dp" />
+
+            <TextView
+                android:id="@+id/widget_stock_period"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/widget_wallpaper_content_variant"
+                android:textSize="12.5dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_stock_change_row"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/widget_stock_percent_below"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/widget_pill"
+                android:backgroundTint="@color/widget_gain"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/widget_on_gain"
+                android:textSize="12.5dp" />
+
+            <TextView
+                android:id="@+id/widget_stock_period_below"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/widget_wallpaper_content_variant"
+                android:textSize="12.5dp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/widget_stock_graph"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:contentDescription="@string/widget_stock"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_graph_preview"
+            android:tint="@color/widget_wallpaper_highlight" />
+
+        <!-- Keeps the last row at the bottom while there is no graph. -->
+        <FrameLayout
+            android:id="@+id/widget_stock_space"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/widget_stock_footer"
+            android:layout_width="match_parent"
+            android:layout_height="17dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_stock_bounds"
+                style="@style/WidgetText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="start"
+                android:textColor="@color/widget_wallpaper_content_variant"
+                android:textSize="11dp" />
+
+            <TextView
+                android:id="@+id/widget_stock_time"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/widget_wallpaper_content_variant"
+                android:textSize="11dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/widget_message" />
+</FrameLayout>

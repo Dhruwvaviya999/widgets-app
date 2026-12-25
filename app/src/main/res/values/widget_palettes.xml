@@ -102,4 +102,18 @@
     <color name="widget_lavender_accent">@color/widget_lavender_accent_light</color>
     <color name="widget_lavender_accent_light">#7E5260</color>
     <color name="widget_lavender_accent_dark">#F0B8C8</color>
+
+    <!-- Prices that went up or down look the same in every palette. -->
+    <color name="widget_gain">@color/widget_gain_light</color>
+    <color name="widget_gain_light">#1B6E3C</color>
+    <color name="widget_gain_dark">#8FD8A8</color>
+    <color name="widget_on_gain">@color/widget_on_gain_light</color>
+    <color name="widget_on_gain_light">#FFFFFF</color>
+    <color name="widget_on_gain_dark">#00391C</color>
+    <color name="widget_loss">@color/widget_loss_light</color>
+    <color name="widget_loss_light">#B3261E</color>
+    <color name="widget_loss_dark">#FFB4AB</color>
+    <color name="widget_on_loss">@color/widget_on_loss_light</color>
+    <color name="widget_on_loss_light">#FFFFFF</color>
+    <color name="widget_on_loss_dark">#690005</color>
 </resources>

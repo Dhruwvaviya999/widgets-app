@@ -14,6 +14,7 @@ import java.time.LocalTime
 enum class WidgetGroup(@get:StringRes val title: Int) {
     CLOCK(R.string.group_clock),
     WEATHER(R.string.group_weather),
+    MARKET(R.string.group_market),
     PHONE(R.string.group_phone),
     PLANNING(R.string.group_planning),
     SHORTCUTS(R.string.group_shortcuts),
@@ -724,6 +725,25 @@ enum class WidgetKind(
         needsRefresh = true,
         defaultWidthDp = 320f,
         defaultHeightDp = 170f,
+    ),
+    STOCK(
+        title = R.string.widget_stock,
+        description = R.string.widget_stock_description,
+        layout = R.layout.widget_stock,
+        provider = StockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Stock(),
+        ),
+        previewConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Stock(Instrument.SAMPLE),
+        ),
+        group = WidgetGroup.MARKET,
+        hasShapes = false,
+        needsRefresh = true,
+        defaultWidthDp = 320f,
+        defaultHeightDp = 180f,
     );
 
     val defaultSize get() = SizeF(defaultWidthDp, defaultHeightDp)

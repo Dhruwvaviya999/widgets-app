@@ -26,6 +26,7 @@
 
     <string name="group_clock">Clock and date</string>
     <string name="group_weather">Weather</string>
+    <string name="group_market">Stock market</string>
     <string name="group_phone">Battery and phone</string>
     <string name="group_planning">Calendar and notes</string>
     <string name="group_shortcuts">Photo and shortcuts</string>
@@ -33,7 +34,7 @@
     <string name="widget_tall_clock">Tall clock</string>
     <string name="widget_tall_clock_description">Tall digits above the date</string>
     <string name="widget_shape_clock">Shape clock</string>
-    <string name="widget_shape_clock_description">Digits made of circles and blocks</string>
+    <string name="widget_shape_clock_description">Every digit on a shape of its own</string>
     <string name="widget_date_pill">Date pill</string>
     <string name="widget_date_pill_description">The day on a badge, next to the weekday</string>
     <string name="widget_battery_ring">Battery ring</string>
@@ -113,6 +114,38 @@
     <string name="stopwatch_reset">Reset</string>
     <string name="stopwatch_zero">00:00</string>
     <string name="graph_range">Next 24 hours: %1$s to %2$s</string>
+
+    <string name="widget_stock">Stock graph</string>
+    <string name="widget_stock_description">The price of a share, an index, gold or oil</string>
+    <string name="stock_choose">Choose a stock</string>
+    <string name="stock_change">Choose another one</string>
+    <string name="stock_search">Name, such as Reliance or gold</string>
+    <string name="stock_refresh">Get the newest price</string>
+    <string name="stock_loading">Getting the newest price</string>
+    <string name="stock_failed">Couldn\'t refresh · %1$s</string>
+    <string name="stock_none">No prices. Try again later.</string>
+    <string name="stock_waiting">Tap the button to get prices</string>
+    <string name="stock_bounds">L %1$s  H %2$s</string>
+    <string name="stock_since">since %1$s</string>
+    <string name="stock_graph">Price graph of %1$s</string>
+    <string name="stock_list_loading">Loading the list. This takes a moment, but only once a week.</string>
+    <string name="stock_list_failed">The list couldn\'t be loaded. Check your internet connection.</string>
+    <string name="stock_retry">Try again</string>
+    <string name="stock_not_found">Nothing found</string>
+    <string name="stock_price_loading">Loading prices…</string>
+    <string name="stock_price_failed">The prices couldn\'t be loaded. The widget will try again.</string>
+    <string name="stock_credit">Prices from Upstox, for your own use only. They can be late or wrong, so check with your broker before you trade.</string>
+    <string name="section_stock">Stock, index or commodity</string>
+    <string name="section_range">Graph</string>
+    <string name="market_nse">NSE</string>
+    <string name="market_mcx">MCX</string>
+    <string name="market_bse">BSE</string>
+    <string name="market_world">World</string>
+    <string name="range_day">1D</string>
+    <string name="range_week">1W</string>
+    <string name="range_month">1M</string>
+    <string name="range_half_year">6M</string>
+    <string name="range_year">1Y</string>
 
     <string name="dock_choose">Choose your apps</string>
     <string name="section_apps">Apps: %1$d of %2$d</string>
@@ -238,6 +271,7 @@
     <string name="app_removed">App not installed</string>
     <string name="action_cancel">Cancel</string>
 
+    <string name="battery_phone">Phone</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="battery_charging">Charging</string>
     <string name="option_bluetooth">Bluetooth devices</string>

@@ -7,8 +7,6 @@ import androidx.core.content.edit
 import androidx.core.text.util.LocalePreferences
 import com.example.widgets_app.R
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.time.DateTimeException
 import java.time.Duration
@@ -236,7 +234,7 @@ val MAX_WEATHER_AGE: Duration = Duration.ofHours(1)
 /** Open-Meteo.com: needs no key or account. All calls block and throw [IOException] on failure. */
 object WeatherApi {
     fun searchCities(query: String): List<CityMatch> = parseCities(
-        get(
+        httpGet(
             "https://geocoding-api.open-meteo.com/v1/search?count=5&format=json" +
                 "&language=${Locale.getDefault().language}" +
                 "&name=${URLEncoder.encode(query, "UTF-8")}",
@@ -244,7 +242,7 @@ object WeatherApi {
     )
 
     /** The answer as it was sent, to be read by [parseReport]. */
-    fun fetchForecast(city: City): String = get(
+    fun fetchForecast(city: City): String = httpGet(
         "https://api.open-meteo.com/v1/forecast" +
             "?latitude=${city.latitude}&longitude=${city.longitude}" +
             "&current=temperature_2m,weather_code,is_day" +
@@ -256,7 +254,7 @@ object WeatherApi {
 
     /** The current US air quality index. */
     fun fetchAirQuality(city: City): Int = parseAirQuality(
-        get(
+        httpGet(
             "https://air-quality-api.open-meteo.com/v1/air-quality" +
                 "?latitude=${city.latitude}&longitude=${city.longitude}&current=us_aqi",
         ),
@@ -331,19 +329,5 @@ object WeatherApi {
         throw IOException("Unexpected answer from the weather service", e)
     } catch (e: DateTimeException) {
         throw IOException("Unexpected answer from the weather service", e)
-    }
-
-    private fun get(url: String): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 10_000
-        connection.readTimeout = 10_000
-        try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IOException("HTTP ${connection.responseCode}")
-            }
-            return connection.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            connection.disconnect()
-        }
     }
 }

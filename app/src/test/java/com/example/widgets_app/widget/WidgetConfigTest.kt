@@ -73,6 +73,9 @@ class WidgetConfigTest {
             WidgetKind.PHOTO_CLOCK to WidgetContent.PhotoClock("a.webp", HourFormat.H12),
             WidgetKind.STOPWATCH to WidgetContent.Stopwatch(5_000, StopwatchMoment(1_798_000_000_000, 9_000, 3)),
             WidgetKind.WEATHER_GRAPH to weather,
+            WidgetKind.STOCK to WidgetContent.Stock(
+                Instrument("FUTURE|GOLD", "GOLD", "Gold", StockMarket.MCX), StockRange.HALF_YEAR,
+            ),
         )
         assertEquals(WidgetKind.entries.toSet(), contents.keys)
         contents.forEach { (kind, content) ->

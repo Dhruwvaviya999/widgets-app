@@ -171,6 +171,14 @@ sealed interface WidgetContent {
         }
     }
 
+    /** The widget asks to choose something as long as [instrument] is null. */
+    data class Stock(
+        val instrument: Instrument? = null,
+        val range: StockRange = StockRange.DAY,
+    ) : WidgetContent {
+        val query get() = instrument?.let { StockQuery(it, range) }
+    }
+
     /** For widgets without settings of their own. */
     data object Plain : WidgetContent
 }
@@ -271,6 +279,10 @@ private const val KEY_ELAPSED = "elapsed"
 private const val KEY_WALL = "startWall"
 private const val KEY_UPTIME = "startUptime"
 private const val KEY_BOOT = "startBoot"
+private const val KEY_INSTRUMENT = "instrument"
+private const val KEY_SYMBOL = "symbol"
+private const val KEY_MARKET = "market"
+private const val KEY_RANGE = "range"
 private const val KEY_INFO = "info"
 private const val KEY_NAME = "name"
 private const val KEY_NUMBER = "number"
@@ -378,6 +390,12 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
         .put(KEY_UPI_NAME, upiName)
         .put(KEY_NETWORK, network)
         .put(KEY_PASSWORD, password)
+    is WidgetContent.Stock -> JSONObject()
+        .put(KEY_RANGE, range.name)
+        .putOpt(KEY_INSTRUMENT, instrument?.key)
+        .putOpt(KEY_SYMBOL, instrument?.symbol)
+        .putOpt(KEY_NAME, instrument?.name)
+        .putOpt(KEY_MARKET, instrument?.market?.name)
     is WidgetContent.Plain -> JSONObject()
 }
 
@@ -497,6 +515,15 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
             upiName = json.optString(KEY_UPI_NAME, default.upiName),
             network = json.optString(KEY_NETWORK, default.network),
             password = json.optString(KEY_PASSWORD, default.password),
+        )
+        is WidgetContent.Stock -> WidgetContent.Stock(
+            instrument = json.optString(KEY_INSTRUMENT).ifEmpty { null }?.let {
+                Instrument(
+                    it, json.optString(KEY_SYMBOL), json.optString(KEY_NAME),
+                    json.enum(KEY_MARKET, StockMarket.NSE),
+                )
+            } ?: default.instrument,
+            range = json.enum(KEY_RANGE, default.range),
         )
         is WidgetContent.Plain -> default
     }

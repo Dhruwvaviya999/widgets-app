@@ -38,4 +38,9 @@
     <color name="widget_lavender_content">@color/widget_lavender_content_dark</color>
     <color name="widget_lavender_content_variant">@color/widget_lavender_content_variant_dark</color>
     <color name="widget_lavender_accent">@color/widget_lavender_accent_dark</color>
+
+    <color name="widget_gain">@color/widget_gain_dark</color>
+    <color name="widget_on_gain">@color/widget_on_gain_dark</color>
+    <color name="widget_loss">@color/widget_loss_dark</color>
+    <color name="widget_on_loss">@color/widget_on_loss_dark</color>
 </resources>

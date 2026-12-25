@@ -67,7 +67,7 @@ private fun RemoteViews.bindClicks(
             if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
         is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo,
         is WidgetContent.Countdown, is WidgetContent.Quote, is WidgetContent.Timetable,
-        is WidgetContent.Qr, is WidgetContent.PhotoClock -> editor
+        is WidgetContent.Qr, is WidgetContent.PhotoClock, is WidgetContent.Stock -> editor
         is WidgetContent.Album ->
             if (content.photos.size < 2) editor else AlbumWidgetProvider.nextIntent(context, appWidgetId)
         is WidgetContent.Stopwatch -> StopwatchWidgetProvider.toggleIntent(context, appWidgetId)
@@ -93,6 +93,11 @@ private fun RemoteViews.bindClicks(
                 else editor,
             )
         }
+    }
+    if (content is WidgetContent.Stock) {
+        setOnClickPendingIntent(
+            R.id.widget_stock_refresh, StockWidgetProvider.refreshPricesIntent(context, appWidgetId),
+        )
     }
     if (content is WidgetContent.Stopwatch) {
         // The same as a tap next to it, but a screen reader can find a button.

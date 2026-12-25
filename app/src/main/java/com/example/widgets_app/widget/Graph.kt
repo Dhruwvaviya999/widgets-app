@@ -3,6 +3,7 @@ package com.example.widgets_app.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -20,12 +21,16 @@ import kotlin.math.sqrt
 private const val LINE_DP = 2.5f
 private const val DOT_DP = 5f
 private const val AREA_ALPHA = 0x60
+private const val BASELINE_ALPHA = 0x90
 
 /**
  * A smooth line through [points] above an area that fades out, to be tinted by the launcher. The
- * points go from (0, 0) at the bottom left to (1, 1), ordered by x, and the first one gets a dot.
+ * points go from (0, 0) at the bottom left to (1, 1), ordered by x, and the one at [dot] is marked.
+ * [baseline] is the height of a dashed line.
  */
-internal fun graphBitmap(context: Context, widthDp: Float, heightDp: Float, points: List<PointF>): Bitmap {
+internal fun graphBitmap(
+    context: Context, widthDp: Float, heightDp: Float, points: List<PointF>, dot: Int = 0, baseline: Float? = null,
+): Bitmap {
     val metrics = context.resources.displayMetrics
     // Sharp on usual widgets, and still small enough for the 16 sizes that a widget can have.
     val maxPixels = metrics.widthPixels * metrics.heightPixels / 5f
@@ -37,7 +42,8 @@ internal fun graphBitmap(context: Context, widthDp: Float, heightDp: Float, poin
 
     // The dot has to fit in at the top and the bottom.
     val margin = DOT_DP * scale
-    val placed = points.map { PointF(it.x * width, height - margin - it.y * (height - 2 * margin)) }
+    fun y(value: Float) = height - margin - value * (height - 2 * margin)
+    val placed = points.map { PointF((it.x * width).coerceIn(0f, width - DOT_DP * scale), y(it.y)) }
     val line = smoothPath(placed)
     val area = Path(line).apply {
         lineTo(placed.last().x, height.toFloat())
@@ -52,13 +58,21 @@ internal fun graphBitmap(context: Context, widthDp: Float, heightDp: Float, poin
         drawPath(area, paint)
         paint.shader = null
         paint.style = Paint.Style.STROKE
+        if (baseline != null) {
+            paint.alpha = BASELINE_ALPHA
+            paint.strokeWidth = scale
+            paint.pathEffect = DashPathEffect(floatArrayOf(3 * scale, 4 * scale), 0f)
+            drawLine(0f, y(baseline), width.toFloat(), y(baseline), paint)
+            paint.pathEffect = null
+            paint.alpha = 0xFF
+        }
         paint.strokeWidth = LINE_DP * scale
         paint.strokeCap = Paint.Cap.ROUND
         paint.strokeJoin = Paint.Join.ROUND
         drawPath(line, paint)
 
         // A gap around the dot sets it apart from the line.
-        val (x, y) = placed.first().run { x to y }
+        val (x, y) = placed[dot].run { x to y }
         paint.style = Paint.Style.FILL
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
         drawCircle(x, y, (DOT_DP + 2) * scale, paint)

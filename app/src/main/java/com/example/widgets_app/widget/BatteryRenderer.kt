@@ -12,6 +12,10 @@ import kotlin.math.min
 private const val PADDING = 8f
 private const val GAP = 6f
 private const val MIN_ROW_HEIGHT = 40f
+private const val MIN_TEXT = 10f
+private const val MAX_MARGIN = 18f
+/** On both sides of the name, in widget_battery_row. */
+private const val NAME_MARGIN = 8f
 
 /** One pill per battery, filled up to its level. Devices that don't fit are left out. */
 internal fun RemoteViews.bindBattery(
@@ -24,8 +28,11 @@ internal fun RemoteViews.bindBattery(
     val maxRows = ((height + GAP) / (MIN_ROW_HEIGHT + GAP)).toInt().coerceAtLeast(1)
     val batteries = readBatteries(context, content.showBluetooth).take(maxRows)
     val rowHeight = (height - GAP * (batteries.size - 1)) / batteries.size.coerceAtLeast(1)
-    val textSize = min(0.36f * rowHeight, size.width / 15f).coerceIn(10f, 22f)
+    val textSize = min(0.36f * rowHeight, size.width / 15f).coerceIn(MIN_TEXT, 22f)
     val iconSize = 1.35f * textSize
+    // The round ends of a high row are far away from the middle, where the texts are.
+    val startMargin = min(0.3f * rowHeight, MAX_MARGIN)
+    val endMargin = min(0.35f * rowHeight, MAX_MARGIN)
 
     removeAllViews(R.id.widget_battery_rows)
     batteries.forEachIndexed { index, battery ->
@@ -51,21 +58,42 @@ internal fun RemoteViews.bindBattery(
         }
         row.setImageViewResource(R.id.widget_battery_icon, battery.icon)
         row.setViewLayoutMargin(
-            R.id.widget_battery_icon, RemoteViews.MARGIN_START, 0.3f * rowHeight, COMPLEX_UNIT_DIP,
+            R.id.widget_battery_icon, RemoteViews.MARGIN_START, startMargin, COMPLEX_UNIT_DIP,
         )
         row.setViewVisibility(
             R.id.widget_battery_charging, if (battery.isCharging) View.VISIBLE else View.GONE,
         )
 
         val percent = context.getString(R.string.battery_percent, battery.percent)
-        row.setText(R.id.widget_battery_name, battery.name, textSize, colors.content)
-        row.setInt(
-            R.id.widget_battery_name, "setMaxLines", if (rowHeight >= 2.6f * textSize) 2 else 1,
-        )
+        val maxLines = if (rowHeight >= 2.6f * textSize) 2 else 1
+        val nameWidth = size.width - 2 * PADDING - startMargin - endMargin - 2 * NAME_MARGIN -
+            iconSize * (if (battery.isCharging) 2 else 1) - textSize * textWidthEm(percent)
+        val nameSize = listOf(1f, 0.9f, 0.8f).map { it * textSize }
+            .firstOrNull { it >= MIN_TEXT && linesNeeded(battery.name, nameWidth / it) <= maxLines }
+        val name = if (nameSize == null) battery.shortName ?: battery.name else battery.name
+        row.setText(R.id.widget_battery_name, name, nameSize ?: textSize, colors.content)
+        row.setInt(R.id.widget_battery_name, "setMaxLines", maxLines)
         row.setText(R.id.widget_battery_percent, percent, textSize, colors.content)
         row.setViewLayoutMargin(
-            R.id.widget_battery_percent, RemoteViews.MARGIN_END, 0.35f * rowHeight, COMPLEX_UNIT_DIP,
+            R.id.widget_battery_percent, RemoteViews.MARGIN_END, endMargin, COMPLEX_UNIT_DIP,
         )
         addView(R.id.widget_battery_rows, row)
     }
+}
+
+/** How many lines [text] takes if only whole words are wrapped. Too many if a word doesn't fit. */
+internal fun linesNeeded(text: String, widthEm: Float): Int {
+    var lines = 1
+    var line = ""
+    for (word in text.split(' ')) {
+        if (textWidthEm(word) > widthEm) return Int.MAX_VALUE
+        val longer = if (line.isEmpty()) word else "$line $word"
+        if (textWidthEm(longer) <= widthEm) {
+            line = longer
+        } else {
+            lines++
+            line = word
+        }
+    }
+    return lines
 }

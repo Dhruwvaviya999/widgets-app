@@ -20,6 +20,8 @@ class BatteryLevel(
     @get:DrawableRes val icon: Int,
     val percent: Int,
     val isCharging: Boolean = false,
+    /** Instead of a [name] that is too long for the widget. */
+    val shortName: String? = null,
 ) {
     val isLow get() = percent <= 20 && !isCharging
 }
@@ -43,6 +45,7 @@ private fun readPhone(context: Context): BatteryLevel? {
         percent = level * 100 / scale,
         isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL,
+        shortName = context.getString(R.string.battery_phone),
     )
 }
 

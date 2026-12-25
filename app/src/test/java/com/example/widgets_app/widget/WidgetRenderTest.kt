@@ -75,6 +75,9 @@ class WidgetRenderTest {
             check("highlight", colors.highlight, 4.5)
             check("muted", colors.muted, 3.0)
             check("accent", colors.accent, 3.0)
+            val isLight = mode == ColorMode.LIGHT
+            check("gain", if (isLight) R.color.widget_gain_light else R.color.widget_gain_dark, 3.0)
+            check("loss", if (isLight) R.color.widget_loss_light else R.color.widget_loss_dark, 3.0)
         }
     }
 

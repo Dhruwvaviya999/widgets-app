@@ -78,6 +78,7 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
         is WidgetContent.Timetable -> views.bindTimetable(context, content, config, colors, size)
         is WidgetContent.Habit -> views.bindHabit(context, content, config, colors, size)
         is WidgetContent.Qr -> views.bindQr(context, content, config, colors, size)
+        is WidgetContent.Stock -> views.bindStock(context, content, config, colors, size)
         is WidgetContent.Plain -> when (kind) {
             WidgetKind.BATTERY_RING -> views.bindBatteryRing(context, config, colors, size)
             WidgetKind.BATTERY_LEVEL -> views.bindBatteryLevel(context, config, colors, size)
@@ -268,17 +269,23 @@ private fun RemoteViews.setHourFormat(id: Int, format: HourFormat, suffix: Strin
     setCharSequence(id, "setFormat24Hour", (if (format == HourFormat.H12) "hh" else "HH") + suffix)
 }
 
-/** All four digits in the font widget_tall, whose lines are 1em high, and the date below them. */
+/**
+ * All four digits, made narrow by textScaleX, and the date below them. The font can only be one of the
+ * phone: launchers don't load the fonts of an app into its widgets.
+ */
 private fun RemoteViews.bindTallClock(
     content: WidgetContent.DigitalClock,
     colors: PaletteColors,
     area: ContentArea,
 ) {
-    // Four digits are 1.05em wide.
-    val fill = if (area.isRound) 0.9f else 0.94f
+    val fill = if (area.isRound) 0.9f else 0.98f
     // In a low widget the date would be too small to read.
     val hasDate = area.height >= 80f
-    val textSize = fill * min(area.width / 1.05f, area.height / if (hasDate) 1.24f else 1.04f)
+    val timeWidth = TALL_SCALE_X * textWidthEm("0000")
+    val lineHeight = lineHeightEm()
+    val textSize = fill * min(
+        area.width / timeWidth, area.height / (lineHeight + if (hasDate) 0.18f - TALL_DATE_OVERLAP else 0f),
+    )
     val time = R.id.widget_tall_time
     setTextViewTextSize(time, COMPLEX_UNIT_DIP, textSize)
     setHourFormat(time, content.hourFormat, suffix = "mm")
@@ -286,43 +293,71 @@ private fun RemoteViews.bindTallClock(
 
     val date = R.id.widget_tall_date
     show(date, hasDate)
-    val dateSize = min(0.115f * textSize, 0.86f * textSize / (widestWeekdayEm("EEEE") * 1.15f + 1.6f))
+    val dateWidth = 0.9f * textSize * timeWidth
+    val dateSize = min(0.12f * textSize, dateWidth / (widestWeekdayEm("d EEEE") + 1.6f))
     setTextViewTextSize(date, COMPLEX_UNIT_DIP, dateSize)
-    setViewLayoutMargin(date, RemoteViews.MARGIN_TOP, 0.05f * textSize, COMPLEX_UNIT_DIP)
+    // Below the digits there is room for the lower parts of letters, which digits don't have.
+    setViewLayoutMargin(date, RemoteViews.MARGIN_TOP, -TALL_DATE_OVERLAP * textSize, COMPLEX_UNIT_DIP)
     setColor(date, "setTextColor", colors.container)
     setColorStateList(date, "setBackgroundTintList", colors.highlight)
 }
 
+/** The textScaleX in widget_tall_clock. */
+private const val TALL_SCALE_X = 0.5f
+private const val TALL_DATE_OVERLAP = 0.1f
+
+/** Behind the digits: two for the hours, and two for the minutes in the same row or the next one. */
+private val DIGIT_TILES = listOf(
+    R.id.widget_shape_tile1 to WidgetShape.COOKIE_9,
+    R.id.widget_shape_tile2 to WidgetShape.CIRCLE,
+    R.id.widget_shape_tile3 to WidgetShape.SQUARE,
+    R.id.widget_shape_tile4 to WidgetShape.CLOVER_4,
+    R.id.widget_shape_minute_tile1 to WidgetShape.SQUARE,
+    R.id.widget_shape_minute_tile2 to WidgetShape.CLOVER_4,
+)
+private const val TILE_PX = 240
+
 /**
- * Hours above minutes, or all in one line if the widget is wide. Each line has a second TextClock
- * on top, with only the dots of the digits.
+ * Hours above minutes, or all in one line if the widget is wide. The shapes always stay the same, and a
+ * TextClock in front of them has just enough space between its digits to put each one on a shape.
  */
 private fun RemoteViews.bindShapeClock(
     content: WidgetContent.DigitalClock,
     colors: PaletteColors,
     area: ContentArea,
 ) {
-    // Two digits are 1.44em wide, and a line is 1em high.
     val isOneLine = !area.isRound && area.width > 1.9f * area.height
-    val textSize = if (isOneLine) 0.9f * min(area.width / 2.88f, area.height)
-    else 0.9f * min(area.width / 1.44f, area.height / 2.1f)
-    show(R.id.widget_shape_minutes_row, !isOneLine)
-    val hoursSuffix = if (isOneLine) "mm" else ""
-    setViewLayoutMargin(
-        R.id.widget_shape_minutes_row, RemoteViews.MARGIN_TOP, 0.1f * textSize, COMPLEX_UNIT_DIP,
+    val columns = if (isOneLine) 4 else 2
+    val rows = if (isOneLine) 1 else 2
+    // The corners of the shapes stick out farther than text does.
+    val fill = if (area.isRound) 0.88f else 0.98f
+    val gapShare = 0.06f
+    val side = fill * min(
+        area.width / (columns + (columns - 1) * gapShare), area.height / (rows + (rows - 1) * gapShare),
     )
-    for (id in listOf(
-        R.id.widget_shape_hours, R.id.widget_shape_hour_dots,
-        R.id.widget_shape_minutes, R.id.widget_shape_minute_dots,
-    )) {
-        setTextViewTextSize(id, COMPLEX_UNIT_DIP, textSize)
+    val gap = gapShare * side
+    val textSize = 0.7f * side
+    val spacing = (side + gap) / textSize - digitWidthEm()
+
+    show(R.id.widget_shape_minutes_row, !isOneLine)
+    setViewLayoutMargin(R.id.widget_shape_minutes_row, RemoteViews.MARGIN_TOP, gap, COMPLEX_UNIT_DIP)
+    DIGIT_TILES.forEachIndexed { index, (id, shape) ->
+        show(id, isOneLine || index !in 2..3)
+        setImageViewBitmap(id, shape.bitmap(TILE_PX))
+        setViewLayoutWidth(id, side, COMPLEX_UNIT_DIP)
+        setViewLayoutHeight(id, side, COMPLEX_UNIT_DIP)
+        setViewLayoutMargin(
+            id, RemoteViews.MARGIN_START, if (index % 2 == 0 && index != 2) 0f else gap, COMPLEX_UNIT_DIP,
+        )
+        val isStrong = index == 0 || index == 3 || index == 5
+        setColorStateList(id, "setImageTintList", if (isStrong) colors.highlight else colors.contentVariant)
     }
-    setHourFormat(R.id.widget_shape_hours, content.hourFormat, hoursSuffix)
-    setHourFormat(R.id.widget_shape_hour_dots, content.hourFormat, hoursSuffix)
-    setColor(R.id.widget_shape_hours, "setTextColor", colors.muted)
-    setColor(R.id.widget_shape_minutes, "setTextColor", colors.muted)
-    setColor(R.id.widget_shape_hour_dots, "setTextColor", colors.highlight)
-    setColor(R.id.widget_shape_minute_dots, "setTextColor", colors.highlight)
+    for (id in listOf(R.id.widget_shape_hours, R.id.widget_shape_minutes)) {
+        setTextViewTextSize(id, COMPLEX_UNIT_DIP, textSize)
+        setFloat(id, "setLetterSpacing", spacing)
+        setColor(id, "setTextColor", colors.container)
+    }
+    setHourFormat(R.id.widget_shape_hours, content.hourFormat, if (isOneLine) "mm" else "")
 }
 
 private fun RemoteViews.bindDate(
@@ -356,12 +391,20 @@ internal fun widestWeekdayEm(format: String): Float {
     }
 }
 
+private fun textPaint() = Paint().apply {
+    textSize = 100f
+    typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+}
+
+/** All digits are equally wide because of the font feature "tnum". */
+private fun digitWidthEm(): Float =
+    textPaint().apply { fontFeatureSettings = "tnum" }.measureText("0") / 100f
+
+/** Height of a line without the font padding, at a text size of 1. */
+private fun lineHeightEm(): Float = textPaint().fontMetrics.run { descent - ascent } / 100f
+
 /** Width of a single line of [text] in the style WidgetText, at a text size of 1. */
 internal fun textWidthEm(text: String): Float {
-    val paint = Paint().apply {
-        textSize = 100f
-        typeface = Typeface.create(Typeface.DEFAULT, 600, false)
-    }
     // Some phones have a wider font of their own in widgets.
-    return (1.04f * paint.measureText(text) / 100f).coerceAtLeast(0.1f)
+    return (1.04f * textPaint().measureText(text) / 100f).coerceAtLeast(0.1f)
 }

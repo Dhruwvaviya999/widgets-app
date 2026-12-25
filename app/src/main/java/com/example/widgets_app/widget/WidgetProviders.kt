@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * Runs when a widget is added, resized, reconfigured, restored or tapped. The time itself is kept
@@ -191,6 +194,39 @@ class CounterWidgetProvider : BaseWidgetProvider(WidgetKind.COUNTER) {
 
         fun addIntent(context: Context, appWidgetId: Int): PendingIntent =
             tapIntent(context, WidgetKind.COUNTER, ACTION_ADD, appWidgetId)
+    }
+}
+
+class StockWidgetProvider : BaseWidgetProvider(WidgetKind.STOCK) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_REFRESH_PRICES) return
+        val appWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
+        )
+        if (WidgetKind.of(context, appWidgetId) != WidgetKind.STOCK) return
+        val content = WidgetConfigStore(context).load(WidgetKind.STOCK, appWidgetId).content
+        val query = (content as WidgetContent.Stock).query ?: return
+        if (!StockRefresh.start(query)) return
+        // Shows that something is happening.
+        updateWidgets(context, WidgetKind.STOCK)
+        val pending: PendingResult? = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                StockRefresh.fetch(context, query)
+                updateWidgets(context, WidgetKind.STOCK)
+            } finally {
+                pending?.finish()
+            }
+        }
+    }
+
+    companion object {
+        private const val ACTION_REFRESH_PRICES = "com.example.widgets_app.action.REFRESH_PRICES"
+
+        fun refreshPricesIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.STOCK, ACTION_REFRESH_PRICES, appWidgetId)
     }
 }
 

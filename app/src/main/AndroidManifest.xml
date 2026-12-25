@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- For the weather widgets. The location is optional and only read while the app is open. -->
+    <!-- For the weather and stock widgets. The location is optional and only read while the app is open. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Optional, for Bluetooth devices in the battery widget. -->
@@ -693,6 +693,22 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_weather_graph" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.StockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_stock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_stock" />
         </receiver>
 
         <!-- Android turns the torch off when the app that turned it on is stopped. -->
