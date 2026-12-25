@@ -550,6 +550,35 @@
         </receiver>
 
         <receiver
+            android:name=".widget.LockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_lock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_lock" />
+        </receiver>
+
+        <!-- Locks the phone for the lock widget. Android only lets an accessibility service do that. -->
+        <service
+            android:name=".widget.LockService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lock_service" />
+        </service>
+
+        <receiver
             android:name=".widget.TorchWidgetProvider"
             android:exported="false"
             android:label="@string/widget_torch">

@@ -557,6 +557,19 @@ enum class WidgetKind(
         defaultWidthDp = 110f,
         defaultHeightDp = 110f,
     ),
+    LOCK(
+        title = R.string.widget_lock,
+        description = R.string.widget_lock_description,
+        layout = R.layout.widget_stage,
+        provider = LockWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.CIRCLE,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        defaultWidthDp = 110f,
+        defaultHeightDp = 110f,
+    ),
     BUTTONS(
         title = R.string.widget_buttons,
         description = R.string.widget_buttons_description,

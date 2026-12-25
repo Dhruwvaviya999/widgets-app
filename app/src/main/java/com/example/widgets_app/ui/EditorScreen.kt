@@ -316,7 +316,11 @@ private fun ContentOptions(
         is WidgetContent.Music -> MusicAccess()
         is WidgetContent.Earbuds -> EarbudsAccess()
         is WidgetContent.Plain ->
-            if (kind == WidgetKind.SOUND_MODES || kind == WidgetKind.SOUND_SWITCH) SilentAccess()
+            when (kind) {
+                WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH -> SilentAccess()
+                WidgetKind.LOCK -> LockAccess()
+                else -> {}
+            }
         is WidgetContent.Alarm, is WidgetContent.Stopwatch, is WidgetContent.Dice -> {}
     }
 }

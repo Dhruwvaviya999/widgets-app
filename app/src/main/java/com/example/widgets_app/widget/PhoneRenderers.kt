@@ -43,7 +43,7 @@ internal fun RemoteViews.bindEarbuds(
     } else {
         // The top of its capitals is as far from the edge as the buds are.
         text(
-            at(0.126f, 0.106f, 0.45f, 0.27f), name, 0.096f * k, colors.contentVariant, lines = 2,
+            at(0.126f, 0.109f, 0.45f, 0.27f), name, 0.0835f * k, colors.contentVariant, lines = 2,
             layout = R.layout.widget_part_text_top,
         )
     }
@@ -64,7 +64,7 @@ internal fun RemoteViews.bindEarbuds(
 }
 
 /** The size of a bud on a card of side 1: a little larger than in the widget of Google. */
-private const val BUD_HEIGHT = 0.49f
+private const val BUD_HEIGHT = 0.455f
 private const val BUD_WIDTH = BUD_HEIGHT * 228f / 395f
 
 /** Buttons for silent, vibrate and ring. The current one stands out. */

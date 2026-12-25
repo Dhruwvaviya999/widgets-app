@@ -74,6 +74,12 @@
     <string name="widget_moon_description">What the moon looks like today</string>
     <string name="widget_rain">Rain and wind</string>
     <string name="widget_rain_description">The chance of rain and how strong the wind is</string>
+    <string name="widget_lock">Lock</string>
+    <string name="widget_lock_description">Tap to lock the phone</string>
+    <string name="lock_service_summary">Locks the phone when you tap the lock widget</string>
+    <string name="lock_service_description">Lets the lock widget of SnapTile turn the screen off and lock the phone, like the power button. It reads nothing on your screen.</string>
+    <string name="lock_access_needed">Android only lets an accessibility service lock the phone. Turn on \"SnapTile\" under the installed apps or downloaded apps there. It only locks the phone and reads nothing on your screen.</string>
+    <string name="lock_access_given">A tap on the widget locks the phone. Your fingerprint still unlocks it.</string>
     <string name="widget_torch">Torch</string>
     <string name="widget_torch_description">Tap to turn the torch on or off</string>
     <string name="widget_quote">Quote</string>

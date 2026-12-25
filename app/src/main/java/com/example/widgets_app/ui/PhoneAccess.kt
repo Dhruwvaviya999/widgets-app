@@ -29,6 +29,7 @@ import com.example.widgets_app.widget.MusicListenerService
 import com.example.widgets_app.widget.SoundWorker
 import com.example.widgets_app.widget.WidgetKind
 import com.example.widgets_app.widget.hasBluetoothPermission
+import com.example.widgets_app.widget.LockService
 import com.example.widgets_app.widget.hasSilentAccess
 import com.example.widgets_app.widget.updateWidgets
 
@@ -66,6 +67,19 @@ fun SilentAccess() {
         hint = { if (it) R.string.sound_access_given else R.string.sound_access_needed },
         button = R.string.music_access_button,
         onAsk = { context.open(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) },
+    )
+}
+
+/** To lock the phone. The user has to turn the service on in the system settings. */
+@Composable
+fun LockAccess() {
+    val context = LocalContext.current
+    Access(
+        read = LockService::isOn,
+        onAllowed = { updateWidgets(context, WidgetKind.LOCK) },
+        hint = { if (it) R.string.lock_access_given else R.string.lock_access_needed },
+        button = R.string.music_access_button,
+        onAsk = { context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
     )
 }
 

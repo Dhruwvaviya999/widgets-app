@@ -115,6 +115,7 @@ private fun renderFilling(
             WidgetKind.YEAR -> views.bindYear(context, config, colors, size)
             WidgetKind.MOON -> views.bindMoon(context, colors, area)
             WidgetKind.TORCH -> views.bindTorch(context, colors, size, area)
+            WidgetKind.LOCK -> views.bindLock(context, colors, size)
             WidgetKind.BUTTONS -> views.bindButtons(context, colors, size)
             else -> views.bindMonth(context, config, colors, size)
         }

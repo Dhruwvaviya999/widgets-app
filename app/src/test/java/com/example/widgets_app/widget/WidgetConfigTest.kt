@@ -53,6 +53,7 @@ class WidgetConfigTest {
             ),
             WidgetKind.QUOTE to WidgetContent.Quote("One\ntwo", "Me", QuoteFont.SCRIPT),
             WidgetKind.TORCH to WidgetContent.Plain,
+            WidgetKind.LOCK to WidgetContent.Plain,
             WidgetKind.BUTTONS to WidgetContent.Plain,
             WidgetKind.DOCK to WidgetContent.Dock(listOf("a.b/a.b.C", "d.e/.F")),
             WidgetKind.TIMETABLE to WidgetContent.Timetable(

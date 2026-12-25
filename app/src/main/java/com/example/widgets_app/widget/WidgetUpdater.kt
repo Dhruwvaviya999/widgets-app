@@ -51,6 +51,8 @@ private fun RemoteViews.bindClicks(
             when (kind) {
                 WidgetKind.MONTH -> OpenCalendarActivity.pendingIntent(context)
                 WidgetKind.TORCH -> Torch.toggleIntent(context)
+                // The editor says how to turn the service on.
+                WidgetKind.LOCK -> if (LockService.isOn(context)) LockWidgetProvider.lockIntent(context) else editor
                 WidgetKind.THREE_DAYS -> OpenCalendarActivity.pendingIntent(context)
                 // Only the buttons themselves.
                 WidgetKind.BUTTONS, WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH, WidgetKind.VOLUME -> null

@@ -63,7 +63,7 @@ enum class WidgetShape(
     fun bitmap(sidePx: Int): Bitmap? {
         val geometry = geometry ?: return null
         val key = this to sidePx
-        return bitmaps[key] ?: geometry.draw(sidePx).also { bitmaps.put(key, it) }
+        return bitmaps[key]?.takeUnless { it.isRecycled } ?: geometry.draw(sidePx).also { bitmaps.put(key, it) }
     }
 
     private companion object {
