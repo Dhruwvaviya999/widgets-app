@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">widgets-app</string>
+    <string name="app_name">SnapTile</string>
 
     <string name="widget_analog_clock">Analog clock</string>
     <string name="widget_analog_clock_description">Clock hands on a Material shape</string>
@@ -24,9 +24,11 @@
     <string name="widget_photo">Photo</string>
     <string name="widget_photo_description">Your picture in a Material shape</string>
 
+    <string name="group_all">All</string>
     <string name="group_clock">Clock and date</string>
     <string name="group_weather">Weather</string>
     <string name="group_market">Stock market</string>
+    <string name="group_music">Music and sound</string>
     <string name="group_phone">Battery and phone</string>
     <string name="group_planning">Calendar and notes</string>
     <string name="group_shortcuts">Photo and shortcuts</string>
@@ -293,6 +295,7 @@
 
     <string name="my_location">My location</string>
     <string name="location_use">Use my location</string>
+    <string name="location_use_hint">The weather changes when you go to another place</string>
     <string name="location_searching">Finding your location…</string>
     <string name="location_failed">Couldn\'t find your location. Turn on location, or type a city.</string>
     <string name="location_denied">Location isn\'t allowed for this app. You can type a city instead.</string>
@@ -340,10 +343,12 @@
     <string name="photo_failed">Couldn\'t open this photo. Try another one.</string>
 
     <string name="tab_gallery">Gallery</string>
-    <string name="tab_placed">Placed</string>
+    <string name="tab_placed">Home screen</string>
     <string name="gallery_title">Widgets</string>
     <string name="placed_title">On your home screen</string>
-    <string name="placed_empty">No widgets on your home screen yet. Pick one in the gallery to add it.</string>
+    <string name="placed_empty">Nothing here yet</string>
+    <string name="placed_empty_hint">Widgets on your home screen show up here, so that you can change them.</string>
+    <string name="placed_open_gallery">Choose a widget</string>
     <string name="action_back">Back</string>
     <string name="action_add">Add to home screen</string>
     <string name="action_save">Save</string>
@@ -401,4 +406,60 @@
     <string name="shape_gem">Gem</string>
     <string name="shape_arch">Arch</string>
     <string name="shape_ghostish">Ghost</string>
+    <string name="widget_clock_calendar">Clock and calendar</string>
+    <string name="widget_clock_calendar_description">Clock hands next to this month</string>
+    <string name="widget_day_clock">Day clock</string>
+    <string name="widget_day_clock_description">Time, weekday and battery</string>
+    <string name="widget_face_clock">Face clock</string>
+    <string name="widget_face_clock_description">A friendly face with the time</string>
+    <string name="widget_time_pill">Date and time pill</string>
+    <string name="widget_time_pill_description">Weekday, month and the time</string>
+    <string name="widget_three_days">Three days</string>
+    <string name="widget_three_days_description">Yesterday, today and tomorrow</string>
+    <string name="widget_music_card">Music player</string>
+    <string name="widget_music_card_description">Title, picture and large buttons</string>
+    <string name="widget_music_photo">Album picture</string>
+    <string name="widget_music_photo_description">What is playing, with its picture</string>
+    <string name="widget_music_disc">Music disc</string>
+    <string name="widget_music_disc_description">The album as a shape, with play and next</string>
+    <string name="widget_music_pill">Music pill</string>
+    <string name="widget_music_pill_description">A narrow player with three buttons</string>
+    <string name="widget_sound_modes">Sound buttons</string>
+    <string name="widget_sound_modes_description">Silent, vibrate or ring</string>
+    <string name="widget_volume">Volume</string>
+    <string name="widget_volume_description">Music louder or quieter</string>
+    <string name="widget_sound_switch">Sound switch</string>
+    <string name="widget_sound_switch_description">Slides between silent, vibrate and ring</string>
+    <string name="widget_earbuds">Earbuds</string>
+    <string name="widget_earbuds_description">Name and battery of your earphones</string>
+    <string name="widget_gauges">Four meters</string>
+    <string name="widget_gauges_description">Phone, earbuds, storage and memory</string>
+    <string name="widget_dice">Dice</string>
+    <string name="widget_dice_description">Tap to roll</string>
+    <string name="music_sample_title">Morning drive</string>
+    <string name="music_sample_artist">Your favourite artist</string>
+    <string name="music_none">No music playing</string>
+    <string name="music_none_hint">Tap play to start</string>
+    <string name="music_locked">Music player</string>
+    <string name="music_locked_hint">Tap here to show titles</string>
+    <string name="music_previous">Previous track</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Next track</string>
+    <string name="music_access_label">SnapTile music widgets</string>
+    <string name="music_access_needed">The buttons already work. To also show the title and the picture, allow notification access for SnapTile. Android only tells such apps what is playing. SnapTile doesn\'t read your notifications.</string>
+    <string name="music_access_given">Shows what is playing in any music app.</string>
+    <string name="music_access_button">Allow in settings</string>
+    <string name="sound_silent">Silent</string>
+    <string name="sound_vibrate">Vibrate</string>
+    <string name="sound_ring">Ring</string>
+    <string name="sound_access_needed">Vibrate and ring already work. For silent, Android asks you to allow \"Do Not Disturb\" access for SnapTile.</string>
+    <string name="sound_access_given">Silent also turns on \"Do Not Disturb\".</string>
+    <string name="volume_louder">Louder</string>
+    <string name="volume_quieter">Quieter</string>
+    <string name="earbuds_none">Not connected</string>
+    <string name="earbuds_connected">Connected</string>
+    <string name="earbuds_hint">Updates by itself when you connect your earphones. Not all of them report a battery level.</string>
+    <string name="earbuds_allow">Allow Bluetooth devices</string>
+    <string name="dice_value">Dice: %1$d. Tap to roll.</string>
 </resources>

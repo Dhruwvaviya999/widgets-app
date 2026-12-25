@@ -1,0 +1,265 @@
+package com.example.widgets_app.widget
+
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ComponentName
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Shader
+import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.service.notification.NotificationListenerService
+import android.util.LruCache
+import android.view.KeyEvent
+import androidx.core.graphics.createBitmap
+import com.example.widgets_app.R
+import kotlin.math.abs
+import kotlin.math.max
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/** What a music app is playing, or was playing before it was paused. */
+class Track(
+    val title: String,
+    val artist: String,
+    val art: Bitmap?,
+    val isPlaying: Boolean,
+    /** In milliseconds, or 0 if it isn't known, as for a radio station. */
+    val duration: Long,
+    /** At [readAt], in milliseconds. */
+    val position: Long,
+    /** In the time of [SystemClock.elapsedRealtime]. */
+    val readAt: Long = SystemClock.elapsedRealtime(),
+    val open: PendingIntent? = null,
+) {
+    /** Stays the same while the track plays on, and moves when it is paused or skipped. */
+    val start get() = readAt - position
+
+    /** If a widget with [other] would look different. */
+    fun differsFrom(other: Track?): Boolean = other == null || title != other.title ||
+        artist != other.artist || (art == null) != (other.art == null) ||
+        isPlaying != other.isPlaying || duration != other.duration ||
+        if (isPlaying) abs(start - other.start) > 2_000 else abs(position - other.position) > 1_000
+}
+
+/**
+ * The buttons of the music widgets work without any permission. Title and picture need the access to
+ * notifications: Android only tells such apps what is playing. The app doesn't read notifications.
+ */
+object Music {
+    val KINDS get() = WidgetKind.entries.filter { it.defaultConfig.content is WidgetContent.Music }
+    private const val ART_PX = 320
+    private val arts = LruCache<String, Bitmap>(3)
+    private val shaped = LruCache<String, Bitmap>(3)
+
+    fun hasAccess(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(listener(context))
+
+    fun listener(context: Context) = ComponentName(context, MusicListenerService::class.java)
+
+    /** Null without access or if no app has something to play. */
+    fun read(context: Context): Track? {
+        if (!hasAccess(context)) return null
+        val controllers = try {
+            context.getSystemService(MediaSessionManager::class.java).getActiveSessions(listener(context))
+        } catch (_: SecurityException) {
+            return null // Taken away in between.
+        }
+        return controllers.sortedByDescending { it.isPlaying }.firstNotNullOfOrNull(::read)
+    }
+
+    private fun read(controller: MediaController): Track? {
+        val data = controller.metadata ?: return null
+        fun text(vararg keys: String) =
+            keys.firstNotNullOfOrNull { key -> data.getText(key)?.toString()?.ifBlank { null } }
+        val title = text(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, MediaMetadata.METADATA_KEY_TITLE)
+            ?: return null
+        val artist = text(
+            MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
+            MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE,
+        ).orEmpty()
+        val now = SystemClock.elapsedRealtime()
+        val state = controller.playbackState
+        val duration = data.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0)
+        val passed = if (state?.state != PlaybackState.STATE_PLAYING) 0
+        else ((now - state.lastPositionUpdateTime) * state.playbackSpeed).toLong()
+        val position = ((state?.position ?: 0) + passed).coerceAtLeast(0)
+        return Track(
+            title = title.take(MAX_TEXT),
+            artist = artist.take(MAX_TEXT),
+            art = listOf(
+                MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART,
+                MediaMetadata.METADATA_KEY_DISPLAY_ICON,
+            ).firstNotNullOfOrNull(data::getBitmap)?.let { small("$title\n$artist", it) },
+            isPlaying = controller.isPlaying,
+            duration = duration,
+            position = if (duration > 0) position.coerceAtMost(duration) else position,
+            readAt = now,
+            open = controller.sessionActivity,
+        )
+    }
+
+    private val MediaController.isPlaying
+        get() = playbackState?.state in setOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING)
+
+    /** The middle of [art] as a small square. Always the same instance for a track. */
+    private fun small(track: String, art: Bitmap): Bitmap? {
+        val key = "$track ${art.width} ${art.height}"
+        arts[key]?.let { return it }
+        // A bitmap of the graphics card can't be drawn here.
+        val source = (if (art.config == Bitmap.Config.HARDWARE) art.copy(Bitmap.Config.ARGB_8888, false) else art)
+            ?: return null
+        return square(source).also { arts.put(key, it) }
+    }
+
+    private fun square(source: Bitmap): Bitmap = createBitmap(ART_PX, ART_PX).also {
+        val scale = max(ART_PX / source.width.toFloat(), ART_PX / source.height.toFloat())
+        Canvas(it).apply {
+            translate((ART_PX - scale * source.width) / 2, (ART_PX - scale * source.height) / 2)
+            scale(scale, scale)
+            drawBitmap(source, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        }
+    }
+
+    /** [art] cut out in the form of [shape]. */
+    fun shaped(art: Bitmap, shape: WidgetShape): Bitmap {
+        val key = "${art.generationId} $shape"
+        return shaped[key] ?: createBitmap(ART_PX, ART_PX).also {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.shader = BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            Canvas(it).drawPath(shape.outline(ART_PX), paint)
+            shaped.put(key, it)
+        }
+    }
+
+    /** For the gallery. */
+    fun sample(context: Context): Track {
+        val art = arts[SAMPLE] ?: createBitmap(ART_PX, ART_PX).also {
+            context.getDrawable(R.drawable.photo_sample)!!.run {
+                setBounds(0, 0, ART_PX, ART_PX)
+                draw(Canvas(it))
+            }
+            arts.put(SAMPLE, it)
+        }
+        return Track(
+            context.getString(R.string.music_sample_title), context.getString(R.string.music_sample_artist),
+            art, isPlaying = false, duration = 204_000, position = 125_000,
+        )
+    }
+
+    /** Without access this is all that is known. */
+    fun isActive(context: Context): Boolean =
+        context.getSystemService(AudioManager::class.java).isMusicActive
+
+    /** The same as a button on earphones: Android gives it to the app that played last. */
+    fun press(context: Context, keyCode: Int) {
+        val audio = context.getSystemService(AudioManager::class.java)
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            audio.dispatchMediaKeyEvent(KeyEvent(action, keyCode))
+        }
+    }
+
+    private const val SAMPLE = "sample"
+    private const val MAX_TEXT = 200
+}
+
+/**
+ * Redraws the music widgets when a track starts or stops. Android runs it for as long as there are such
+ * widgets and the user allows it. It does nothing with notifications, and the manifest asks for none.
+ */
+class MusicListenerService : NotificationListenerService() {
+    private val handler = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val sessions by lazy { getSystemService(MediaSessionManager::class.java) }
+    private var controllers = emptyList<MediaController>()
+    private var isWaiting = false
+    private var last: Track? = null
+
+    private val sessionsChanged =
+        MediaSessionManager.OnActiveSessionsChangedListener { watch(it.orEmpty()) }
+
+    private val callback = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(state: PlaybackState?) = redrawSoon()
+        override fun onMetadataChanged(metadata: MediaMetadata?) = redrawSoon()
+    }
+
+    override fun onListenerConnected() {
+        if (!isNeeded(this)) {
+            requestUnbind()
+            return
+        }
+        running = this
+        try {
+            sessions.addOnActiveSessionsChangedListener(sessionsChanged, Music.listener(this), handler)
+            watch(sessions.getActiveSessions(Music.listener(this)))
+        } catch (_: SecurityException) {
+            // Taken away in between.
+        }
+    }
+
+    override fun onListenerDisconnected() = stop()
+
+    override fun onDestroy() {
+        stop()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun stop() {
+        if (running === this) running = null
+        sessions.removeOnActiveSessionsChangedListener(sessionsChanged)
+        controllers.forEach { it.unregisterCallback(callback) }
+        controllers = emptyList()
+    }
+
+    private fun watch(now: List<MediaController>) {
+        controllers.forEach { it.unregisterCallback(callback) }
+        controllers = now
+        controllers.forEach { it.registerCallback(callback, handler) }
+        redrawSoon()
+    }
+
+    /** Apps report a new track in several steps, and some their position every second. */
+    private fun redrawSoon() {
+        if (isWaiting) return
+        isWaiting = true
+        handler.postDelayed({
+            isWaiting = false
+            scope.launch { redraw() }
+        }, DELAY)
+    }
+
+    @Synchronized
+    private fun redraw() {
+        val track = Music.read(this)
+        if (track == null && last == null || track?.differsFrom(last) == false) return
+        last = track
+        Music.KINDS.forEach { updateWidgets(this, it) }
+    }
+
+    companion object {
+        private const val DELAY = 300L
+        private var running: MusicListenerService? = null
+
+        private fun isNeeded(context: Context) = Music.KINDS.any { hasWidgets(context, it) }
+
+        /** Starts or stops it, depending on whether there are widgets for it. */
+        fun sync(context: Context) {
+            if (!isNeeded(context)) running?.requestUnbind()
+            else if (running == null && Music.hasAccess(context)) requestRebind(Music.listener(context))
+        }
+    }
+}

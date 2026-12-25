@@ -4,12 +4,16 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -339,5 +343,144 @@ class StopwatchWidgetProvider : BaseWidgetProvider(WidgetKind.STOPWATCH) {
 
         fun resetIntent(context: Context, appWidgetId: Int): PendingIntent =
             tapIntent(context, WidgetKind.STOPWATCH, ACTION_RESET, appWidgetId)
+    }
+}
+
+class ClockCalendarWidgetProvider : BaseWidgetProvider(WidgetKind.CLOCK_CALENDAR)
+
+class ThreeDaysWidgetProvider : BaseWidgetProvider(WidgetKind.THREE_DAYS)
+
+class DayClockWidgetProvider : BaseWidgetProvider(WidgetKind.DAY_CLOCK)
+
+class FaceClockWidgetProvider : BaseWidgetProvider(WidgetKind.FACE_CLOCK)
+
+class TimePillWidgetProvider : BaseWidgetProvider(WidgetKind.TIME_PILL)
+
+class GaugesWidgetProvider : BaseWidgetProvider(WidgetKind.GAUGES)
+
+/** Finishes the broadcast after [block], which can take up to about ten seconds. */
+private fun BroadcastReceiver.runLater(block: suspend () -> Unit) {
+    val pending: BroadcastReceiver.PendingResult? = goAsync()
+    CoroutineScope(Dispatchers.Default).launch {
+        try {
+            block()
+        } finally {
+            pending?.finish()
+        }
+    }
+}
+
+/** In the order of the buttons in the widgets. */
+enum class MusicKey(val code: Int) {
+    PREVIOUS(KeyEvent.KEYCODE_MEDIA_PREVIOUS),
+    PLAY(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
+    NEXT(KeyEvent.KEYCODE_MEDIA_NEXT);
+
+    private val action get() = "com.example.widgets_app.action.MUSIC_$name"
+
+    fun intent(context: Context, kind: WidgetKind): PendingIntent =
+        BaseWidgetProvider.tapIntent(context, kind, action, 0)
+
+    companion object {
+        fun of(intent: Intent) = entries.firstOrNull { it.action == intent.action }
+    }
+}
+
+abstract class MusicWidgetProvider(kind: WidgetKind) : BaseWidgetProvider(kind) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val key = MusicKey.of(intent) ?: return
+        Music.press(context, key.code)
+        // With access, MusicListenerService notices what happens then.
+        if (Music.hasAccess(context)) return
+        runLater {
+            delay(700)
+            Music.KINDS.forEach { updateWidgets(context, it) }
+        }
+    }
+}
+
+class MusicPillWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_PILL)
+
+class MusicCardWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_CARD)
+
+class MusicPhotoWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_PHOTO)
+
+class MusicDiscWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_DISC)
+
+class EarbudsWidgetProvider : BaseWidgetProvider(WidgetKind.EARBUDS) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val isConnected = when (intent.action) {
+            BluetoothDevice.ACTION_ACL_CONNECTED -> true
+            BluetoothDevice.ACTION_ACL_DISCONNECTED -> false
+            else -> return
+        }
+        val kinds = listOf(WidgetKind.EARBUDS, WidgetKind.GAUGES, WidgetKind.BATTERY)
+            .filter { hasWidgets(context, it) }
+        if (kinds.isEmpty()) return
+        runLater {
+            // Earphones only tell their level a few seconds after they are connected.
+            for (wait in if (isConnected) listOf(2_000L, 5_000L) else listOf(1_000L)) {
+                delay(wait)
+                kinds.forEach { updateWidgets(context, it) }
+            }
+        }
+    }
+}
+
+abstract class SoundWidgetProvider(kind: WidgetKind) : BaseWidgetProvider(kind) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val mode = SoundMode.entries.firstOrNull { action(it) == intent.action } ?: return
+        mode.set(context)
+        SoundWorker.KINDS.forEach { updateWidgets(context, it) }
+    }
+
+    companion object {
+        private fun action(mode: SoundMode) = "com.example.widgets_app.action.SOUND_${mode.name}"
+
+        fun setIntent(context: Context, kind: WidgetKind, mode: SoundMode): PendingIntent =
+            tapIntent(context, kind, action(mode), 0)
+    }
+}
+
+class SoundModesWidgetProvider : SoundWidgetProvider(WidgetKind.SOUND_MODES)
+
+class SoundSwitchWidgetProvider : SoundWidgetProvider(WidgetKind.SOUND_SWITCH)
+
+class VolumeWidgetProvider : BaseWidgetProvider(WidgetKind.VOLUME) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_LOUDER && intent.action != ACTION_QUIETER) return
+        Volume.change(context, isLouder = intent.action == ACTION_LOUDER)
+        updateWidgets(context, WidgetKind.VOLUME)
+    }
+
+    companion object {
+        private const val ACTION_LOUDER = "com.example.widgets_app.action.LOUDER"
+        private const val ACTION_QUIETER = "com.example.widgets_app.action.QUIETER"
+
+        fun changeIntent(context: Context, isLouder: Boolean): PendingIntent =
+            tapIntent(context, WidgetKind.VOLUME, if (isLouder) ACTION_LOUDER else ACTION_QUIETER, 0)
+    }
+}
+
+class DiceWidgetProvider : BaseWidgetProvider(WidgetKind.DICE) {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_ROLL) changeContent(context, intent) { WidgetContent.Dice((1..6).random()) }
+    }
+
+    companion object {
+        private const val ACTION_ROLL = "com.example.widgets_app.action.ROLL_DICE"
+
+        fun rollIntent(context: Context, appWidgetId: Int): PendingIntent =
+            tapIntent(context, WidgetKind.DICE, ACTION_ROLL, appWidgetId)
     }
 }

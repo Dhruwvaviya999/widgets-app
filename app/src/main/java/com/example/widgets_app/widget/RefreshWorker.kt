@@ -26,10 +26,11 @@ import kotlinx.coroutines.withContext
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val (airWidgets, widgets) =
-            placedWidgets(applicationContext).partition { it.kind == WidgetKind.AIR }
         val canDownload =
             !applicationContext.getSystemService(PowerManager::class.java).isPowerSaveMode
+        if (canDownload) MyLocation.updatePlacedWidgets(applicationContext)
+        val (airWidgets, widgets) =
+            placedWidgets(applicationContext).partition { it.kind == WidgetKind.AIR }
         val cities = widgets.mapNotNull { it.city }
         if (canDownload) refreshOldWeather(applicationContext, cities)
         WeatherStore(applicationContext).prune(cities)
@@ -58,6 +59,8 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         /** Starts the job if there are widgets that need it, and stops it if there are none. */
         fun sync(context: Context) {
             CalendarWorker.sync(context)
+            SoundWorker.sync(context)
+            MusicListenerService.sync(context)
             val workManager = WorkManager.getInstance(context)
             if (placedWidgets(context).isNotEmpty()) {
                 workManager.enqueueUniquePeriodicWork(

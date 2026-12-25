@@ -23,7 +23,7 @@ data class City(
     val name: String,
     val latitude: Double,
     val longitude: Double,
-    /** Follows the phone: [MyLocation] updates the coordinates while the app is open. */
+    /** Follows the phone: [MyLocation] updates the coordinates. */
     val isMyLocation: Boolean = false,
 ) {
     companion object {

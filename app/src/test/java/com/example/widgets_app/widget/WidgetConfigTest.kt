@@ -76,6 +76,21 @@ class WidgetConfigTest {
             WidgetKind.STOCK to WidgetContent.Stock(
                 Instrument("FUTURE|GOLD", "GOLD", "Gold", StockMarket.MCX), StockRange.HALF_YEAR,
             ),
+            WidgetKind.CLOCK_CALENDAR to WidgetContent.AnalogClock(showSecondHand = true, showHourMarkers = false),
+            WidgetKind.DAY_CLOCK to WidgetContent.DigitalClock(HourFormat.H12),
+            WidgetKind.FACE_CLOCK to WidgetContent.DigitalClock(HourFormat.H12),
+            WidgetKind.TIME_PILL to WidgetContent.DigitalClock(HourFormat.H12),
+            WidgetKind.THREE_DAYS to WidgetContent.Plain,
+            WidgetKind.MUSIC_CARD to WidgetContent.Music(),
+            WidgetKind.MUSIC_PHOTO to WidgetContent.Music(),
+            WidgetKind.MUSIC_DISC to WidgetContent.Music(),
+            WidgetKind.MUSIC_PILL to WidgetContent.Music(),
+            WidgetKind.SOUND_MODES to WidgetContent.Plain,
+            WidgetKind.VOLUME to WidgetContent.Plain,
+            WidgetKind.SOUND_SWITCH to WidgetContent.Plain,
+            WidgetKind.GAUGES to WidgetContent.Plain,
+            WidgetKind.EARBUDS to WidgetContent.Earbuds(),
+            WidgetKind.DICE to WidgetContent.Dice(3),
         )
         assertEquals(WidgetKind.entries.toSet(), contents.keys)
         contents.forEach { (kind, content) ->

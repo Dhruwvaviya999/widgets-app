@@ -33,10 +33,15 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
 
     val area = ContentArea.of(config.shape, size)
     when (val content = config.content) {
-        is WidgetContent.AnalogClock -> views.bindAnalogClock(context, content, colors, area)
+        is WidgetContent.AnalogClock ->
+            if (kind == WidgetKind.CLOCK_CALENDAR) views.bindClockCalendar(context, content, colors, size)
+            else views.bindAnalogClock(context, content, colors, area)
         is WidgetContent.DigitalClock -> when (kind) {
             WidgetKind.TALL_CLOCK -> views.bindTallClock(content, colors, area)
             WidgetKind.SHAPE_CLOCK -> views.bindShapeClock(content, colors, area)
+            WidgetKind.DAY_CLOCK -> views.bindDayClock(context, content, colors, size)
+            WidgetKind.FACE_CLOCK -> views.bindFaceClock(context, content, colors, size, area)
+            WidgetKind.TIME_PILL -> views.bindTimePill(context, content, colors, size)
             else -> views.bindDigitalClock(content, colors, area)
         }
         is WidgetContent.Date ->
@@ -79,7 +84,15 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
         is WidgetContent.Habit -> views.bindHabit(context, content, config, colors, size)
         is WidgetContent.Qr -> views.bindQr(context, content, config, colors, size)
         is WidgetContent.Stock -> views.bindStock(context, content, config, colors, size)
+        is WidgetContent.Music -> views.bindMusic(context, kind, content, config, colors, size)
+        is WidgetContent.Earbuds -> views.bindEarbuds(context, content, colors, size)
+        is WidgetContent.Dice -> views.bindDice(context, content, colors, size, area)
         is WidgetContent.Plain -> when (kind) {
+            WidgetKind.THREE_DAYS -> views.bindThreeDays(context, colors, size)
+            WidgetKind.SOUND_MODES -> views.bindSoundModes(context, colors, size)
+            WidgetKind.SOUND_SWITCH -> views.bindSoundSwitch(context, colors, size)
+            WidgetKind.VOLUME -> views.bindVolume(context, colors, size)
+            WidgetKind.GAUGES -> views.bindGauges(context, colors, size)
             WidgetKind.BATTERY_RING -> views.bindBatteryRing(context, config, colors, size)
             WidgetKind.BATTERY_LEVEL -> views.bindBatteryLevel(context, config, colors, size)
             WidgetKind.YEAR -> views.bindYear(context, config, colors, size)
@@ -210,7 +223,7 @@ private fun RemoteViews.bindBackground(
     setInt(R.id.widget_shape, "setImageAlpha", config.backgroundOpacity * 255 / 100)
 }
 
-private fun RemoteViews.bindAnalogClock(
+internal fun RemoteViews.bindAnalogClock(
     context: Context,
     content: WidgetContent.AnalogClock,
     colors: PaletteColors,
@@ -387,6 +400,15 @@ internal fun widestWeekdayEm(format: String): Float {
     val day = GregorianCalendar()
     return (0 until 7).maxOf {
         day.add(Calendar.DAY_OF_YEAR, 1)
+        textWidthEm(DateFormat.format(format, day).toString())
+    }
+}
+
+/** The same for a date that has the name of the month in it. */
+internal fun widestDateEm(format: String): Float {
+    val day = GregorianCalendar(2028, Calendar.JANUARY, 28)
+    return (0 until 12).maxOf {
+        day.set(Calendar.MONTH, it)
         textWidthEm(DateFormat.format(format, day).toString())
     }
 }

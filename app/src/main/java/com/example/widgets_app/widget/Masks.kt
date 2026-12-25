@@ -30,6 +30,9 @@ internal object Masks {
     private const val DOT_CELL = 28
     private const val DAY_PX = 144
     private const val QR_BORDER = 4
+    private const val GAUGE_PX = 240
+    private const val WAVE_PX = 36
+    private const val WAVES = 12
     /** Where the craters are and how large, compared with the radius of the moon. */
     private val CRATERS = listOf(
         Triple(-0.35f, -0.4f, 0.22f), Triple(0.3f, -0.55f, 0.12f), Triple(0.45f, 0.05f, 0.18f),
@@ -68,6 +71,44 @@ internal object Masks {
         canvas.clipRect(0f, top, SIDE.toFloat(), SIDE.toFloat())
         paint.alpha = 0xFF
         canvas.drawPath(path, paint)
+    }
+
+    /** An arc that is open at the bottom, filled up to [percent] from the left. */
+    fun gauge(percent: Int): Bitmap = mask("gauge $percent", GAUGE_PX, GAUGE_PX) { canvas, paint ->
+        val stroke = 0.1f * GAUGE_PX
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeCap = Paint.Cap.ROUND
+        val edge = stroke / 2 + 1
+        // A little is always visible, as the round end of the line.
+        canvas.drawArc(
+            RectF(edge, edge, GAUGE_PX - edge, GAUGE_PX - edge), 140f, 2.6f * percent.coerceAtLeast(1), false, paint,
+        )
+    }
+
+    /** A wavy line from the top to the bottom. */
+    fun wave(): Bitmap = mask("wave", WAVE_PX, SIDE) { canvas, paint ->
+        val path = Path().apply {
+            moveTo(WAVE_PX / 2f, 6f)
+            val step = (SIDE - 12f) / WAVES
+            for (index in 0 until WAVES) {
+                rQuadTo(if (index % 2 == 0) 0.8f * WAVE_PX else -0.8f * WAVE_PX, step / 2, 0f, step)
+            }
+        }
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 0.18f * WAVE_PX
+        paint.strokeCap = Paint.Cap.ROUND
+        canvas.drawPath(path, paint)
+    }
+
+    /** The lower half of a circle, twice as wide as high. */
+    fun smile(): Bitmap = mask("smile", DAY_PX, DAY_PX / 2) { canvas, paint ->
+        val stroke = 0.14f * DAY_PX
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeCap = Paint.Cap.ROUND
+        val edge = stroke / 2 + 1
+        canvas.drawArc(RectF(edge, edge - DAY_PX / 2f, DAY_PX - edge, DAY_PX / 2f - edge), 15f, 150f, false, paint)
     }
 
     /** A sun with two pale halos. */

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
@@ -46,6 +47,27 @@ class ScreensTest {
                 assertEquals(kind, opened)
             }
         }
+    }
+
+    @Test
+    fun aGroupCanBeChosenInTheGallery() {
+        compose.setContent { WidgetsappTheme { GalleryScreen(onCreate = {}) } }
+        fun description(kind: WidgetKind) = compose.onNodeWithText(context.getString(kind.description))
+        description(WidgetKind.ANALOG_CLOCK).assertIsDisplayed()
+        compose.onNodeWithText("Stock market").performScrollTo().performClick()
+        description(WidgetKind.STOCK).assertIsDisplayed()
+        description(WidgetKind.ANALOG_CLOCK).assertDoesNotExist()
+        compose.onNodeWithText("All").performScrollTo().performClick()
+        description(WidgetKind.ANALOG_CLOCK).assertIsDisplayed()
+    }
+
+    @Test
+    fun theEmptyHomeScreenLeadsToTheGallery() {
+        compose.setContent { WidgetsappTheme { MainScreen(emptyList(), {}, {}) } }
+        compose.onNodeWithText("Home screen").performClick()
+        compose.onNodeWithText("Nothing here yet").assertIsDisplayed()
+        compose.onNodeWithText("Choose a widget").performClick()
+        compose.onNodeWithText(context.getString(WidgetKind.ANALOG_CLOCK.description)).assertIsDisplayed()
     }
 
     @Test

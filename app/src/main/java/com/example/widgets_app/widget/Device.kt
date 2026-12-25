@@ -19,20 +19,27 @@ enum class DeviceInfo(@get:StringRes val label: Int, @get:DrawableRes val icon: 
         // Phones are sold in units of 1000 for storage, but of 1024 for memory.
         STORAGE -> readStorage().let { (used, total) -> gigabytes(used, total, 1e9) }
         MEMORY -> {
-            val memory = ActivityManager.MemoryInfo()
-            context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
-            val total = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                maxOf(memory.advertisedMem, memory.totalMem)
-            } else {
-                memory.totalMem
-            }
-            gigabytes(memory.totalMem - memory.availMem, total, 1024.0 * 1024 * 1024)
+            val (used, total) = readMemory(context)
+            gigabytes(used, total, 1024.0 * 1024 * 1024)
         }
         ANDROID -> context.getString(R.string.device_android_version, Build.VERSION.RELEASE)
     }
 }
 
-private fun readStorage(): Pair<Long, Long> {
+/** Used and total, in bytes. */
+internal fun readMemory(context: Context): Pair<Long, Long> {
+    val memory = ActivityManager.MemoryInfo()
+    context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
+    val total = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        maxOf(memory.advertisedMem, memory.totalMem)
+    } else {
+        memory.totalMem
+    }
+    return memory.totalMem - memory.availMem to total
+}
+
+/** Used and total, in bytes. */
+internal fun readStorage(): Pair<Long, Long> {
     val stats = StatFs(Environment.getDataDirectory().path)
     val total = soldSize(stats.totalBytes)
     return total - stats.availableBytes to total

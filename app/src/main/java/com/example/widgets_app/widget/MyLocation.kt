@@ -13,7 +13,11 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The approximate location. Only read while the app is open; widgets use the last result. */
+/**
+ * The approximate location. The app doesn't ask for the location in the background, so Android only
+ * gives it while the app is open or one of its widgets is visible. At other times [read] finds
+ * nothing and widgets keep the last place.
+ */
 object MyLocation {
     const val PERMISSION = Manifest.permission.ACCESS_COARSE_LOCATION
     private const val TIMEOUT_MILLIS = 15_000L
@@ -43,7 +47,10 @@ object MyLocation {
         )
     }
 
-    /** Moves the widgets that use "my location" to where the phone is now. */
+    /**
+     * Moves the widgets that use "my location" to where the phone is now. They stay at the old place
+     * until there is a report for the new one.
+     */
     suspend fun updatePlacedWidgets(context: Context) {
         val widgets = placedWidgets(context).filter { it.city?.isMyLocation == true }
         if (widgets.isEmpty()) return
@@ -55,8 +62,15 @@ object MyLocation {
         if (moved.any { it.kind == WidgetKind.AIR }) refreshOldAirQuality(context, listOf(here))
         val store = WidgetConfigStore(context)
         for (widget in moved) {
-            val content = (widget.config.content as WidgetContent.Weather).copy(city = here)
-            store.save(widget.appWidgetId, widget.config.copy(content = content))
+            val hasReport =
+                if (widget.kind == WidgetKind.AIR) AirStore(context).load(here) != null
+                else WeatherStore(context).load(here) != null
+            if (!hasReport) continue
+            // Read again: the widget can have been changed during the download.
+            val config = store.load(widget.kind, widget.appWidgetId)
+            val content = config.content as WidgetContent.Weather
+            if (content.city?.isMyLocation != true) continue
+            store.save(widget.appWidgetId, config.copy(content = content.copy(city = here)))
             updateWidget(
                 context, AppWidgetManager.getInstance(context), widget.kind, widget.appWidgetId,
             )

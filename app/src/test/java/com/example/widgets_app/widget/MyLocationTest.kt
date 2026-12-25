@@ -10,6 +10,15 @@ import android.os.Looper
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.ListenableWorker
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +27,7 @@ import kotlinx.coroutines.async
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -30,6 +40,9 @@ class MyLocationTest {
     private val app = context.applicationContext as Application
     private val locations = shadowOf(context.getSystemService(LocationManager::class.java))
     private val paris = City("My location", 48.86, 2.35, isMyLocation = true)
+
+    @Before
+    fun setUp() = WorkManagerTestInitHelper.initializeTestWorkManager(context)
 
     private fun beInParis() {
         shadowOf(app).grantPermissions(MyLocation.PERMISSION)
@@ -70,20 +83,22 @@ class MyLocationTest {
         assertNull(await { MyLocation.read(context) })
     }
 
+    private val london = City("London", 51.51, -0.13)
+    private val store = WidgetConfigStore(context)
+
+    private fun place(id: Int, city: City) {
+        val kind = WidgetKind.WEATHER
+        shadowOf(AppWidgetManager.getInstance(context)).addBoundWidget(
+            id, AppWidgetProviderInfo().also { it.provider = kind.component(context) },
+        )
+        store.save(id, kind.defaultConfig.copy(content = WidgetContent.Weather(city)))
+    }
+
+    private fun cityOf(id: Int) =
+        (store.load(WidgetKind.WEATHER, id).content as WidgetContent.Weather).city
+
     @Test
     fun onlyWidgetsThatUseMyLocationMove() {
-        val manager = AppWidgetManager.getInstance(context)
-        val london = City("London", 51.51, -0.13)
-        val store = WidgetConfigStore(context)
-        fun place(id: Int, city: City) {
-            val kind = WidgetKind.WEATHER
-            shadowOf(manager).addBoundWidget(
-                id, AppWidgetProviderInfo().also { it.provider = kind.component(context) },
-            )
-            store.save(id, kind.defaultConfig.copy(content = WidgetContent.Weather(city)))
-        }
-        fun cityOf(id: Int) =
-            (store.load(WidgetKind.WEATHER, id).content as WidgetContent.Weather).city
         place(1, london)
         place(2, london.copy(isMyLocation = true))
         // A recent report, so that nothing has to be downloaded.
@@ -92,6 +107,39 @@ class MyLocationTest {
         await { MyLocation.updatePlacedWidgets(context) }
         assertEquals(london, cityOf(1))
         assertEquals(paris, cityOf(2))
+    }
+
+    @Test
+    fun thePeriodicJobMovesWidgetsToo() {
+        place(1, london)
+        place(2, london.copy(isMyLocation = true))
+        for (city in listOf(paris, london)) WeatherStore(context).save(city, MINIMAL_ANSWER, Instant.now())
+        beInParis()
+        val worker = TestListenableWorkerBuilder<RefreshWorker>(context).build()
+        assertEquals(ListenableWorker.Result.success(), await { worker.doWork() })
+        assertEquals(london, cityOf(1))
+        assertEquals(paris, cityOf(2))
+    }
+
+    @Test
+    fun widgetsStayWhileTheWeatherOfTheNewPlaceIsMissing() {
+        val before = london.copy(isMyLocation = true)
+        place(1, before)
+        beInParis()
+        val default = ProxySelector.getDefault()
+        // Nothing listens there, so that no request leaves this computer.
+        ProxySelector.setDefault(object : ProxySelector() {
+            override fun select(uri: URI) =
+                listOf(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 1)))
+
+            override fun connectFailed(uri: URI, address: SocketAddress, e: IOException) = Unit
+        })
+        try {
+            await { MyLocation.updatePlacedWidgets(context) }
+        } finally {
+            ProxySelector.setDefault(default)
+        }
+        assertEquals(before, cityOf(1))
     }
 
     private companion object {

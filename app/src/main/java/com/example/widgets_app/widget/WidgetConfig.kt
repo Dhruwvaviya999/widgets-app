@@ -179,6 +179,15 @@ sealed interface WidgetContent {
         val query get() = instrument?.let { StockQuery(it, range) }
     }
 
+    /** What is playing on the phone, or a made-up track for the gallery. */
+    data class Music(val isSample: Boolean = false) : WidgetContent
+
+    /** The connected earphones, or made-up ones for the gallery. */
+    data class Earbuds(val isSample: Boolean = false) : WidgetContent
+
+    /** What was rolled last. */
+    data class Dice(val value: Int = 5) : WidgetContent
+
     /** For widgets without settings of their own. */
     data object Plain : WidgetContent
 }
@@ -396,7 +405,8 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
         .putOpt(KEY_SYMBOL, instrument?.symbol)
         .putOpt(KEY_NAME, instrument?.name)
         .putOpt(KEY_MARKET, instrument?.market?.name)
-    is WidgetContent.Plain -> JSONObject()
+    is WidgetContent.Dice -> JSONObject().put(KEY_COUNT, value)
+    is WidgetContent.Music, is WidgetContent.Earbuds, is WidgetContent.Plain -> JSONObject()
 }
 
 private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetContent =
@@ -525,7 +535,9 @@ private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetCon
             } ?: default.instrument,
             range = json.enum(KEY_RANGE, default.range),
         )
-        is WidgetContent.Plain -> default
+        is WidgetContent.Dice ->
+            WidgetContent.Dice(json.optInt(KEY_COUNT, default.value).coerceIn(1, 6))
+        is WidgetContent.Music, is WidgetContent.Earbuds, is WidgetContent.Plain -> default
     }
 
 /** About the year 4700. */

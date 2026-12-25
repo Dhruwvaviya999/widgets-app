@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A part of a widget. Stage sets its place, its size and its colors. -->
+<AnalogClock xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_analog_clock"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:dial="@drawable/clock_dial_empty"
+    android:hand_hour="@drawable/clock_hand_hour"
+    android:hand_minute="@drawable/clock_hand_minute" />

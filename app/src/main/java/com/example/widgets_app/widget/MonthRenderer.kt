@@ -14,7 +14,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.math.min
 
-private val DAY_IDS = intArrayOf(
+internal val DAY_IDS = intArrayOf(
     R.id.widget_month_day1, R.id.widget_month_day2, R.id.widget_month_day3, R.id.widget_month_day4,
     R.id.widget_month_day5, R.id.widget_month_day6, R.id.widget_month_day7,
 )

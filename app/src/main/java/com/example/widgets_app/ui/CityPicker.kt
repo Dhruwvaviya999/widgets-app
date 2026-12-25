@@ -6,16 +6,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.widgets_app.R
 import com.example.widgets_app.widget.AirStore
@@ -123,22 +122,17 @@ fun CityPicker(kind: WidgetKind, selected: City?, onSelect: (City) -> Unit) {
                 supportingContent = { Text(match.region) },
             ) { Text(match.city.name) }
         }
-        TextButton(
-            onClick = {
+        val isFollowing = selected?.isMyLocation == true
+        ListItem(
+            modifier = Modifier.selectable(isFollowing, role = Role.RadioButton) {
                 val state = context.checkSelfPermission(MyLocation.PERMISSION)
                 if (state == PackageManager.PERMISSION_GRANTED) useMyLocation()
                 else permission.launch(MyLocation.PERMISSION)
             },
-            modifier = Modifier.padding(horizontal = 8.dp),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_my_location),
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize),
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(stringResource(R.string.location_use))
-        }
+            leadingContent = { Icon(painterResource(R.drawable.ic_my_location), contentDescription = null) },
+            supportingContent = { Text(stringResource(R.string.location_use_hint)) },
+            trailingContent = { RadioButton(selected = isFollowing, onClick = null) },
+        ) { Text(stringResource(R.string.location_use)) }
     }
 }
 

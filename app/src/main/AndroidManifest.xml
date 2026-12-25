@@ -2,11 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- For the weather and stock widgets. The location is optional and only read while the app is open. -->
+    <!-- For the weather and stock widgets. The location is optional, and only read while the app or one of its widgets is visible. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Optional, for Bluetooth devices in the battery widget. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- To silence the phone with the sound widgets. The user has to allow it in the system settings. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Optional, for the calendar widget. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- To keep the torch on. Android grants these without asking. -->
@@ -710,6 +712,240 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_stock" />
         </receiver>
+
+        <receiver
+            android:name=".widget.ClockCalendarWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_clock_calendar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_clock_calendar" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DayClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_day_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_day_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.FaceClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_face_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_face_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TimePillWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_time_pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_time_pill" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ThreeDaysWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_three_days">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_three_days" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MusicCardWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_music_card">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_music_card" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MusicPhotoWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_music_photo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_music_photo" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MusicDiscWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_music_disc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_music_disc" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MusicPillWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_music_pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_music_pill" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SoundModesWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_sound_modes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_sound_modes" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.VolumeWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_volume">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_volume" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SoundSwitchWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_sound_switch">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_sound_switch" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.EarbudsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_earbuds">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_earbuds" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.GaugesWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_gauges">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_gauges" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DiceWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_dice">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_dice" />
+        </receiver>
+
+        <!-- Tells the music widgets what is playing, if the user allows it. It filters out every kind of
+             notification, because it needs none of them. -->
+        <service
+            android:name=".widget.MusicListenerService"
+            android:exported="false"
+            android:label="@string/music_access_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|ongoing|silent" />
+        </service>
 
         <!-- Android turns the torch off when the app that turned it on is stopped. -->
         <service

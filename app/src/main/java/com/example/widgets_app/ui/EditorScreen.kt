@@ -303,7 +303,11 @@ private fun ContentOptions(
         is WidgetContent.Habit -> HabitEditor(content, onChange)
         is WidgetContent.Qr -> QrEditor(content, onChange)
         is WidgetContent.Stock -> StockPicker(content, onChange)
-        is WidgetContent.Alarm, is WidgetContent.Stopwatch, is WidgetContent.Plain -> {}
+        is WidgetContent.Music -> MusicAccess()
+        is WidgetContent.Earbuds -> EarbudsAccess()
+        is WidgetContent.Plain ->
+            if (kind == WidgetKind.SOUND_MODES || kind == WidgetKind.SOUND_SWITCH) SilentAccess()
+        is WidgetContent.Alarm, is WidgetContent.Stopwatch, is WidgetContent.Dice -> {}
     }
 }
 

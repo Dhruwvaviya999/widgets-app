@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
@@ -49,7 +50,9 @@ private fun RemoteViews.bindClicks(
             when (kind) {
                 WidgetKind.MONTH -> OpenCalendarActivity.pendingIntent(context)
                 WidgetKind.TORCH -> Torch.toggleIntent(context)
-                WidgetKind.BUTTONS -> null // Only the buttons themselves.
+                WidgetKind.THREE_DAYS -> OpenCalendarActivity.pendingIntent(context)
+                // Only the buttons themselves.
+                WidgetKind.BUTTONS, WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH, WidgetKind.VOLUME -> null
                 else -> BaseWidgetProvider.refreshIntent(context, kind)
             }
         is WidgetContent.Alarm ->
@@ -74,10 +77,29 @@ private fun RemoteViews.bindClicks(
         is WidgetContent.Habit -> HabitWidgetProvider.toggleIntent(context, appWidgetId)
         // Otherwise only the apps themselves.
         is WidgetContent.Dock -> if (content.components.isEmpty()) editor else null
-        is WidgetContent.AnalogClock, is WidgetContent.DigitalClock, is WidgetContent.Date,
-        is WidgetContent.WorldClock -> null
+        // The editor asks for the access.
+        is WidgetContent.Music -> if (Music.hasAccess(context)) Music.read(context)?.open else editor
+        is WidgetContent.Earbuds -> if (hasBluetoothPermission(context)) openIntent(
+            context, appWidgetId, Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
+        ) else editor
+        is WidgetContent.Dice -> DiceWidgetProvider.rollIntent(context, appWidgetId)
+        is WidgetContent.AnalogClock ->
+            if (kind == WidgetKind.CLOCK_CALENDAR) OpenCalendarActivity.pendingIntent(context) else null
+        is WidgetContent.DigitalClock, is WidgetContent.Date, is WidgetContent.WorldClock -> null
     }
     setOnClickPendingIntent(android.R.id.background, onClick)
+
+    val taps = when (kind) {
+        WidgetKind.MUSIC_DISC -> listOf(MusicKey.PLAY, MusicKey.NEXT).map { it.intent(context, kind) }
+        WidgetKind.MUSIC_PILL, WidgetKind.MUSIC_CARD, WidgetKind.MUSIC_PHOTO ->
+            MusicKey.entries.map { it.intent(context, kind) }
+        WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH -> SoundMode.entries.map {
+            if (it.needsAccess(context)) editor else SoundWidgetProvider.setIntent(context, kind, it)
+        }
+        WidgetKind.VOLUME -> listOf(true, false).map { VolumeWidgetProvider.changeIntent(context, it) }
+        else -> emptyList()
+    }
+    TAPS.zip(taps).forEach { (id, intent) -> setOnClickPendingIntent(id, intent) }
 
     if (kind == WidgetKind.BUTTONS) {
         for (button in QuickButton.entries) {
