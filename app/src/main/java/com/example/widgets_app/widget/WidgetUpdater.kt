@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
@@ -79,9 +78,8 @@ private fun RemoteViews.bindClicks(
         is WidgetContent.Dock -> if (content.components.isEmpty()) editor else null
         // The editor asks for the access.
         is WidgetContent.Music -> if (Music.hasAccess(context)) Music.read(context)?.open else editor
-        is WidgetContent.Earbuds -> if (hasBluetoothPermission(context)) openIntent(
-            context, appWidgetId, Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
-        ) else editor
+        is WidgetContent.Earbuds ->
+            if (hasBluetoothPermission(context)) BaseWidgetProvider.refreshIntent(context, kind) else editor
         is WidgetContent.Dice -> DiceWidgetProvider.rollIntent(context, appWidgetId)
         is WidgetContent.AnalogClock ->
             if (kind == WidgetKind.CLOCK_CALENDAR) OpenCalendarActivity.pendingIntent(context) else null

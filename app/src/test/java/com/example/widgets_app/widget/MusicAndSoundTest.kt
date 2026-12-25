@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.AudioDeviceInfo
@@ -208,6 +209,33 @@ class MusicAndSoundTest {
         assertNull(buds!!.percent)
         updateWidgets(context, WidgetKind.EARBUDS)
         assertTrue(visibleTexts(placed()).contains("Connected"))
+    }
+
+    /** Bluetooth has a process of its own, and Android only gives its messages to exported receivers. */
+    @Test
+    fun theMessagesOfBluetoothArrive() {
+        for (action in BluetoothReceiver.ACTIONS) {
+            val receivers = context.packageManager.queryBroadcastReceivers(Intent(action), 0)
+            assertEquals(action, listOf(BluetoothReceiver::class.java.name), receivers.map { it.activityInfo.name })
+            assertTrue(action, receivers.single().activityInfo.exported)
+        }
+    }
+
+    @Test
+    fun squareWidgetsStaySquareInAHighCell() {
+        for (kind in WidgetKind.entries.filter { it.isSquare }) {
+            fun shape(size: SizeF): View {
+                val view = render(context, kind, kind.previewConfig, size).apply(context, AppWidgetHostView(context))
+                layout(view, size)
+                return view.findViewById(R.id.widget_shape)
+            }
+            // A cell of two by two on the phone this was made for.
+            val card = shape(SizeF(191f, 237f))
+            assertEquals("$kind", card.width, card.height)
+            assertEquals(px(context, 191f), card.width)
+            assertEquals(px(context, 23f), card.top)
+            assertEquals(px(context, 400f), shape(SizeF(191f, 400f)).height)
+        }
     }
 
     @Test

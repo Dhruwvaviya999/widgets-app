@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -409,25 +410,34 @@ class MusicPhotoWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_PHOTO)
 
 class MusicDiscWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_DISC)
 
-class EarbudsWidgetProvider : BaseWidgetProvider(WidgetKind.EARBUDS) {
+class EarbudsWidgetProvider : BaseWidgetProvider(WidgetKind.EARBUDS)
+
+/**
+ * Redraws what shows Bluetooth devices when one is connected or disconnected. It has to be exported,
+ * unlike the widgets: Bluetooth isn't part of the system process, so Android would leave it out. Nobody
+ * else can send these messages.
+ */
+class BluetoothReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        val isConnected = when (intent.action) {
-            BluetoothDevice.ACTION_ACL_CONNECTED -> true
-            BluetoothDevice.ACTION_ACL_DISCONNECTED -> false
-            else -> return
-        }
+        if (intent.action !in ACTIONS) return
         val kinds = listOf(WidgetKind.EARBUDS, WidgetKind.GAUGES, WidgetKind.BATTERY)
             .filter { hasWidgets(context, it) }
         if (kinds.isEmpty()) return
         runLater {
-            // Earphones only tell their level a few seconds after they are connected.
-            for (wait in if (isConnected) listOf(2_000L, 5_000L) else listOf(1_000L)) {
+            // The sound only moves to them after a moment, and they tell their level even later.
+            for (wait in listOf(1_000L, 3_000L, 5_000L)) {
                 delay(wait)
                 kinds.forEach { updateWidgets(context, it) }
             }
         }
+    }
+
+    companion object {
+        val ACTIONS = setOf(
+            BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED,
+            BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED,
+        )
     }
 }
 

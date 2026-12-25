@@ -35,6 +35,8 @@ enum class WidgetKind(
     val hasShapes: Boolean = true,
     /** Set for widgets that [RefreshWorker] has to redraw. */
     val needsRefresh: Boolean = false,
+    /** True for a card that stays a square in a cell that is only almost one, see [render]. */
+    val isSquare: Boolean = false,
     private val defaultWidthDp: Float = 160f,
     private val defaultHeightDp: Float = 160f,
 ) {
@@ -820,6 +822,7 @@ enum class WidgetKind(
         group = WidgetGroup.CLOCK,
         hasShapes = false,
         needsRefresh = true,
+        isSquare = true,
         defaultWidthDp = 170f,
         defaultHeightDp = 160f,
     ),
@@ -862,8 +865,9 @@ enum class WidgetKind(
         group = WidgetGroup.MUSIC,
         hasShapes = false,
         needsRefresh = true,
+        isSquare = true,
         defaultWidthDp = 180f,
-        defaultHeightDp = 190f,
+        defaultHeightDp = 180f,
     ),
     MUSIC_DISC(
         title = R.string.widget_music_disc,
@@ -917,6 +921,7 @@ enum class WidgetKind(
         group = WidgetGroup.MUSIC,
         hasShapes = false,
         needsRefresh = true,
+        isSquare = true,
         defaultWidthDp = 170f,
         defaultHeightDp = 160f,
     ),
@@ -970,6 +975,7 @@ enum class WidgetKind(
         group = WidgetGroup.PHONE,
         hasShapes = false,
         needsRefresh = true,
+        isSquare = true,
         defaultWidthDp = 170f,
         defaultHeightDp = 170f,
     ),
@@ -1000,6 +1006,7 @@ enum class WidgetKind(
             content = WidgetContent.Dice(),
         ),
         group = WidgetGroup.SHORTCUTS,
+        isSquare = true,
         defaultWidthDp = 160f,
         defaultHeightDp = 160f,
     );

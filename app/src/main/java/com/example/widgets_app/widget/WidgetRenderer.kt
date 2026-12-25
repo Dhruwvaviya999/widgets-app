@@ -27,6 +27,24 @@ import kotlin.math.roundToInt
  * config has to be set every time, including back to its default.
  */
 fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF): RemoteViews {
+    if (!kind.isSquare) return renderFilling(context, kind, config, size)
+    // The cells of many launchers are higher than wide. What is left over stays see-through.
+    val side = min(size.width, size.height)
+    val isAlmostSquare = maxOf(size.width, size.height) <= ALMOST_SQUARE * side
+    val inside = if (isAlmostSquare) SizeF(side, side) else size
+    return renderFilling(context, kind, config, inside).apply {
+        val horizontal = (size.width - inside.width) / 2
+        val vertical = (size.height - inside.height) / 2
+        setPadding(context, android.R.id.background, horizontal, vertical, horizontal, vertical)
+    }
+}
+
+/** Somebody who makes a widget longer than this wants it to be long. */
+private const val ALMOST_SQUARE = 1.5f
+
+private fun renderFilling(
+    context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF,
+): RemoteViews {
     val views = RemoteViews(context.packageName, kind.layout)
     val colors = config.palette.colors(config.mode)
     views.bindBackground(context, config, colors, size)
