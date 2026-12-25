@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Parcel
 import android.util.SizeF
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextClock
@@ -95,8 +96,7 @@ class WidgetRenderTest {
     fun textGrowsWithTheWidget() {
         val kind = WidgetKind.DIGITAL_CLOCK
         fun textSize(side: Float) =
-            inflate(render(context, kind, kind.defaultConfig, SizeF(side, side)))
-                .findViewById<TextClock>(R.id.widget_hours).textSize
+            firstClock(inflate(render(context, kind, kind.defaultConfig, SizeF(side, side)))).textSize
         assertEquals(2f, textSize(240f) / textSize(120f), 0.05f)
     }
 
@@ -106,12 +106,13 @@ class WidgetRenderTest {
         val size = SizeF(160f, 160f)
         val changed = kind.defaultConfig.copy(
             backgroundOpacity = 10,
-            content = WidgetContent.DigitalClock(HourFormat.H24),
+            content = WidgetContent.Clock(ClockStyle.STACK, HourFormat.H24),
         )
         val view = inflate(render(context, kind, changed, size))
+        assertEquals("HH", firstClock(view).format12Hour)
         render(context, kind, kind.defaultConfig, size).reapply(context, view)
         assertEquals(255, view.findViewById<ImageView>(R.id.widget_shape).imageAlpha)
-        assertEquals("hh", view.findViewById<TextClock>(R.id.widget_hours).format12Hour)
+        assertEquals("hh", firstClock(view).format12Hour)
     }
 
     /** What a launcher does with every refresh of a widget that is already on the screen. */
@@ -151,6 +152,11 @@ class WidgetRenderTest {
     }
 
     /** Sends the views through a Parcel first, as happens on the way to a launcher. */
+    private fun firstClock(view: View): TextClock = view.all().filterIsInstance<TextClock>().first()
+
+    private fun View.all(): List<View> =
+        listOf(this) + if (this is ViewGroup) (0 until childCount).flatMap { getChildAt(it).all() } else emptyList()
+
     private fun inflate(views: RemoteViews, applyContext: Context = context): View {
         val parcel = Parcel.obtain()
         views.writeToParcel(parcel, 0)

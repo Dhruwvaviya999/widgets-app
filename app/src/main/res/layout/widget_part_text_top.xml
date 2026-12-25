@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A part of a widget that starts at the top left of its box, for a name over two lines. Stage sets its place, its size and its colors. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_part"
+    style="@style/WidgetText"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:ellipsize="end"
+    android:gravity="top|start"
+    android:lineSpacingMultiplier="1.15"
+    android:textFontWeight="500" />

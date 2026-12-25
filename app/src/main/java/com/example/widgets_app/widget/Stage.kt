@@ -17,6 +17,22 @@ internal val TAPS = listOf(R.id.widget_tap1, R.id.widget_tap2, R.id.widget_tap3)
 /** For the pale background of something inside of a widget. */
 internal const val PALE = 0x2E
 
+/**
+ * A font of the phone for the digits of a clock: launchers don't load the fonts of an app. [widthFactor]
+ * says how wide its digits are compared with the default font.
+ */
+internal enum class ClockFont(
+    @get:LayoutRes val layout: Int,
+    @get:LayoutRes val startLayout: Int = layout,
+    val widthFactor: Float = 1f,
+) {
+    DEFAULT(R.layout.widget_part_clock, R.layout.widget_part_clock_start),
+    THIN(R.layout.widget_part_clock_thin, widthFactor = 0.95f),
+    BLACK(R.layout.widget_part_clock_black, widthFactor = 1.15f),
+    SERIF(R.layout.widget_part_clock_serif, widthFactor = 1.1f),
+    SCRIPT(R.layout.widget_part_clock_script, widthFactor = 1.05f),
+}
+
 /** A rectangle in dp. */
 internal class Box(val x: Float, val y: Float, val width: Float, val height: Float) {
     val centerX get() = x + width / 2
@@ -74,6 +90,13 @@ internal class Stage(
     fun shape(box: Box, shape: WidgetShape, @ColorRes color: Int, alpha: Int = 0xFF) =
         mask(box, shape.bitmap(BADGE_PX), color, alpha)
 
+    /** An ellipse that fills the box. */
+    fun oval(box: Box, @ColorRes color: Int, alpha: Int = 0xFF) = add(R.layout.widget_part_image_fill, box) {
+        setImageViewBitmap(R.id.widget_part, WidgetShape.CIRCLE.bitmap(BADGE_PX))
+        setColorStateList(R.id.widget_part, "setImageTintList", color)
+        setInt(R.id.widget_part, "setImageAlpha", alpha)
+    }
+
     fun icon(box: Box, @DrawableRes icon: Int, @ColorRes color: Int, alpha: Int = 0xFF) =
         add(R.layout.widget_part_image, box) {
             setImageViewResource(R.id.widget_part, icon)
@@ -107,8 +130,8 @@ internal class Stage(
         @ColorRes color: Int,
         isCentered: Boolean = true,
         lines: Int = 1,
+        @LayoutRes layout: Int = if (isCentered) R.layout.widget_part_text else R.layout.widget_part_text_start,
     ) {
-        val layout = if (isCentered) R.layout.widget_part_text else R.layout.widget_part_text_start
         val most = min(maxSize, box.height / (LINE * lines))
         val size = generateSequence(most) { 0.93f * it }.takeWhile { it >= MIN_TEXT }
             .firstOrNull { linesNeeded(text, box.width / it) <= lines } ?: min(most, MIN_TEXT)
@@ -127,7 +150,9 @@ internal class Stage(
         maxSize: Float,
         @ColorRes color: Int,
         isCentered: Boolean = true,
-    ) = clock(box, format12, format24, textWidthEm(widest), maxSize, color, isCentered)
+        font: ClockFont = ClockFont.DEFAULT,
+        alpha: Float = 1f,
+    ) = clock(box, format12, format24, textWidthEm(widest), maxSize, color, isCentered, font, alpha)
 
     fun clock(
         box: Box,
@@ -137,27 +162,38 @@ internal class Stage(
         maxSize: Float,
         @ColorRes color: Int,
         isCentered: Boolean = true,
+        font: ClockFont = ClockFont.DEFAULT,
+        alpha: Float = 1f,
     ) {
-        val layout = if (isCentered) R.layout.widget_part_clock else R.layout.widget_part_clock_start
-        val size = minOf(maxSize, box.height / LINE, box.width / widthEm)
+        val layout = if (isCentered) font.layout else font.startLayout
+        val size = minOf(maxSize, box.height / LINE, box.width / (widthEm * font.widthFactor))
         add(layout, box) {
             setTextViewTextSize(R.id.widget_part, COMPLEX_UNIT_DIP, size)
             setColor(R.id.widget_part, "setTextColor", color)
             setCharSequence(R.id.widget_part, "setFormat12Hour", format12)
             setCharSequence(R.id.widget_part, "setFormat24Hour", format24)
+            setFloat(R.id.widget_part, "setAlpha", alpha)
         }
     }
 
     /** Hours or minutes in the format of [hourFormat]. */
-    fun hours(box: Box, hourFormat: HourFormat, maxSize: Float, @ColorRes color: Int) = clock(
+    fun hours(
+        box: Box,
+        hourFormat: HourFormat,
+        maxSize: Float,
+        @ColorRes color: Int,
+        font: ClockFont = ClockFont.DEFAULT,
+        alpha: Float = 1f,
+    ) = clock(
         box,
         if (hourFormat == HourFormat.H24) "HH" else "hh",
         if (hourFormat == HourFormat.H12) "hh" else "HH",
-        "00", maxSize, color,
+        "00", maxSize, color, font = font, alpha = alpha,
     )
 
-    fun minutes(box: Box, maxSize: Float, @ColorRes color: Int) =
-        clock(box, "mm", "mm", "00", maxSize, color)
+    fun minutes(
+        box: Box, maxSize: Float, @ColorRes color: Int, font: ClockFont = ClockFont.DEFAULT, alpha: Float = 1f,
+    ) = clock(box, "mm", "mm", "00", maxSize, color, font = font, alpha = alpha)
 
     /** The next place that can be tapped. The updater decides what happens then, see [TAPS]. */
     fun tap(box: Box, label: String) {

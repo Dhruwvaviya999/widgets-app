@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A part of a widget that ends at the bottom right of its box. Stage sets its place, its size and its colors. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_part"
+    style="@style/WidgetText"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:ellipsize="end"
+    android:gravity="bottom|end"
+    android:textFontWeight="500" />

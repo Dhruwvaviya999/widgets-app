@@ -10,6 +10,8 @@ import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
 import com.example.widgets_app.R
+import com.example.widgets_app.ui.AppTarget
+import com.example.widgets_app.ui.OpenAppActivity
 import com.example.widgets_app.ui.OpenCalendarActivity
 import com.example.widgets_app.ui.QuickButtonActivity
 import com.example.widgets_app.ui.WidgetConfigActivity
@@ -67,12 +69,16 @@ private fun RemoteViews.bindClicks(
         // The editor asks for the permission.
         is WidgetContent.Calendar ->
             if (hasCalendarPermission(context)) OpenCalendarActivity.pendingIntent(context) else editor
-        is WidgetContent.Weather, is WidgetContent.Notes, is WidgetContent.Photo,
+        // They ask for a city first.
+        is WidgetContent.Weather ->
+            if (content.city == null) editor else OpenAppActivity.pendingIntent(context, AppTarget.WEATHER)
+        is WidgetContent.Notes, is WidgetContent.Photo,
         is WidgetContent.Countdown, is WidgetContent.Quote, is WidgetContent.Timetable,
         is WidgetContent.Qr, is WidgetContent.PhotoClock, is WidgetContent.Stock -> editor
         is WidgetContent.Album ->
             if (content.photos.size < 2) editor else AlbumWidgetProvider.nextIntent(context, appWidgetId)
-        is WidgetContent.Stopwatch -> StopwatchWidgetProvider.toggleIntent(context, appWidgetId)
+        // Its buttons start and stop it; a tap next to them opens the stopwatch of the phone.
+        is WidgetContent.Stopwatch -> OpenAppActivity.pendingIntent(context, AppTarget.STOPWATCH)
         is WidgetContent.Habit -> HabitWidgetProvider.toggleIntent(context, appWidgetId)
         // Otherwise only the apps themselves.
         is WidgetContent.Dock -> if (content.components.isEmpty()) editor else null
@@ -81,9 +87,13 @@ private fun RemoteViews.bindClicks(
         is WidgetContent.Earbuds ->
             if (hasBluetoothPermission(context)) BaseWidgetProvider.refreshIntent(context, kind) else editor
         is WidgetContent.Dice -> DiceWidgetProvider.rollIntent(context, appWidgetId)
-        is WidgetContent.AnalogClock ->
-            if (kind == WidgetKind.CLOCK_CALENDAR) OpenCalendarActivity.pendingIntent(context) else null
-        is WidgetContent.DigitalClock, is WidgetContent.Date, is WidgetContent.WorldClock -> null
+        // The clock in front of the calendar opens the clock app, see the taps.
+        is WidgetContent.Clock ->
+            if (kind == WidgetKind.CLOCK_CALENDAR) OpenCalendarActivity.pendingIntent(context)
+            else OpenAppActivity.pendingIntent(context, AppTarget.CLOCK)
+        is WidgetContent.DigitalClock, is WidgetContent.WorldClock ->
+            OpenAppActivity.pendingIntent(context, AppTarget.CLOCK)
+        is WidgetContent.Date -> null
     }
     setOnClickPendingIntent(android.R.id.background, onClick)
 
@@ -95,6 +105,7 @@ private fun RemoteViews.bindClicks(
             if (it.needsAccess(context)) editor else SoundWidgetProvider.setIntent(context, kind, it)
         }
         WidgetKind.VOLUME -> listOf(true, false).map { VolumeWidgetProvider.changeIntent(context, it) }
+        WidgetKind.CLOCK_CALENDAR -> listOf(OpenAppActivity.pendingIntent(context, AppTarget.CLOCK))
         else -> emptyList()
     }
     TAPS.zip(taps).forEach { (id, intent) -> setOnClickPendingIntent(id, intent) }
@@ -120,8 +131,8 @@ private fun RemoteViews.bindClicks(
         )
     }
     if (content is WidgetContent.Stopwatch) {
-        // The same as a tap next to it, but a screen reader can find a button.
-        STOPWATCH_TOGGLES.forEach { setOnClickPendingIntent(it, onClick) }
+        val toggle = StopwatchWidgetProvider.toggleIntent(context, appWidgetId)
+        STOPWATCH_TOGGLES.forEach { setOnClickPendingIntent(it, toggle) }
         val reset = StopwatchWidgetProvider.resetIntent(context, appWidgetId)
         STOPWATCH_RESETS.forEach { setOnClickPendingIntent(it, reset) }
     }

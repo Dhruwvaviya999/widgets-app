@@ -10,6 +10,9 @@ class Earbuds(
     val name: String,
     /** Null if they don't report it, or without the permission for Bluetooth devices. */
     val percent: Int?,
+    /** Each side on its own, for earbuds that tell them apart; otherwise both are [percent]. */
+    val left: Int? = percent,
+    val right: Int? = percent,
 ) {
     companion object {
         private val TYPES = setOf(
@@ -27,7 +30,10 @@ class Earbuds(
                 .filter { it.type in TYPES }.map { it.productName.toString() }
             val battery = batteries.firstOrNull { it.name in names } ?: batteries.firstOrNull()
             return when {
-                battery != null -> Earbuds(battery.name, battery.percent)
+                battery != null -> Earbuds(
+                    battery.name, battery.percent,
+                    battery.leftPercent ?: battery.percent, battery.rightPercent ?: battery.percent,
+                )
                 names.isNotEmpty() -> Earbuds(names.first(), percent = null)
                 else -> null
             }

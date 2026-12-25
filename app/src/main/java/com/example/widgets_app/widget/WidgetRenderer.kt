@@ -51,16 +51,15 @@ private fun renderFilling(
 
     val area = ContentArea.of(config.shape, size)
     when (val content = config.content) {
-        is WidgetContent.AnalogClock ->
+        is WidgetContent.Clock ->
             if (kind == WidgetKind.CLOCK_CALENDAR) views.bindClockCalendar(context, content, colors, size)
-            else views.bindAnalogClock(context, content, colors, area)
+            else views.bindClock(context, content, colors, size, area)
         is WidgetContent.DigitalClock -> when (kind) {
             WidgetKind.TALL_CLOCK -> views.bindTallClock(content, colors, area)
             WidgetKind.SHAPE_CLOCK -> views.bindShapeClock(content, colors, area)
             WidgetKind.DAY_CLOCK -> views.bindDayClock(context, content, colors, size)
             WidgetKind.FACE_CLOCK -> views.bindFaceClock(context, content, colors, size, area)
-            WidgetKind.TIME_PILL -> views.bindTimePill(context, content, colors, size)
-            else -> views.bindDigitalClock(content, colors, area)
+            else -> views.bindTimePill(context, content, colors, size)
         }
         is WidgetContent.Date ->
             if (kind == WidgetKind.DATE_PILL) views.bindDatePill(context, content, colors, size)
@@ -241,54 +240,35 @@ private fun RemoteViews.bindBackground(
     setInt(R.id.widget_shape, "setImageAlpha", config.backgroundOpacity * 255 / 100)
 }
 
+/** The AnalogClock in layout/widget_part_analog, which the launcher keeps running. */
 internal fun RemoteViews.bindAnalogClock(
     context: Context,
-    content: WidgetContent.AnalogClock,
+    content: WidgetContent.Clock,
     colors: PaletteColors,
-    area: ContentArea,
+    hands: Hands,
+    @ColorRes hourColor: Int,
+    @ColorRes minuteColor: Int,
+    @ColorRes secondColor: Int,
+    hasMarkers: Boolean,
 ) {
     val id = R.id.widget_analog_clock
-    setViewLayoutWidth(id, area.diameter, COMPLEX_UNIT_DIP)
-    setViewLayoutHeight(id, area.diameter, COMPLEX_UNIT_DIP)
 
     fun icon(drawable: Int) = Icon.createWithResource(context, drawable)
 
     // Tints first: the clock only redraws itself when a drawable is set.
     setColorStateList(id, "setDialTintList", colors.contentVariant)
-    setColorStateList(id, "setHourHandTintList", colors.muted)
-    setColorStateList(id, "setMinuteHandTintList", colors.highlight)
-    setColorStateList(id, "setSecondHandTintList", colors.accent)
-    setIcon(
-        id,
-        "setDial",
-        icon(if (content.showHourMarkers) R.drawable.clock_dial_dots else R.drawable.clock_dial_empty),
-    )
-    setIcon(id, "setHourHand", icon(R.drawable.clock_hand_hour))
-    setIcon(id, "setMinuteHand", icon(R.drawable.clock_hand_minute))
+    setColorStateList(id, "setHourHandTintList", hourColor)
+    setColorStateList(id, "setMinuteHandTintList", minuteColor)
+    setColorStateList(id, "setSecondHandTintList", secondColor)
+    setIcon(id, "setDial", icon(if (hasMarkers) R.drawable.clock_dial_dots else R.drawable.clock_dial_empty))
+    setIcon(id, "setHourHand", icon(hands.hour))
+    setIcon(id, "setMinuteHand", icon(hands.minute))
     // Null rather than an invisible hand: without one the view only wakes up once a minute.
     setIcon(
         id,
         "setSecondHand",
         if (content.showSecondHand) icon(R.drawable.clock_hand_second) else null,
     )
-}
-
-private fun RemoteViews.bindDigitalClock(
-    content: WidgetContent.DigitalClock,
-    colors: PaletteColors,
-    area: ContentArea,
-) {
-    // Two digits are about 1.2em wide; two lines this close together are about 2.05em high.
-    val textSize = min(area.width / 1.25f, area.height / 2.05f)
-    setTextViewTextSize(R.id.widget_hours, COMPLEX_UNIT_DIP, textSize)
-    setTextViewTextSize(R.id.widget_minutes, COMPLEX_UNIT_DIP, textSize)
-    setViewLayoutMargin(
-        R.id.widget_minutes, RemoteViews.MARGIN_TOP, -0.31f * textSize, COMPLEX_UNIT_DIP,
-    )
-
-    setHourFormat(R.id.widget_hours, content.hourFormat)
-    setColor(R.id.widget_hours, "setTextColor", colors.content)
-    setColor(R.id.widget_minutes, "setTextColor", colors.highlight)
 }
 
 /**
@@ -381,7 +361,7 @@ private fun RemoteViews.bindShapeClock(
             id, RemoteViews.MARGIN_START, if (index % 2 == 0 && index != 2) 0f else gap, COMPLEX_UNIT_DIP,
         )
         val isStrong = index == 0 || index == 3 || index == 5
-        setColorStateList(id, "setImageTintList", if (isStrong) colors.highlight else colors.contentVariant)
+        setColorStateList(id, "setImageTintList", if (isStrong) colors.highlight else colors.accent)
     }
     for (id in listOf(R.id.widget_shape_hours, R.id.widget_shape_minutes)) {
         setTextViewTextSize(id, COMPLEX_UNIT_DIP, textSize)

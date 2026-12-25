@@ -22,6 +22,9 @@ class BatteryLevel(
     val isCharging: Boolean = false,
     /** Instead of a [name] that is too long for the widget. */
     val shortName: String? = null,
+    /** The level of each earbud, for the ones that tell them apart. */
+    val leftPercent: Int? = null,
+    val rightPercent: Int? = null,
 ) {
     val isLow get() = percent <= 20 && !isCharging
 }
@@ -71,6 +74,8 @@ private fun readBluetooth(context: Context): List<BatteryLevel> {
                     else -> R.drawable.ic_bluetooth
                 },
                 percent = batteryLevel(device) ?: return@mapNotNull null,
+                leftPercent = metadataLevel(device, METADATA_LEFT_BATTERY),
+                rightPercent = metadataLevel(device, METADATA_RIGHT_BATTERY),
             )
         }.getOrNull()
     }.sortedBy { it.name }
@@ -82,4 +87,14 @@ private fun readBluetooth(context: Context): List<BatteryLevel> {
  */
 private fun batteryLevel(device: BluetoothDevice): Int? = runCatching {
     BluetoothDevice::class.java.getMethod("getBatteryLevel").invoke(device) as Int
+}.getOrNull()?.takeIf { it in 0..100 }
+
+/** BluetoothDevice.METADATA_UNTETHERED_LEFT_BATTERY and _RIGHT_BATTERY, which aren't public either. */
+private const val METADATA_LEFT_BATTERY = 10
+private const val METADATA_RIGHT_BATTERY = 11
+
+/** Earbuds that report each side separately put a number in their metadata; others leave it out. */
+private fun metadataLevel(device: BluetoothDevice, key: Int): Int? = runCatching {
+    val bytes = BluetoothDevice::class.java.getMethod("getMetadata", Int::class.java).invoke(device, key) as ByteArray?
+    bytes?.let { String(it).trim().toInt() }
 }.getOrNull()?.takeIf { it in 0..100 }

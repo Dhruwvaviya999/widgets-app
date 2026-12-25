@@ -103,5 +103,5 @@ internal fun RemoteViews.bindMonth(
         vertical + titleHeight + (index / 7 + 1.5f) * rowHeight - mark / 2,
         COMPLEX_UNIT_DIP,
     )
-    setColorStateList(id, "setImageTintList", colors.highlight)
+    setColorStateList(id, "setImageTintList", colors.accent)
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A part of a widget in a font of the phone. Stage sets its place, its size and its colors. -->
+<TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_part"
+    style="@style/WidgetText"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:ellipsize="end"
+    android:fontFamily="sans-serif-thin"
+    android:fontFeatureSettings="tnum"
+    android:textFontWeight="100"
+    android:gravity="center" />

@@ -43,21 +43,21 @@ enum class WidgetKind(
     ANALOG_CLOCK(
         title = R.string.widget_analog_clock,
         description = R.string.widget_analog_clock_description,
-        layout = R.layout.widget_analog_clock,
+        layout = R.layout.widget_stage,
         provider = AnalogClockWidgetProvider::class.java,
         defaultConfig = WidgetConfig(
-            shape = WidgetShape.COOKIE_9,
-            content = WidgetContent.AnalogClock(),
+            shape = WidgetShape.COOKIE_12,
+            content = WidgetContent.Clock(ClockStyle.FADED, showSecondHand = true),
         ),
     ),
     DIGITAL_CLOCK(
         title = R.string.widget_digital_clock,
         description = R.string.widget_digital_clock_description,
-        layout = R.layout.widget_digital_clock,
+        layout = R.layout.widget_stage,
         provider = DigitalClockWidgetProvider::class.java,
         defaultConfig = WidgetConfig(
             shape = WidgetShape.COOKIE_4,
-            content = WidgetContent.DigitalClock(),
+            content = WidgetContent.Clock(ClockStyle.STACK),
         ),
     ),
     DATE(
@@ -756,7 +756,7 @@ enum class WidgetKind(
         defaultConfig = WidgetConfig(
             shape = WidgetShape.ROUNDED_RECTANGLE,
             cornerRadiusDp = 28,
-            content = WidgetContent.AnalogClock(showHourMarkers = true),
+            content = WidgetContent.Clock(ClockStyle.FADED, showSecondHand = true, showHourMarkers = true),
         ),
         group = WidgetGroup.CLOCK,
         hasShapes = false,
@@ -1012,6 +1012,15 @@ enum class WidgetKind(
     );
 
     val defaultSize get() = SizeF(defaultWidthDp, defaultHeightDp)
+
+    /** The styles a [WidgetContent.Clock] of this kind can have. Only the one with the calendar has them all. */
+    val clockStyles: List<ClockStyle>
+        get() = when (this) {
+            ANALOG_CLOCK -> ClockStyle.analog
+            DIGITAL_CLOCK -> ClockStyle.digital
+            CLOCK_CALENDAR -> ClockStyle.entries
+            else -> emptyList()
+        }
 
     fun component(context: Context) = ComponentName(context, provider)
 

@@ -13,10 +13,10 @@ class WidgetConfigTest {
             City("São Paulo", -23.5475, -46.63611, isMyLocation = true), TemperatureUnit.FAHRENHEIT,
         )
         val contents = mapOf(
-            WidgetKind.ANALOG_CLOCK to WidgetContent.AnalogClock(
-                showSecondHand = true, showHourMarkers = true,
+            WidgetKind.ANALOG_CLOCK to WidgetContent.Clock(
+                ClockStyle.NUMERALS, HourFormat.H24, showSecondHand = true, showHourMarkers = true,
             ),
-            WidgetKind.DIGITAL_CLOCK to WidgetContent.DigitalClock(HourFormat.H24),
+            WidgetKind.DIGITAL_CLOCK to WidgetContent.Clock(ClockStyle.TALL, HourFormat.H24),
             WidgetKind.DATE to WidgetContent.Date(WeekdayStyle.FULL),
             WidgetKind.BATTERY to WidgetContent.Battery(showBluetooth = true),
             WidgetKind.WEATHER to weather,
@@ -76,7 +76,7 @@ class WidgetConfigTest {
             WidgetKind.STOCK to WidgetContent.Stock(
                 Instrument("FUTURE|GOLD", "GOLD", "Gold", StockMarket.MCX), StockRange.HALF_YEAR,
             ),
-            WidgetKind.CLOCK_CALENDAR to WidgetContent.AnalogClock(showSecondHand = true, showHourMarkers = false),
+            WidgetKind.CLOCK_CALENDAR to WidgetContent.Clock(ClockStyle.SCRIPT, HourFormat.H12, showSecondHand = true),
             WidgetKind.DAY_CLOCK to WidgetContent.DigitalClock(HourFormat.H12),
             WidgetKind.FACE_CLOCK to WidgetContent.DigitalClock(HourFormat.H12),
             WidgetKind.TIME_PILL to WidgetContent.DigitalClock(HourFormat.H12),
@@ -104,6 +104,17 @@ class WidgetConfigTest {
             )
             assertEquals(config, WidgetConfig.fromJson(kind, config.toJson()))
         }
+    }
+
+    /** The clock with hands can't be given digits, and the other way round; the one with the calendar can. */
+    @Test
+    fun aClockOnlyTakesTheStylesOfItsKind() {
+        val digits = WidgetConfig.fromJson(WidgetKind.ANALOG_CLOCK, """{"content":{"style":"SCRIPT"}}""")
+        assertEquals(ClockStyle.FADED, (digits.content as WidgetContent.Clock).style)
+        val hands = WidgetConfig.fromJson(WidgetKind.DIGITAL_CLOCK, """{"content":{"style":"MINIMAL"}}""")
+        assertEquals(ClockStyle.STACK, (hands.content as WidgetContent.Clock).style)
+        val calendar = WidgetConfig.fromJson(WidgetKind.CLOCK_CALENDAR, """{"content":{"style":"MINIMAL"}}""")
+        assertEquals(ClockStyle.MINIMAL, (calendar.content as WidgetContent.Clock).style)
     }
 
     @Test

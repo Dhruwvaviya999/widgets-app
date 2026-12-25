@@ -232,7 +232,7 @@ class PhotoAndTimeWidgetsTest {
         assertEquals("Pause", find(R.id.widget_stopwatch_toggle).contentDescription)
         assertEquals(View.VISIBLE, find(R.id.widget_stopwatch_running).visibility)
         SystemClock.setCurrentTimeMillis(SystemClock.uptimeMillis() + 65_000)
-        tap(android.R.id.background)
+        tap(R.id.widget_stopwatch_toggle)
         assertTrue("${content()}", content().elapsed in 65_000..66_000)
         val paused = find(R.id.widget_stopwatch_paused) as TextView
         assertEquals(View.VISIBLE, paused.visibility)

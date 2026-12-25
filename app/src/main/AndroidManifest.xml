@@ -4,6 +4,8 @@
 
     <!-- For the weather and stock widgets. The location is optional, and only read while the app or one of its widgets is visible. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- For the short buzz when a sound button turns on vibrate. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Optional, for Bluetooth devices in the battery widget. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -28,6 +30,10 @@
             <action android:name="android.intent.action.MAIN" />
 
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- To find the clock app, for the stopwatch widget. -->
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
         </intent>
     </queries>
 
@@ -67,6 +73,14 @@
         <!-- Opens the calendar app from the calendar widget, without showing anything itself. -->
         <activity
             android:name=".ui.OpenCalendarActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Opens the weather or the clock app from a widget, without showing anything itself. -->
+        <activity
+            android:name=".ui.OpenAppActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""

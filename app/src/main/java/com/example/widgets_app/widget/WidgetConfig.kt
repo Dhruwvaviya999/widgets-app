@@ -19,7 +19,10 @@ enum class WeekdayStyle(val format: String) { SHORT("EEE"), FULL("EEEE") }
 
 /** Settings that only make sense for one [WidgetKind]. */
 sealed interface WidgetContent {
-    data class AnalogClock(
+    /** A clock in one of the [ClockStyle]s. [showSecondHand] and [showHourMarkers] matter to hands only. */
+    data class Clock(
+        val style: ClockStyle = ClockStyle.HANDS,
+        val hourFormat: HourFormat = HourFormat.SYSTEM,
         val showSecondHand: Boolean = false,
         val showHourMarkers: Boolean = false,
     ) : WidgetContent
@@ -253,6 +256,7 @@ data class WidgetConfig(
                 content = contentFromJson(
                     root.optJSONObject(KEY_CONTENT) ?: JSONObject(),
                     default.content,
+                    kind,
                 ),
             )
         }
@@ -265,6 +269,7 @@ private const val KEY_SHAPE = "shape"
 private const val KEY_CORNER_RADIUS = "cornerRadiusDp"
 private const val KEY_OPACITY = "backgroundOpacity"
 private const val KEY_CONTENT = "content"
+private const val KEY_STYLE = "style"
 private const val KEY_SECOND_HAND = "showSecondHand"
 private const val KEY_HOUR_MARKERS = "showHourMarkers"
 private const val KEY_HOUR_FORMAT = "hourFormat"
@@ -318,7 +323,9 @@ private const val KEY_NETWORK = "network"
 private const val KEY_PASSWORD = "password"
 
 private fun WidgetContent.toJson(): JSONObject = when (this) {
-    is WidgetContent.AnalogClock -> JSONObject()
+    is WidgetContent.Clock -> JSONObject()
+        .put(KEY_STYLE, style.name)
+        .put(KEY_HOUR_FORMAT, hourFormat.name)
         .put(KEY_SECOND_HAND, showSecondHand)
         .put(KEY_HOUR_MARKERS, showHourMarkers)
     is WidgetContent.DigitalClock -> JSONObject().put(KEY_HOUR_FORMAT, hourFormat.name)
@@ -409,9 +416,12 @@ private fun WidgetContent.toJson(): JSONObject = when (this) {
     is WidgetContent.Music, is WidgetContent.Earbuds, is WidgetContent.Plain -> JSONObject()
 }
 
-private fun contentFromJson(json: JSONObject, default: WidgetContent): WidgetContent =
+private fun contentFromJson(json: JSONObject, default: WidgetContent, kind: WidgetKind): WidgetContent =
     when (default) {
-        is WidgetContent.AnalogClock -> WidgetContent.AnalogClock(
+        is WidgetContent.Clock -> WidgetContent.Clock(
+            // A clock with hands can't be given the style of a digital one, see WidgetKind.clockStyles.
+            style = json.enum(KEY_STYLE, default.style).takeIf { it in kind.clockStyles } ?: default.style,
+            hourFormat = json.enum(KEY_HOUR_FORMAT, default.hourFormat),
             showSecondHand = json.optBoolean(KEY_SECOND_HAND, default.showSecondHand),
             showHourMarkers = json.optBoolean(KEY_HOUR_MARKERS, default.showHourMarkers),
         )

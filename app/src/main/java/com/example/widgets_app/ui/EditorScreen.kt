@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.widgets_app.R
 import com.example.widgets_app.widget.BLUETOOTH_PERMISSION
+import com.example.widgets_app.widget.ClockStyle
 import com.example.widgets_app.widget.ColorMode
 import com.example.widgets_app.widget.DeviceInfo
 import com.example.widgets_app.widget.HourFormat
@@ -186,7 +187,7 @@ private fun Options(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 16.dp),
     ) {
-        ContentOptions(kind, config.content) { onChange(config.copy(content = it)) }
+        ContentOptions(kind, config) { onChange(config.copy(content = it)) }
 
         if (kind.hasShapes) {
             SectionTitle(stringResource(R.string.section_shape))
@@ -230,16 +231,25 @@ private fun Options(
 @Composable
 private fun ContentOptions(
     kind: WidgetKind,
-    content: WidgetContent,
+    config: WidgetConfig,
     onChange: (WidgetContent) -> Unit,
 ) {
-    when (content) {
-        is WidgetContent.AnalogClock -> {
-            SwitchRow(stringResource(R.string.option_second_hand), content.showSecondHand) {
-                onChange(content.copy(showSecondHand = it))
-            }
-            SwitchRow(stringResource(R.string.option_hour_markers), content.showHourMarkers) {
-                onChange(content.copy(showHourMarkers = it))
+    when (val content = config.content) {
+        is WidgetContent.Clock -> {
+            SectionTitle(stringResource(R.string.section_clock_style))
+            ClockStylePicker(kind, config, content) { onChange(content.copy(style = it)) }
+            if (content.style.isAnalog) {
+                SwitchRow(stringResource(R.string.option_second_hand), content.showSecondHand) {
+                    onChange(content.copy(showSecondHand = it))
+                }
+                SwitchRow(stringResource(R.string.option_hour_markers), content.showHourMarkers) {
+                    onChange(content.copy(showHourMarkers = it))
+                }
+            } else {
+                SectionTitle(stringResource(R.string.section_hour_format))
+                Choices(HourFormat.entries, content.hourFormat, { it.label }) {
+                    onChange(content.copy(hourFormat = it))
+                }
             }
         }
         is WidgetContent.DigitalClock -> {
@@ -427,6 +437,33 @@ private fun ShapePicker(selected: WidgetShape, onSelect: (WidgetShape) -> Unit) 
             Modifier
                 .size(40.dp)
                 .background(MaterialTheme.colorScheme.primary, outline),
+        )
+    }
+}
+
+/** Every style as a small clock in the colors of the widget. */
+@Composable
+private fun ClockStylePicker(
+    kind: WidgetKind,
+    config: WidgetConfig,
+    content: WidgetContent.Clock,
+    onSelect: (ClockStyle) -> Unit,
+) {
+    PickerRow(kind.clockStyles, content.style, onSelect, { stringResource(it.label) }) { style ->
+        // The clock on its own, not the whole calendar.
+        val previewKind = when {
+            kind != WidgetKind.CLOCK_CALENDAR -> kind
+            style.isAnalog -> WidgetKind.ANALOG_CLOCK
+            else -> WidgetKind.DIGITAL_CLOCK
+        }
+        WidgetPreview(
+            previewKind,
+            config.copy(
+                shape = if (kind == WidgetKind.CLOCK_CALENDAR) previewKind.defaultConfig.shape else config.shape,
+                content = content.copy(style = style, showSecondHand = false),
+            ),
+            Modifier.size(56.dp),
+            size = SizeF(110f, 110f),
         )
     }
 }

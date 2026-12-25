@@ -1,5 +1,10 @@
 package com.example.widgets_app.widget
 
+import android.media.AudioAttributes
+import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.VibratorManager
 import android.app.NotificationManager
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -19,6 +24,24 @@ import kotlin.math.roundToInt
 
 internal fun hasWidgets(context: Context, kind: WidgetKind): Boolean =
     AppWidgetManager.getInstance(context).getAppWidgetIds(kind.component(context)).isNotEmpty()
+
+/**
+ * One short buzz, to feel that vibrate is on. Asked for as an alarm: Android drops other vibrations of
+ * an app that isn't on the screen.
+ */
+internal fun buzz(context: Context) {
+    val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
+    if (!vibrator.hasVibrator()) return
+    val effect = VibrationEffect.createOneShot(BUZZ_MS, VibrationEffect.DEFAULT_AMPLITUDE)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+    } else {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+    }
+}
+
+private const val BUZZ_MS = 250L
 
 /** What the phone does when somebody calls. */
 enum class SoundMode(val ringer: Int, @get:StringRes val label: Int, @get:DrawableRes val icon: Int) {

@@ -8,7 +8,10 @@ import androidx.annotation.StringRes
 import com.example.widgets_app.R
 import kotlin.math.min
 
-/** The name of the connected earphones and how full they are. */
+/**
+ * The name of the connected earphones, the two of them drawn as stems with a round head behind each,
+ * and how full they are. The places are those of the widget of Google for its own earbuds.
+ */
 internal fun RemoteViews.bindEarbuds(
     context: Context,
     content: WidgetContent.Earbuds,
@@ -17,45 +20,52 @@ internal fun RemoteViews.bindEarbuds(
 ) = Stage(context, this, size).run {
     val buds = if (content.isSample) Earbuds(context.getString(R.string.widget_earbuds), 75)
     else Earbuds.read(context)
-    val side = min(width, height)
-    val padding = 0.1f * side
     val name = buds?.name ?: context.getString(R.string.widget_earbuds)
     val isWide = width >= 1.5f * height
+    val alpha = if (buds == null) 0x70 else 0xFF
 
-    val picture = if (isWide) 0.72f * height else 0.42f * side
-    val pictureX = if (isWide) width - padding - 1.05f * picture else padding
-    val pictureY = if (isWide) (height - picture) / 2 else height - padding - picture
-    val alpha = if (buds == null) 0x60 else 0xFF
-    val half = 0.62f * picture
-    // Each of them in front of a pale spot, one a little lower than the other.
-    for ((index, icon) in listOf(R.drawable.ic_bud_left, R.drawable.ic_bud_right).withIndex()) {
-        val x = pictureX + index * 0.43f * picture
-        val y = pictureY + index * 0.16f * picture
-        shape(
-            Box(x, y + 0.1f * picture, half, half), WidgetShape.CIRCLE, colors.highlight,
-            if (buds == null) PALE / 2 else 0x48,
+    // The buds are placed on a square of side k; on a wide widget that square is in the middle.
+    val k = if (isWide) 1.25f * height else min(width, height)
+    val ox = if (isWide) 0.5f * width - 0.5f * k else 0f
+    val oy = if (isWide) -0.126f * height else 0f
+    fun at(x: Float, y: Float, w: Float, h: Float) = Box(ox + x * k, oy + y * k, w * k, h * k)
+    // One high on the right and one low on the left, as they lie in their case. The pictures are traced from
+    // the widget of Google and so are the places: everything keeps the same distance of 0.127 from the edges.
+    icon(at(0.873f - BUD_WIDTH, 0.129f, BUD_WIDTH, BUD_HEIGHT), R.drawable.earbud_right, colors.accent, alpha)
+    icon(at(0.1265f, 0.873f - BUD_HEIGHT, BUD_WIDTH, BUD_HEIGHT), R.drawable.earbud_left, colors.accent, alpha)
+
+    val padding = 0.127f * min(width, height)
+    if (isWide) {
+        text(
+            Box(padding, 0.15f * height, ox + 0.1265f * k - 1.5f * padding, 0.7f * height), name, 0.17f * height,
+            colors.contentVariant, isCentered = false, lines = 2,
         )
-        icon(Box(x, y, half, 0.84f * picture), icon, colors.highlight, alpha)
+    } else {
+        // The top of its capitals is as far from the edge as the buds are.
+        text(
+            at(0.126f, 0.106f, 0.45f, 0.27f), name, 0.096f * k, colors.contentVariant, lines = 2,
+            layout = R.layout.widget_part_text_top,
+        )
     }
-
-    val textWidth = if (isWide) pictureX - 2 * padding else width - 2 * padding
-    text(
-        Box(padding, 0.8f * padding, textWidth, 0.32f * height), name, min(0.125f * side, 26f), colors.content,
-        isCentered = false, lines = 2,
-    )
-    val level = if (isWide) Box(padding, 0.5f * height, textWidth, 0.38f * height)
-    else Box(pictureX + 1.12f * picture, height - 3.2f * padding, width - pictureX - 1.12f * picture - 0.7f * padding, 2.6f * padding)
+    val levelX = ox + 0.873f * k + 0.5f * padding
+    val level = if (isWide) Box(levelX, 0.25f * height, width - levelX - padding, 0.5f * height)
+    else at(0.34f, 0.68f, 0.552f, 0.243f)
+    val levelLayout = if (isWide) R.layout.widget_part_text else R.layout.widget_part_text_end
     when {
         buds?.percent != null -> text(
-            level, context.getString(R.string.battery_percent, buds.percent), 0.21f * side,
-            if (buds.percent <= 20) colors.accent else colors.highlight, isCentered = !isWide,
+            level, context.getString(R.string.battery_percent, buds.percent), if (isWide) 0.36f * height else 0.168f * k,
+            if (buds.percent <= 20) colors.highlight else colors.accent, layout = levelLayout,
         )
         else -> text(
             level, context.getString(if (buds == null) R.string.earbuds_none else R.string.earbuds_connected),
-            0.1f * side, colors.contentVariant, isCentered = !isWide, lines = 2,
+            if (isWide) 0.16f * height else 0.08f * k, colors.contentVariant, lines = 2, layout = levelLayout,
         )
     }
 }
+
+/** The size of a bud on a card of side 1: a little larger than in the widget of Google. */
+private const val BUD_HEIGHT = 0.49f
+private const val BUD_WIDTH = BUD_HEIGHT * 228f / 395f
 
 /** Buttons for silent, vibrate and ring. The current one stands out. */
 internal fun RemoteViews.bindSoundModes(context: Context, colors: PaletteColors, size: SizeF) =
@@ -175,7 +185,12 @@ internal fun RemoteViews.bindGauges(context: Context, colors: PaletteColors, siz
             val isLow = index < 2 && gauge.percent != null && gauge.percent <= 20
             mask(ring, Masks.gauge(100), colors.contentVariant, 0x40)
             if (gauge.percent != null) {
-                mask(ring, Masks.gauge(gauge.percent), if (isLow) colors.accent else colors.highlight)
+                val color = when {
+                    isLow -> colors.content
+                    index % 2 == 1 -> colors.accent
+                    else -> colors.highlight
+                }
+                mask(ring, Masks.gauge(gauge.percent), color)
             }
             icon(
                 Box.square(ring.centerX, ring.centerY - 0.08f * side, 0.34f * side), gauge.icon, colors.content,

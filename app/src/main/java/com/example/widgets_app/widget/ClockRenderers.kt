@@ -12,10 +12,10 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.math.min
 
-/** Clock hands next to the days of this month, or above them. */
+/** A clock next to the days of this month, or above them. */
 internal fun RemoteViews.bindClockCalendar(
     context: Context,
-    content: WidgetContent.AnalogClock,
+    content: WidgetContent.Clock,
     colors: PaletteColors,
     size: SizeF,
     today: LocalDate = LocalDate.now(),
@@ -26,12 +26,15 @@ internal fun RemoteViews.bindClockCalendar(
         val clock = min(width, height) - 2 * padding
         val face = Box.square(width / 2, height / 2, clock)
         clockFace(context, face, content, colors)
+        tap(face, context.getString(R.string.widget_analog_clock))
         val badge = Box.square(face.x + 0.86f * clock, face.y + 0.86f * clock, 0.34f * clock)
-        shape(badge, WidgetShape.COOKIE_9, colors.highlight)
+        shape(badge, WidgetShape.COOKIE_9, colors.accent)
         clock(Box.square(badge.centerX, badge.centerY, 0.8f * badge.width), "d", "d", "00", 0.5f * badge.width, colors.container)
     } else if (width >= 1.2f * height || height < 220f) {
         val clock = min(height - 2 * padding, 0.42f * width)
-        clockFace(context, Box(padding, (height - clock) / 2, clock, clock), content, colors)
+        val face = Box(padding, (height - clock) / 2, clock, clock)
+        clockFace(context, face, content, colors)
+        tap(face, context.getString(R.string.widget_analog_clock))
         val wave = min(0.07f * height, 12f)
         val x = 1.6f * padding + clock
         mask(Box(x, padding, wave, height - 2 * padding), Masks.wave(), colors.contentVariant, 0x80)
@@ -39,20 +42,21 @@ internal fun RemoteViews.bindClockCalendar(
         month(Box(start, 0.7f * padding, width - start - padding, height - 1.4f * padding), colors, today)
     } else {
         val clock = min(0.45f * height, width - 2 * padding)
-        clockFace(context, Box((width - clock) / 2, padding, clock, clock), content, colors)
+        val face = Box((width - clock) / 2, padding, clock, clock)
+        clockFace(context, face, content, colors)
+        tap(face, context.getString(R.string.widget_analog_clock))
         val top = 1.6f * padding + clock
         month(Box(padding, top, width - 2 * padding, height - top - padding), colors, today)
     }
 }
 
+/** Hands get a pale cookie behind them; digits stand on their own. */
 private fun Stage.clockFace(
-    context: Context, box: Box, content: WidgetContent.AnalogClock, colors: PaletteColors,
+    context: Context, box: Box, content: WidgetContent.Clock, colors: PaletteColors,
 ) {
+    if (!content.style.isAnalog) return clockPart(context, box, content, colors)
     shape(box, WidgetShape.COOKIE_12, colors.contentVariant, PALE)
-    val inside = Box.square(box.centerX, box.centerY, 0.9f * box.width)
-    add(R.layout.widget_part_analog, inside, R.id.widget_analog_clock) {
-        bindAnalogClock(context, content, colors, ContentArea(inside.width, inside.height, isRound = true))
-    }
+    clockPart(context, Box.square(box.centerX, box.centerY, 0.9f * box.width), content, colors)
 }
 
 private fun Stage.month(space: Box, colors: PaletteColors, today: LocalDate) {
@@ -77,7 +81,7 @@ private fun Stage.month(space: Box, colors: PaletteColors, today: LocalDate) {
         Box.square(
             box.x + (index % 7 + 0.5f) * cell, box.y + (index / 7 + 2.7f) * rowHeight, mark,
         ),
-        WidgetShape.COOKIE_9, colors.highlight,
+        WidgetShape.COOKIE_9, colors.accent,
     )
     for (row in 0..weeks) {
         val line = Box(box.x, box.y + (row + 1.2f) * rowHeight, box.width, rowHeight)
@@ -127,7 +131,7 @@ internal fun RemoteViews.bindThreeDays(
         val day = today.plusDays(offset - 1L)
         val isToday = offset == 1
         val x = row.x + (offset + 0.5f) * cell
-        if (isToday) shape(Box.square(x, row.centerY, side), WidgetShape.COOKIE_9, colors.highlight)
+        if (isToday) shape(Box.square(x, row.centerY, side), WidgetShape.COOKIE_9, colors.accent)
         val color = if (isToday) colors.container else colors.content
         val textWidth = 0.72f * side
         text(
@@ -231,7 +235,7 @@ internal fun RemoteViews.bindTimePill(
     val right = if (hasDate) width - end - badge / 2 else width / 2 + 0.52f * badge
     val left = right - 1.04f * badge
     shape(Box.square(left, height / 2, badge), WidgetShape.COOKIE_9, colors.highlight)
-    shape(Box.square(right, height / 2, badge), WidgetShape.COOKIE_4, colors.muted)
+    shape(Box.square(right, height / 2, badge), WidgetShape.COOKIE_4, colors.accent)
     hours(Box.square(left, height / 2, 0.8f * badge), content.hourFormat, 0.42f * badge, colors.container)
     minutes(Box.square(right, height / 2, 0.8f * badge), 0.42f * badge, colors.container)
     if (!hasDate) return@run

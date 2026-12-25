@@ -447,6 +447,7 @@ abstract class SoundWidgetProvider(kind: WidgetKind) : BaseWidgetProvider(kind) 
         super.onReceive(context, intent)
         val mode = SoundMode.entries.firstOrNull { action(it) == intent.action } ?: return
         mode.set(context)
+        if (mode == SoundMode.VIBRATE && SoundMode.read(context) == SoundMode.VIBRATE) buzz(context)
         SoundWorker.KINDS.forEach { updateWidgets(context, it) }
     }
 
