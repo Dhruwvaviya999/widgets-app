@@ -116,4 +116,8 @@
     <color name="widget_on_loss">@color/widget_on_loss_light</color>
     <color name="widget_on_loss_light">#FFFFFF</color>
     <color name="widget_on_loss_dark">#690005</color>
+
+    <!-- The button for Google Lens stands out by day and by night. -->
+    <color name="widget_lens">#FF897F</color>
+    <color name="widget_on_lens">#8C000A</color>
 </resources>

@@ -88,7 +88,7 @@ enum class WidgetKind(
     WEATHER(
         title = R.string.widget_weather,
         description = R.string.widget_weather_description,
-        layout = R.layout.widget_weather,
+        layout = R.layout.widget_stage,
         provider = WeatherWidgetProvider::class.java,
         group = WidgetGroup.WEATHER,
         defaultConfig = WidgetConfig(
@@ -584,6 +584,21 @@ enum class WidgetKind(
         hasShapes = false,
         defaultWidthDp = 240f,
         defaultHeightDp = 80f,
+    ),
+    SEARCH_BAR(
+        title = R.string.widget_search_bar,
+        description = R.string.widget_search_bar_description,
+        layout = R.layout.widget_stage,
+        provider = SearchBarWidgetProvider::class.java,
+        defaultConfig = WidgetConfig(
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            cornerRadiusDp = 60,
+            content = WidgetContent.Plain,
+        ),
+        group = WidgetGroup.SHORTCUTS,
+        hasShapes = false,
+        defaultWidthDp = 340f,
+        defaultHeightDp = 65f,
     ),
     DOCK(
         title = R.string.widget_dock,

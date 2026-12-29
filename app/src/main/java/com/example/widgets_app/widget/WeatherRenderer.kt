@@ -16,26 +16,44 @@ import kotlin.math.min
 
 private const val NO_TEMPERATURE = "–°"
 
-/** The current temperature and condition. */
+/**
+ * The current temperature at the top right and the condition at the bottom left, along the diagonal of
+ * the pill. The places are those of Google's widget.
+ */
 internal fun RemoteViews.bindWeather(
     context: Context,
     content: WidgetContent.Weather,
+    shape: WidgetShape,
     colors: PaletteColors,
-    area: ContentArea,
+    size: SizeF,
 ) {
     val report = content.city?.let { WeatherStore(context).load(it) }?.asOf(Instant.now())
-    val unit = min(area.width, area.height)
-    bindIcon(context, report, 0.44f * unit, colors.highlight)
-    setText(
-        R.id.widget_temperature,
-        report?.let { content.unit.format(it.temperature) } ?: NO_TEMPERATURE,
-        0.42f * unit,
-        colors.content,
+    // Both also fit in a circle, and so in the other shapes.
+    val fill = if (shape == WidgetShape.PILL) 1f else shape.innerDiameter
+    val side = fill * min(size.width, size.height)
+    val left = (size.width - side) / 2
+    val top = (size.height - side) / 2
+    val stage = Stage(context, this, size)
+
+    val condition = report?.condition ?: WeatherCondition.PARTLY_CLOUDY
+    stage.picture(
+        Box.square(left + 0.32f * side, top + 0.685f * side, 0.29f * side),
+        condition.picture(report?.isDay ?: true),
     )
-    show(R.id.widget_temperature, content.city != null)
-    bindCityPrompt(context, content.city, 0.15f * unit, colors.content)
-    // Narrow enough to break into two lines inside a round shape.
-    setViewLayoutWidth(R.id.widget_city_prompt, 0.85f * unit, COMPLEX_UNIT_DIP)
+    val textBox = Box(left + 0.29f * side, top + 0.14f * side, 0.6f * side, 0.4f * side)
+    if (content.city == null) {
+        stage.text(textBox, context.getString(R.string.city_choose), 0.13f * side, colors.highlight, lines = 2)
+        return
+    }
+    val temperature = report?.let { content.unit.format(it.temperature) } ?: NO_TEMPERATURE
+    stage.text(
+        textBox,
+        temperature,
+        0.325f * side,
+        colors.highlight,
+        // Without a report the picture is only decoration.
+        label = report?.let { "$temperature, ${context.getString(condition.label)}" },
+    )
 }
 
 /** Current conditions, the next hours if there is room, and the next days if there is more. */

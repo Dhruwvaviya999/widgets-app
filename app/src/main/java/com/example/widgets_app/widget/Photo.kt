@@ -95,9 +95,11 @@ object PhotoStore {
         val result = createBitmap(sidePx, sidePx)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         Canvas(result).run {
-            drawBitmap(mask, 0f, 0f, paint)
+            // Without a target the mask would be scaled if it was drawn before the display size changed.
+            val target = Rect(0, 0, sidePx, sidePx)
+            drawBitmap(mask, null, target, paint)
             paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-            drawBitmap(photo, Rect(left, top, left + side, top + side), Rect(0, 0, sidePx, sidePx), paint)
+            drawBitmap(photo, Rect(left, top, left + side, top + side), target, paint)
         }
         bitmaps.put(key, result)
         return result

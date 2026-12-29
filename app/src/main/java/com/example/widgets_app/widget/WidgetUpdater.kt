@@ -55,7 +55,8 @@ private fun RemoteViews.bindClicks(
                 WidgetKind.LOCK -> if (LockService.isOn(context)) LockWidgetProvider.lockIntent(context) else editor
                 WidgetKind.THREE_DAYS -> OpenCalendarActivity.pendingIntent(context)
                 // Only the buttons themselves.
-                WidgetKind.BUTTONS, WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH, WidgetKind.VOLUME -> null
+                WidgetKind.BUTTONS, WidgetKind.SEARCH_BAR,
+                WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH, WidgetKind.VOLUME -> null
                 else -> BaseWidgetProvider.refreshIntent(context, kind)
             }
         is WidgetContent.Alarm ->
@@ -107,6 +108,7 @@ private fun RemoteViews.bindClicks(
             if (it.needsAccess(context)) editor else SoundWidgetProvider.setIntent(context, kind, it)
         }
         WidgetKind.VOLUME -> listOf(true, false).map { VolumeWidgetProvider.changeIntent(context, it) }
+        WidgetKind.SEARCH_BAR -> SEARCH_TARGETS.map { OpenAppActivity.pendingIntent(context, it) }
         WidgetKind.CLOCK_CALENDAR -> listOf(OpenAppActivity.pendingIntent(context, AppTarget.CLOCK))
         else -> emptyList()
     }

@@ -12,7 +12,7 @@ import com.example.widgets_app.R
 import kotlin.math.min
 
 /** What can be tapped apart from the widget itself, in layout/widget_stage. */
-internal val TAPS = listOf(R.id.widget_tap1, R.id.widget_tap2, R.id.widget_tap3)
+internal val TAPS = listOf(R.id.widget_tap1, R.id.widget_tap2, R.id.widget_tap3, R.id.widget_tap4)
 
 /** For the pale background of something inside of a widget. */
 internal const val PALE = 0x2E
@@ -87,6 +87,10 @@ internal class Stage(
         setImageViewBitmap(R.id.widget_part, picture)
     }
 
+    fun picture(box: Box, @DrawableRes picture: Int) = add(R.layout.widget_part_image, box) {
+        setImageViewResource(R.id.widget_part, picture)
+    }
+
     fun shape(box: Box, shape: WidgetShape, @ColorRes color: Int, alpha: Int = 0xFF) =
         mask(box, shape.bitmap(BADGE_PX), color, alpha)
 
@@ -131,6 +135,8 @@ internal class Stage(
         isCentered: Boolean = true,
         lines: Int = 1,
         @LayoutRes layout: Int = if (isCentered) R.layout.widget_part_text else R.layout.widget_part_text_start,
+        /** What a screen reader says instead of the text. */
+        label: String? = null,
     ) {
         val most = min(maxSize, box.height / (LINE * lines))
         val size = generateSequence(most) { 0.93f * it }.takeWhile { it >= MIN_TEXT }
@@ -138,6 +144,7 @@ internal class Stage(
         add(layout, box) {
             setText(R.id.widget_part, text, size, color)
             setInt(R.id.widget_part, "setMaxLines", lines)
+            if (label != null) setContentDescription(R.id.widget_part, label)
         }
     }
 

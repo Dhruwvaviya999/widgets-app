@@ -125,6 +125,24 @@ class WeatherTest {
     }
 
     @Test
+    fun theWeatherIsReadOutWithItsCondition() {
+        val kind = WidgetKind.WEATHER
+        store.save(london, answer, Instant.now())
+        val config = kind.defaultConfig.copy(content = WidgetContent.Weather(london, TemperatureUnit.CELSIUS))
+        val view = render(context, kind, config, kind.defaultSize).apply(context, FrameLayout(context))
+        val stage = view.findViewById<ViewGroup>(R.id.widget_stage)
+        assertEquals("6°, Cloudy", stage.getChildAt(1).contentDescription)
+    }
+
+    @Test
+    fun everyConditionHasAPictureOfItsOwn() {
+        val pictures = WeatherCondition.entries.map { it.picture(isDay = true) } +
+            listOf(WeatherCondition.CLEAR, WeatherCondition.PARTLY_CLOUDY).map { it.picture(isDay = false) }
+        assertEquals(pictures.size, pictures.toSet().size)
+        for (picture in pictures) assertNotNull(context.getDrawable(picture))
+    }
+
+    @Test
     fun theForecastSaysWhenItIsOld() {
         store.save(london, answer, Instant.now().minus(Duration.ofHours(5)))
         val texts = texts(WidgetKind.FORECAST, WidgetContent.Weather(london))

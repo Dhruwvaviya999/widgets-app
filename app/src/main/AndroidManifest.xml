@@ -78,7 +78,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
-        <!-- Opens the weather or the clock app from a widget, without showing anything itself. -->
+        <!-- Opens an app like the weather or the clock from a widget, without showing anything itself. -->
         <activity
             android:name=".ui.OpenAppActivity"
             android:excludeFromRecents="true"
@@ -618,6 +618,20 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_buttons" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SearchBarWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_search_bar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_search_bar" />
         </receiver>
 
         <receiver

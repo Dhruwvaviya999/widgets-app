@@ -27,11 +27,15 @@ import kotlin.math.roundToInt
  * config has to be set every time, including back to its default.
  */
 fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF): RemoteViews {
-    if (!kind.isSquare) return renderFilling(context, kind, config, size)
     // The cells of many launchers are higher than wide. What is left over stays see-through.
-    val side = min(size.width, size.height)
-    val isAlmostSquare = maxOf(size.width, size.height) <= ALMOST_SQUARE * side
-    val inside = if (isAlmostSquare) SizeF(side, side) else size
+    val inside = when {
+        kind.isSquare -> {
+            val side = min(size.width, size.height)
+            if (maxOf(size.width, size.height) <= ALMOST_SQUARE * side) SizeF(side, side) else size
+        }
+        kind == WidgetKind.SEARCH_BAR -> searchBarSize(size)
+        else -> return renderFilling(context, kind, config, size)
+    }
     return renderFilling(context, kind, config, inside).apply {
         val horizontal = (size.width - inside.width) / 2
         val vertical = (size.height - inside.height) / 2
@@ -75,7 +79,7 @@ private fun renderFilling(
             WidgetKind.RAIN -> views.bindRain(context, content, config, colors, size)
             WidgetKind.WEATHER_GRAPH ->
                 views.bindWeatherGraph(context, content, config, colors, size)
-            else -> views.bindWeather(context, content, colors, area)
+            else -> views.bindWeather(context, content, config.shape, colors, size)
         }
         is WidgetContent.Calendar -> views.bindCalendar(context, content, config, colors, size)
         is WidgetContent.Notes -> views.bindNotes(context, content, config, colors, size)
@@ -117,6 +121,7 @@ private fun renderFilling(
             WidgetKind.TORCH -> views.bindTorch(context, colors, size, area)
             WidgetKind.LOCK -> views.bindLock(context, colors, size)
             WidgetKind.BUTTONS -> views.bindButtons(context, colors, size)
+            WidgetKind.SEARCH_BAR -> views.bindSearchBar(context, colors, size)
             else -> views.bindMonth(context, config, colors, size)
         }
     }

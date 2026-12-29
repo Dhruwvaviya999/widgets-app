@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WidgetShape.PILL for the widget picker (previewLayout). render() draws its own bitmap. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="400"
+    android:viewportHeight="400">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M349.3,50.7C376.2,77.6 394.1,113.5 398.2,153.6C398.8,159.5 399.4,165.4 400,171.3C399.7,217.5 381.2,261.9 348.5,294.6C330.5,312.6 312.6,330.5 294.6,348.5C261.9,381.2 217.5,399.7 171.3,400C165.4,399.4 159.5,398.8 153.6,398.2C73.4,389.9 10.1,326.6 1.8,246.4C1.2,240.5 0.6,234.6 0,228.7C0.3,182.5 18.8,138.1 51.5,105.4C69.5,87.4 87.4,69.5 105.4,51.5C138.1,18.8 182.5,0.3 228.7,0C234.6,0.6 240.5,1.2 246.4,1.8C286.5,5.9 322.4,23.8 349.3,50.7z" />
+</vector>

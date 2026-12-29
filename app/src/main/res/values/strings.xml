@@ -86,6 +86,8 @@
     <string name="widget_quote_description">A line you like, in large letters</string>
     <string name="widget_buttons">Quick buttons</string>
     <string name="widget_buttons_description">Camera, calculator and search</string>
+    <string name="widget_search_bar">Search bar</string>
+    <string name="widget_search_bar_description">Google search, Gemini, a private tab and Google Lens</string>
 
     <string name="widget_dock">App dock</string>
     <string name="widget_dock_description">Up to eight of your apps, side by side</string>
@@ -245,6 +247,10 @@
     <string name="button_camera">Camera</string>
     <string name="button_calculator">Calculator</string>
     <string name="button_search">Search</string>
+    <string name="search_gemini">Gemini</string>
+    <string name="search_incognito">New incognito tab</string>
+    <string name="search_incognito_failed">Couldn\'t open an incognito tab. Open Chrome once, then try again.</string>
+    <string name="search_lens">Google Lens</string>
     <string name="button_no_app">No app for this on your phone</string>
     <string name="action_ok">OK</string>
 

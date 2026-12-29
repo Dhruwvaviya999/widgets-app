@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Also used as previewLayout, so the static attributes are what the widget picker shows.
-     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
-     corners itself, which would cut into the shape. -->
+<!-- What the widget picker shows, and the widget until it is drawn for the first time. Afterwards
+     Stage puts it together, with the same places: see bindWeather. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -9,47 +8,36 @@
     android:clipToOutline="true"
     android:theme="@style/Theme.Widgetsapp.Widget">
 
-    <ImageView
-        android:id="@+id/widget_shape"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToOutline="true"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:src="@drawable/widget_shape_placeholder"
-        android:tint="@color/widget_wallpaper_container" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical">
+    <FrameLayout
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_gravity="center">
 
         <ImageView
-            android:id="@+id/widget_weather_icon"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:src="@drawable/weather_partly_cloudy_day"
-            android:tint="@color/widget_wallpaper_highlight" />
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_shape_pill"
+            android:tint="@color/widget_wallpaper_container" />
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|left"
+            android:layout_marginLeft="26dp"
+            android:layout_marginTop="81dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/weather_color_partly_cloudy_day" />
 
         <TextView
-            android:id="@+id/widget_temperature"
             style="@style/WidgetText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="90dp"
+            android:layout_height="60dp"
+            android:layout_gravity="top|left"
+            android:layout_marginLeft="44dp"
+            android:layout_marginTop="21dp"
             android:text="22°"
-            android:textColor="@color/widget_wallpaper_content"
-            android:textSize="50dp" />
-
-        <TextView
-            android:id="@+id/widget_city_prompt"
-            style="@style/WidgetText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="2"
-            android:text="@string/city_choose"
-            android:textColor="@color/widget_wallpaper_content"
-            android:textSize="18dp"
-            android:visibility="gone" />
-    </LinearLayout>
+            android:textColor="@color/widget_wallpaper_highlight"
+            android:textSize="49dp" />
+    </FrameLayout>
 </FrameLayout>

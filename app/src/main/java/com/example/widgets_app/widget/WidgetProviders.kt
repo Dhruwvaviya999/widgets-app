@@ -177,6 +177,8 @@ class ButtonsWidgetProvider : BaseWidgetProvider(WidgetKind.BUTTONS)
 
 class WeatherGraphWidgetProvider : BaseWidgetProvider(WidgetKind.WEATHER_GRAPH)
 
+class SearchBarWidgetProvider : BaseWidgetProvider(WidgetKind.SEARCH_BAR)
+
 class DockWidgetProvider : BaseWidgetProvider(WidgetKind.DOCK)
 
 class TimetableWidgetProvider : BaseWidgetProvider(WidgetKind.TIMETABLE)

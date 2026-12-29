@@ -48,22 +48,37 @@ enum class TemperatureUnit {
 enum class WeatherCondition(
     @get:StringRes val label: Int,
     @get:DrawableRes private val dayIcon: Int,
+    @get:DrawableRes private val dayPicture: Int,
     @get:DrawableRes private val nightIcon: Int = dayIcon,
+    @get:DrawableRes private val nightPicture: Int = dayPicture,
 ) {
-    CLEAR(R.string.weather_clear, R.drawable.weather_clear_day, R.drawable.weather_clear_night),
+    CLEAR(
+        R.string.weather_clear,
+        R.drawable.weather_clear_day,
+        R.drawable.weather_color_clear_day,
+        R.drawable.weather_clear_night,
+        R.drawable.weather_color_clear_night,
+    ),
     PARTLY_CLOUDY(
         R.string.weather_partly_cloudy,
         R.drawable.weather_partly_cloudy_day,
+        R.drawable.weather_color_partly_cloudy_day,
         R.drawable.weather_partly_cloudy_night,
+        R.drawable.weather_color_partly_cloudy_night,
     ),
-    CLOUDY(R.string.weather_cloudy, R.drawable.weather_cloudy),
-    FOG(R.string.weather_fog, R.drawable.weather_fog),
-    RAIN(R.string.weather_rain, R.drawable.weather_rain),
-    SNOW(R.string.weather_snow, R.drawable.weather_snow),
-    THUNDER(R.string.weather_thunder, R.drawable.weather_thunder);
+    CLOUDY(R.string.weather_cloudy, R.drawable.weather_cloudy, R.drawable.weather_color_cloudy),
+    FOG(R.string.weather_fog, R.drawable.weather_fog, R.drawable.weather_color_fog),
+    RAIN(R.string.weather_rain, R.drawable.weather_rain, R.drawable.weather_color_rain),
+    SNOW(R.string.weather_snow, R.drawable.weather_snow, R.drawable.weather_color_snow),
+    THUNDER(R.string.weather_thunder, R.drawable.weather_thunder, R.drawable.weather_color_thunder);
 
+    /** In a single color, to be tinted. */
     @DrawableRes
     fun icon(isDay: Boolean): Int = if (isDay) dayIcon else nightIcon
+
+    /** In its own colors, which can be seen on light and dark widgets. */
+    @DrawableRes
+    fun picture(isDay: Boolean): Int = if (isDay) dayPicture else nightPicture
 
     companion object {
         /** [code] is a WMO weather code. */

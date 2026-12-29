@@ -20,6 +20,7 @@ import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.widgets_app.R
+import java.time.Instant
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -133,6 +134,60 @@ class LauncherTest {
                     assertTrue(message, abs(ink.exactCenterY() - bounds.exactCenterY()) < 0.08f * tile.height)
                     assertTrue(message, ink.height() > 0.35f * tile.height)
                 }
+            }
+        }
+    }
+
+    @Test
+    fun theWeatherStaysInsideOfEveryShape() {
+        val kind = WidgetKind.WEATHER
+        val city = City("Leh", 34.2, 77.6)
+        for (temperature in listOf(-12, 8, 104)) {
+            WeatherStore(context).save(
+                city,
+                """{"utc_offset_seconds":0,"current":{"temperature_2m":$temperature,"weather_code":2,"is_day":1},
+                "hourly":{"time":[],"temperature_2m":[],"weather_code":[],"is_day":[]},
+                "daily":{"time":[],"weather_code":[],"temperature_2m_max":[],"temperature_2m_min":[]}}""",
+                Instant.now(),
+            )
+            val contents =
+                listOf(WidgetContent.Weather(city, TemperatureUnit.CELSIUS), WidgetContent.Weather())
+            for (shape in WidgetShape.entries) for (content in contents) {
+                val size = SizeF(110f, 140f)
+                val label = "$shape $temperature ${content.city}"
+                val view = render(context, kind, kind.defaultConfig.copy(shape = shape, content = content), size)
+                    .apply(launcher, AppWidgetHostView(launcher)).place(size)
+                val stage = view.findViewById<ViewGroup>(R.id.widget_stage)
+                assertEquals(label, 2, stage.childCount)
+                val picture = stage.getChildAt(0)
+                val text = stage.getChildAt(1) as TextView
+                if (content.city == null) {
+                    assertEquals(label, "Choose a city", text.text.toString())
+                    assertEquals(label, 2, text.layout.lineCount)
+                } else {
+                    assertEquals(label, "$temperature°", text.text.toString())
+                    assertIsWhole(label, text)
+                }
+
+                val ink = createBitmap(view.width, view.height).also { Canvas(it).run(stage::draw) }
+                val outline = shape.bitmap(view.width) ?: createBitmap(view.width, view.width).apply {
+                    eraseColor(Color.BLACK)
+                }
+                val top = (view.height - view.width) / 2
+                for (y in 0 until view.height step 2) for (x in 0 until view.width step 2) {
+                    if (Color.alpha(ink.getPixel(x, y)) <= 0x80) continue
+                    val isInside = y - top in 0 until view.width && Color.alpha(outline.getPixel(x, y - top)) > 0x80
+                    assertTrue("$label $x $y", isInside)
+                }
+                // They lie on a diagonal, without touching each other.
+                val textInk = createBitmap(view.width, view.height).also {
+                    Canvas(it).run {
+                        translate(text.left.toFloat(), text.top.toFloat())
+                        text.draw(this)
+                    }
+                }.inkIn(Rect(0, 0, view.width, view.height))
+                assertTrue("$label: $textInk", textInk.bottom < picture.top)
+                assertTrue("$label: $textInk", textInk.exactCenterX() > picture.left + picture.width / 2)
             }
         }
     }
