@@ -59,6 +59,13 @@ enum class WeatherCondition(
         R.drawable.weather_clear_night,
         R.drawable.weather_color_clear_night,
     ),
+    MOSTLY_CLEAR(
+        R.string.weather_mostly_clear,
+        R.drawable.weather_clear_day,
+        R.drawable.weather_color_mostly_clear_day,
+        R.drawable.weather_clear_night,
+        R.drawable.weather_color_mostly_clear_night,
+    ),
     PARTLY_CLOUDY(
         R.string.weather_partly_cloudy,
         R.drawable.weather_partly_cloudy_day,
@@ -68,9 +75,20 @@ enum class WeatherCondition(
     ),
     CLOUDY(R.string.weather_cloudy, R.drawable.weather_cloudy, R.drawable.weather_color_cloudy),
     FOG(R.string.weather_fog, R.drawable.weather_fog, R.drawable.weather_color_fog),
+    DRIZZLE(R.string.weather_drizzle, R.drawable.weather_rain, R.drawable.weather_color_drizzle),
     RAIN(R.string.weather_rain, R.drawable.weather_rain, R.drawable.weather_color_rain),
+    HEAVY_RAIN(R.string.weather_heavy_rain, R.drawable.weather_rain, R.drawable.weather_color_heavy_rain),
+    SHOWERS(
+        R.string.weather_showers,
+        R.drawable.weather_rain,
+        R.drawable.weather_color_showers_day,
+        R.drawable.weather_rain,
+        R.drawable.weather_color_showers_night,
+    ),
+    SLEET(R.string.weather_sleet, R.drawable.weather_rain, R.drawable.weather_color_sleet),
     SNOW(R.string.weather_snow, R.drawable.weather_snow, R.drawable.weather_color_snow),
-    THUNDER(R.string.weather_thunder, R.drawable.weather_thunder, R.drawable.weather_color_thunder);
+    THUNDER(R.string.weather_thunder, R.drawable.weather_thunder, R.drawable.weather_color_thunder),
+    HAIL(R.string.weather_hail, R.drawable.weather_thunder, R.drawable.weather_color_hail);
 
     /** In a single color, to be tinted. */
     @DrawableRes
@@ -83,12 +101,18 @@ enum class WeatherCondition(
     companion object {
         /** [code] is a WMO weather code. */
         fun of(code: Int): WeatherCondition = when (code) {
-            0, 1 -> CLEAR
+            0 -> CLEAR
+            1 -> MOSTLY_CLEAR
             2 -> PARTLY_CLOUDY
             45, 48 -> FOG
-            in 51..67, in 80..82 -> RAIN
-            in 71..77, 85, 86 -> SNOW
-            in 95..99 -> THUNDER
+            51, 53, 55 -> DRIZZLE
+            56, 57, 66, 67 -> SLEET
+            61, 63 -> RAIN
+            65, 82 -> HEAVY_RAIN
+            80, 81 -> SHOWERS
+            71, 73, 75, 77, 85, 86 -> SNOW
+            95 -> THUNDER
+            96, 99 -> HAIL
             else -> CLOUDY
         }
     }
@@ -139,6 +163,24 @@ data class WeatherReport(
         return days.firstOrNull { it.date == date }
     }
 
+    /**
+     * What the sky looks like at [now]. While it is clear, the sun also rises and sets, since the same
+     * picture would otherwise be there for days.
+     */
+    @DrawableRes
+    fun picture(now: Instant): Int {
+        val sunrise = today(now)?.sunrise
+        val sunset = today(now)?.sunset
+        // The report can be from before the sun went down.
+        if (sunrise == null || sunset == null) return condition.picture(isDay)
+        val isClear = condition == WeatherCondition.CLEAR || condition == WeatherCondition.MOSTLY_CLEAR
+        return when {
+            isClear && now > sunrise - LOW_SUN && now < sunrise + LOW_SUN -> R.drawable.weather_color_sunrise
+            isClear && now > sunset - LOW_SUN && now < sunset + LOW_SUN -> R.drawable.weather_color_sunset
+            else -> condition.picture(isDay = now >= sunrise && now < sunset)
+        }
+    }
+
     /** Starts with the hour that [now] is in. */
     fun hoursFrom(now: Instant): List<HourForecast> =
         hours.filter { it.time > now.minus(1, ChronoUnit.HOURS) }
@@ -159,6 +201,9 @@ data class WeatherReport(
     }
 
     companion object {
+        /** How long before and after it crosses the horizon the sun looks like it. */
+        private val LOW_SUN: Duration = Duration.ofMinutes(40)
+
         /** How much warmer or colder than at first it gets in 24 hours. */
         private val SAMPLE_DAY = listOf(
             0.0, 1.2, 2.0, 1.9, 0.9, -0.6, -2.2, -3.6, -4.8, -5.7, -6.4, -6.9,

@@ -27,7 +27,8 @@ internal fun RemoteViews.bindWeather(
     colors: PaletteColors,
     size: SizeF,
 ) {
-    val report = content.city?.let { WeatherStore(context).load(it) }?.asOf(Instant.now())
+    val now = Instant.now()
+    val report = content.city?.let { WeatherStore(context).load(it) }?.asOf(now)
     // Both also fit in a circle, and so in the other shapes.
     val fill = if (shape == WidgetShape.PILL) 1f else shape.innerDiameter
     val side = fill * min(size.width, size.height)
@@ -37,8 +38,9 @@ internal fun RemoteViews.bindWeather(
 
     val condition = report?.condition ?: WeatherCondition.PARTLY_CLOUDY
     stage.picture(
-        Box.square(left + 0.32f * side, top + 0.685f * side, 0.29f * side),
-        condition.picture(report?.isDay ?: true),
+        Box.square(left + 0.325f * side, top + 0.69f * side, 0.33f * side),
+        // The one in the gallery is there to show what the widget looks like, also in the evening.
+        if (report == null || content.city == City.SAMPLE) condition.picture(isDay = true) else report.picture(now),
     )
     val textBox = Box(left + 0.29f * side, top + 0.14f * side, 0.6f * side, 0.4f * side)
     if (content.city == null) {

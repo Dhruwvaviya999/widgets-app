@@ -3,6 +3,8 @@ package com.example.widgets_app.widget
 import android.appwidget.AppWidgetHostView
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Parcel
 import android.util.SizeF
 import android.view.View
@@ -45,6 +47,21 @@ class WidgetRenderTest {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * When an app closes into a widget, the launcher puts the only background that it finds behind it. If
+     * that isn't a color, it takes the one of the app instead, which is a white box behind most widgets.
+     */
+    @Test
+    fun appsCloseIntoWidgetsWithoutAWhiteBox() {
+        for (kind in WidgetKind.entries) {
+            val background = render(context, kind, kind.defaultConfig, kind.defaultSize)
+                .apply(context, AppWidgetHostView(context)).all().single { it.id == android.R.id.background }
+            assertEquals("$kind", Color.TRANSPARENT, (background.background as? ColorDrawable)?.color)
+            // Otherwise the launcher rounds the corners of every shape.
+            assertTrue("$kind", background.clipToOutline)
         }
     }
 

@@ -137,9 +137,47 @@ class WeatherTest {
     @Test
     fun everyConditionHasAPictureOfItsOwn() {
         val pictures = WeatherCondition.entries.map { it.picture(isDay = true) } +
-            listOf(WeatherCondition.CLEAR, WeatherCondition.PARTLY_CLOUDY).map { it.picture(isDay = false) }
+            listOf(
+                WeatherCondition.CLEAR, WeatherCondition.MOSTLY_CLEAR, WeatherCondition.PARTLY_CLOUDY,
+                WeatherCondition.SHOWERS,
+            ).map { it.picture(isDay = false) }
         assertEquals(pictures.size, pictures.toSet().size)
         for (picture in pictures) assertNotNull(context.getDrawable(picture))
+    }
+
+    @Test
+    fun everyCodeOfTheServiceHasItsCondition() {
+        val codes = listOf(
+            0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99,
+        )
+        assertEquals(WeatherCondition.entries.toSet(), codes.map(WeatherCondition::of).toSet())
+        assertEquals(listOf(3), codes.filter { WeatherCondition.of(it) == WeatherCondition.CLOUDY })
+    }
+
+    @Test
+    fun aClearSkyChangesDuringTheDay() {
+        val sunrise = Instant.parse("2026-12-30T01:50:00Z")
+        val sunset = Instant.parse("2026-12-30T12:35:00Z")
+        val sample = WeatherReport.sample(Instant.parse("2026-12-30T06:00:00Z"))
+        val report = sample.copy(
+            condition = WeatherCondition.CLEAR,
+            days = listOf(sample.days[0].copy(sunrise = sunrise, sunset = sunset)),
+        )
+        fun WeatherReport.at(time: Instant, minutes: Long) = picture(time.plusSeconds(60 * minutes))
+        assertEquals(R.drawable.weather_color_clear_night, report.at(sunrise, -60))
+        assertEquals(R.drawable.weather_color_sunrise, report.at(sunrise, -10))
+        assertEquals(R.drawable.weather_color_sunrise, report.at(sunrise, 30))
+        assertEquals(R.drawable.weather_color_clear_day, report.at(sunrise, 60))
+        assertEquals(R.drawable.weather_color_sunset, report.at(sunset, -30))
+        assertEquals(R.drawable.weather_color_sunset, report.at(sunset, 30))
+        // The report still says that it is day.
+        assertEquals(R.drawable.weather_color_clear_night, report.at(sunset, 60))
+        // Clouds hide the sun.
+        val rain = report.copy(condition = WeatherCondition.RAIN)
+        assertEquals(R.drawable.weather_color_rain, rain.at(sunset, 0))
+        // Without the times there is only day and night.
+        val old = report.copy(days = emptyList(), isDay = false)
+        assertEquals(R.drawable.weather_color_clear_night, old.at(sunrise, 120))
     }
 
     @Test

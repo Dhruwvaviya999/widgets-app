@@ -250,10 +250,16 @@ class StockTest {
         val up = view(WidgetContent.Stock(gold), size)
         assertEquals("₹1,25,682", up.text(R.id.widget_stock_price))
         assertEquals("▲ 1.13%", up.text(R.id.widget_stock_percent))
-        // The range is always there, and the change in rupees if it fits.
-        assertEquals("1D", up.text(R.id.widget_stock_period))
-        assertEquals("+1,410 · 1D", view(WidgetContent.Stock(gold), SizeF(400f, 180f)).text(R.id.widget_stock_period))
         assertEquals("GOLD", up.text(R.id.widget_stock_symbol))
+        // The range and the day of the prices are always there, and more only if there is a lot of room.
+        assertEquals("1D", up.text(R.id.widget_stock_period))
+        assertEquals("Dec 24", up.text(R.id.widget_stock_time))
+        for (id in listOf(R.id.widget_stock_name, R.id.widget_stock_status, R.id.widget_stock_change_row)) {
+            assertEquals(View.GONE, up.findViewById<View>(id).visibility)
+        }
+        val tall = view(WidgetContent.Stock(gold), SizeF(400f, 360f))
+        assertEquals("Gold · MCX", tall.text(R.id.widget_stock_name))
+        assertEquals("+1,410 · L 1,25,000 · H 1,25,682", tall.text(R.id.widget_stock_status))
 
         store.save(StockQuery(nifty, StockRange.MONTH), report(25300.5, 25280.4, base = 25400.4)
             .copy(times = listOf(time("2026-11-24T00:00:00"), time("2026-12-24T12:15:00"))))
@@ -262,12 +268,11 @@ class StockTest {
         assertEquals("▼ 0.47%", down.text(R.id.widget_stock_percent))
         assertEquals("1M", down.text(R.id.widget_stock_period))
         val small = view(WidgetContent.Stock(nifty, StockRange.MONTH), SizeF(165f, 180f))
-        assertEquals("−120.00 · 1M", small.text(R.id.widget_stock_period_below))
-        assertEquals(View.GONE, small.findViewById<View>(R.id.widget_stock_period).visibility)
-        assertEquals("Nifty 50 · NSE", small.text(R.id.widget_stock_name))
-        // Too low for a row of its own
-        val low = view(WidgetContent.Stock(nifty, StockRange.MONTH), SizeF(165f, 90f))
-        assertEquals("1M · Nifty 50 · NSE", low.text(R.id.widget_stock_name))
+        assertEquals("▼ 0.47%", small.text(R.id.widget_stock_percent_below))
+        assertEquals(View.GONE, small.findViewById<View>(R.id.widget_stock_percent).visibility)
+        assertEquals("1M", small.text(R.id.widget_stock_period))
+        // Either in the first row or next to the change
+        assertEquals(1, visibleTexts(small).count { it == "Dec 24" })
     }
 
     @Test
@@ -306,12 +311,15 @@ class StockTest {
             val body = view.findViewById<ViewGroup>(R.id.widget_stock_body)
             val rows = (0 until body.childCount).map(body::getChildAt).filter { it.visibility == View.VISIBLE }
             // With the largest corners there is hardly any room in the smallest widget.
-            if (size.width >= 165f || radius == 0) assertTrue(label, rows.last().bottom <= body.height)
+            if (size.width >= 165f || radius == 0) {
+                // Every height is rounded to whole pixels.
+                assertTrue("$label: ${rows.last().bottom} of ${body.height}", rows.last().bottom <= body.height + 1)
+            }
             val price = view.findViewById<TextView>(R.id.widget_stock_price)
             assertTrue(label, price.layout.getLineWidth(0) <= price.width + 1)
             for (id in listOf(
                 R.id.widget_stock_percent, R.id.widget_stock_percent_below, R.id.widget_stock_period,
-                R.id.widget_stock_period_below, R.id.widget_stock_time,
+                R.id.widget_stock_time, R.id.widget_stock_time_below, R.id.widget_stock_status,
             )) {
                 val text = view.findViewById<TextView>(id)
                 if (!text.isShown && text.width == 0) continue
@@ -320,6 +328,8 @@ class StockTest {
             // The button is always there and large enough to be hit.
             val button = view.findViewById<View>(R.id.widget_stock_refresh)
             assertTrue(label, button.width >= px(context, 32f) && button.height >= px(context, 32f))
+            val header = view.findViewById<View>(R.id.widget_stock_header)
+            assertEquals(label, (header.width - header.paddingEnd).toFloat(), button.right.toFloat(), 1f)
         }
     }
 
@@ -355,9 +365,9 @@ class StockTest {
         assertEquals(View.VISIBLE, loading.findViewById<View>(R.id.widget_stock_loading).visibility)
         assertEquals(View.GONE, loading.findViewById<View>(R.id.widget_stock_refresh).visibility)
         StockRefresh.finish(query, isSuccess = false)
-        assertEquals("No prices. Try again later.", view(content, size).text(R.id.widget_stock_time))
+        assertEquals("No prices. Try again later.", view(content, size).text(R.id.widget_stock_status))
         store.save(query, report(1.0, 2.0, base = 1.0))
-        assertTrue(view(content, size).text(R.id.widget_stock_time).startsWith("Couldn't refresh · "))
+        assertTrue(view(content, size).text(R.id.widget_stock_status).startsWith("Couldn't refresh · "))
         StockRefresh.finish(query, isSuccess = true)
         assertFalse(StockRefresh.hasFailed(query))
     }
