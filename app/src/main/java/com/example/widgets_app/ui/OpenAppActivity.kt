@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.AlarmClock
@@ -26,7 +27,7 @@ enum class AppTarget(
         WEATHER -> buildList {
             add(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_WEATHER))
             // Few weather apps say that they are one, so their names have to do.
-            addAll(launchers(context).filter { "weather" in it.`package`.orEmpty() })
+            addAll(launchers(context, "weather"))
             add(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=weather")))
         }
         CLOCK -> listOf(Intent(AlarmClock.ACTION_SHOW_ALARMS))
@@ -64,20 +65,38 @@ enum class AppTarget(
         )
     }
 
-    private fun launchers(context: Context): List<Intent> {
+    private fun launchers(context: Context, name: String): List<Intent> {
         val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return context.packageManager.queryIntentActivities(main, 0)
             .map { it.activityInfo.packageName }
-            .filter { it != context.packageName }
+            .filter { name in it && it != context.packageName }
             .distinct()
             .mapNotNull(context.packageManager::getLaunchIntentForPackage)
     }
 }
 
 /**
- * Opens an app like the weather or the clock from a widget. The widget could do that itself, but then nothing
- * would happen on a phone without such an app.
+ * Opens the first of [intents] that an app of the phone answers to, or [otherwise] if there is none. A widget
+ * has to open the app itself: only then the launcher remembers which widget it was, and lets the app shrink
+ * into it when it is closed. An activity in between would be forgotten together with the widget.
  */
+internal fun appPendingIntent(context: Context, intents: List<Intent>, otherwise: Intent): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        0,
+        (intents.firstOrNull { it.canBeOpened(context) } ?: otherwise).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+/** False too if the app doesn't let others open this part of it. */
+internal fun Intent.canBeOpened(context: Context): Boolean {
+    val activity = (selector ?: this).resolveActivityInfo(context.packageManager, 0) ?: return false
+    val permission = activity.permission
+    return activity.exported &&
+        (permission == null || context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED)
+}
+
+/** Says that there is no app for a widget, unless one has been installed since the widget was drawn. */
 class OpenAppActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,13 +119,10 @@ class OpenAppActivity : Activity() {
     }
 
     companion object {
-        fun pendingIntent(context: Context, target: AppTarget): PendingIntent = PendingIntent.getActivity(
+        fun pendingIntent(context: Context, target: AppTarget): PendingIntent = appPendingIntent(
             context,
-            0,
-            Intent(context, OpenAppActivity::class.java)
-                .setAction(target.name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            target.intents(context),
+            otherwise = Intent(context, OpenAppActivity::class.java).setAction(target.name),
         )
     }
 }

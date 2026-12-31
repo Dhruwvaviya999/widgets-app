@@ -7,6 +7,17 @@
         <item name="android:windowBackground">@color/app_window</item>
     </style>
 
+    <!-- Something small in front of the home screen, which can still be seen. It fades in and out by itself. -->
+    <style name="Theme.Widgetsapp.Overlay" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+
     <!-- DeviceDefault picks up the device's own font (Google Sans on Pixel). -->
     <style name="Theme.Widgetsapp.Widget" parent="android:Theme.DeviceDefault.DayNight" />
 

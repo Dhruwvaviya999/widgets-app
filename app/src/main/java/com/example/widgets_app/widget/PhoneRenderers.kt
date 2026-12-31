@@ -235,5 +235,5 @@ internal fun RemoteViews.bindDice(
         )
         shape(dot, WidgetShape.CIRCLE, colors.container)
     }
-    this@bindDice.setContentDescription(android.R.id.background, context.getString(R.string.dice_value, content.value))
+    this@bindDice.setContentDescription(R.id.widget_root, context.getString(R.string.dice_value, content.value))
 }

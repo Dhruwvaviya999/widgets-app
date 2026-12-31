@@ -1,6 +1,7 @@
 package com.example.widgets_app.widget
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.Icon
@@ -39,7 +40,7 @@ fun render(context: Context, kind: WidgetKind, config: WidgetConfig, size: SizeF
     return renderFilling(context, kind, config, inside).apply {
         val horizontal = (size.width - inside.width) / 2
         val vertical = (size.height - inside.height) / 2
-        setPadding(context, android.R.id.background, horizontal, vertical, horizontal, vertical)
+        setPadding(context, R.id.widget_root, horizontal, vertical, horizontal, vertical)
     }
 }
 
@@ -243,8 +244,47 @@ private fun RemoteViews.bindBackground(
         setViewOutlinePreferredRadius(R.id.widget_shape, cornerRadius(config, size), COMPLEX_UNIT_DIP)
     }
     setColorStateList(R.id.widget_shape, "setImageTintList", colors.container)
-    setInt(R.id.widget_shape, "setImageAlpha", config.backgroundOpacity * 255 / 100)
+    val alpha = config.backgroundOpacity * 255 / 100
+    setInt(R.id.widget_shape, "setImageAlpha", alpha)
+
+    // What the launcher shows of the widget while an app opens from it or closes into it, see
+    // layout/widget_box. Inside of a shape it is a circle that the shape hides at the end. The pill is
+    // much longer than such a circle, and both would be seen at once, so it has a box of its own.
+    val box = android.R.id.background
+    val isPill = config.shape == WidgetShape.PILL && alpha == 255
+    val side = min(size.width, size.height) * if (isPill) PILL_BOX else 0.98f * config.shape.innerDiameter
+    val horizontal = if (bitmap == null) 0f else (size.width - side) / 2
+    val vertical = if (bitmap == null) 0f else (size.height - side) / 2
+    setViewLayoutMargin(box, RemoteViews.MARGIN_LEFT, horizontal, COMPLEX_UNIT_DIP)
+    setViewLayoutMargin(box, RemoteViews.MARGIN_RIGHT, horizontal, COMPLEX_UNIT_DIP)
+    setViewLayoutMargin(box, RemoteViews.MARGIN_TOP, vertical, COMPLEX_UNIT_DIP)
+    setViewLayoutMargin(box, RemoteViews.MARGIN_BOTTOM, vertical, COMPLEX_UNIT_DIP)
+    val radius = when {
+        isPill -> 0f // The drawable has the corners.
+        bitmap == null -> cornerRadius(config, size)
+        else -> side / 2
+    }
+    setViewOutlinePreferredRadius(box, radius, COMPLEX_UNIT_DIP)
+    if (isPill) {
+        val drawable = when {
+            side <= 150 -> R.drawable.widget_box_pill_small
+            side <= 220 -> R.drawable.widget_box_pill_medium
+            else -> R.drawable.widget_box_pill_large
+        }
+        setInt(box, "setBackgroundResource", drawable)
+    } else {
+        // The tint replaces the white, but not how opaque it is.
+        setInt(box, "setBackgroundColor", Color.argb(alpha, 255, 255, 255))
+    }
+    setBoxColor(colors.container)
 }
+
+/** The side of the largest box with the corners of drawable/widget_box_pill_medium inside of the pill. */
+private const val PILL_BOX = 0.95f
+
+/** The color of the widget behind everything else. */
+internal fun RemoteViews.setBoxColor(@ColorRes color: Int) =
+    setColorStateList(android.R.id.background, "setBackgroundTintList", color)
 
 /** The AnalogClock in layout/widget_part_analog, which the launcher keeps running. */
 internal fun RemoteViews.bindAnalogClock(
@@ -417,7 +457,7 @@ internal fun widestDateEm(format: String): Float {
     }
 }
 
-private fun textPaint() = Paint().apply {
+internal fun textPaint() = Paint().apply {
     textSize = 100f
     typeface = Typeface.create(Typeface.DEFAULT, 600, false)
 }

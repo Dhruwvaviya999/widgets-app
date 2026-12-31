@@ -103,6 +103,35 @@
     <color name="widget_lavender_accent_light">#7E5260</color>
     <color name="widget_lavender_accent_dark">#F0B8C8</color>
 
+    <!-- Chocolate, orange and olive, as on the picture that the album widget was made after. -->
+    <color name="widget_cocoa_container">@color/widget_cocoa_container_light</color>
+    <color name="widget_cocoa_container_light">#FFDBCD</color>
+    <color name="widget_cocoa_container_dark">#442A1F</color>
+    <color name="widget_cocoa_content">@color/widget_cocoa_content_light</color>
+    <color name="widget_cocoa_content_light">#2E150B</color>
+    <color name="widget_cocoa_content_dark">#FFE6DC</color>
+    <color name="widget_cocoa_content_variant">@color/widget_cocoa_content_variant_light</color>
+    <color name="widget_cocoa_content_variant_light">#7A4A35</color>
+    <color name="widget_cocoa_content_variant_dark">#FDBF9F</color>
+    <color name="widget_cocoa_accent">@color/widget_cocoa_accent_light</color>
+    <color name="widget_cocoa_accent_light">#646016</color>
+    <color name="widget_cocoa_accent_dark">#B6AC76</color>
+    <color name="widget_cocoa_highlight">@color/widget_cocoa_highlight_light</color>
+    <color name="widget_cocoa_highlight_light">#8F4A2B</color>
+    <color name="widget_cocoa_highlight_dark">#E89773</color>
+    <color name="widget_cocoa_muted">@color/widget_cocoa_muted_light</color>
+    <color name="widget_cocoa_muted_light">#B0623F</color>
+    <color name="widget_cocoa_muted_dark">#CA7E5B</color>
+    <color name="widget_cocoa_past">@color/widget_cocoa_past_light</color>
+    <color name="widget_cocoa_past_light">#C07A5A</color>
+    <color name="widget_cocoa_past_dark">#985231</color>
+    <color name="widget_cocoa_on_highlight">@color/widget_cocoa_on_highlight_light</color>
+    <color name="widget_cocoa_on_highlight_light">#FFFFFF</color>
+    <color name="widget_cocoa_on_highlight_dark">#5F2508</color>
+    <color name="widget_cocoa_on_accent">@color/widget_cocoa_on_accent_light</color>
+    <color name="widget_cocoa_on_accent_light">#FFFFFF</color>
+    <color name="widget_cocoa_on_accent_dark">#403A0C</color>
+
     <!-- Prices that went up or down look the same in every palette. -->
     <color name="widget_gain">@color/widget_gain_light</color>
     <color name="widget_gain_light">#1B6E3C</color>

@@ -77,5 +77,5 @@ internal fun RemoteViews.bindLock(context: Context, colors: PaletteColors, size:
             Box.square(width / 2, height / 2, side), R.drawable.ic_lock, colors.highlight,
             if (LockService.isOn(context)) 0xFF else 0x70,
         )
-        setContentDescription(android.R.id.background, context.getString(R.string.widget_lock))
+        setContentDescription(R.id.widget_root, context.getString(R.string.widget_lock))
     }

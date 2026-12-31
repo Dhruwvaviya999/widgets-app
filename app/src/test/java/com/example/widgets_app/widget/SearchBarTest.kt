@@ -6,9 +6,12 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
 import android.graphics.Rect
+import android.provider.AlarmClock
 import android.util.SizeF
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
@@ -44,20 +47,11 @@ class SearchBarTest {
         return shadowOf(activity).nextStartedActivity
     }
 
-    private fun install(packageName: String, vararg actions: String, category: String = Intent.CATEGORY_DEFAULT) {
-        val activity = ComponentName(packageName, "$packageName.Main")
-        shadowOf(context.packageManager).run {
-            addActivityIfNotPresent(activity)
-            addIntentFilterForActivity(
-                activity,
-                IntentFilter().apply {
-                    actions.forEach(::addAction)
-                    addCategory(category)
-                    addCategory(Intent.CATEGORY_DEFAULT)
-                },
-            )
+    private fun install(packageName: String, vararg actions: String, category: String = Intent.CATEGORY_DEFAULT) =
+        installApp(context, ComponentName(packageName, "$packageName.Main")) {
+            actions.forEach(::addAction)
+            addCategory(category)
         }
-    }
 
     @Test
     fun everyPartOpensItsOwnApp() {
@@ -72,6 +66,50 @@ class SearchBarTest {
             assertEquals(target.name, started.action)
         }
         assertEquals(TAPS.size, SEARCH_TARGETS.size)
+    }
+
+    private fun started(target: AppTarget): Intent {
+        OpenAppActivity.pendingIntent(context, target).send()
+        ShadowLooper.idleMainLooper()
+        return shadowOf(context).nextStartedActivity
+    }
+
+    /** Otherwise the launcher doesn't know into which widget the app shrinks when it is closed. */
+    @Test
+    fun appsAreOpenedDirectly() {
+        // Without such an app somebody has to say so.
+        for (target in AppTarget.entries) {
+            assertEquals(OpenAppActivity::class.java.name, started(target).component?.className)
+        }
+        install("my.weather", Intent.ACTION_MAIN, category = Intent.CATEGORY_LAUNCHER)
+        install("my.clock", AlarmClock.ACTION_SHOW_ALARMS)
+        install("my.search", SearchManager.INTENT_ACTION_GLOBAL_SEARCH)
+        install("com.google.android.apps.bard", Intent.ACTION_MAIN, category = Intent.CATEGORY_LAUNCHER)
+        install("com.android.chrome", "org.chromium.chrome.browser.incognito.OPEN_PRIVATE_TAB")
+        val google = "com.google.android.googlequicksearchbox"
+        installApp(context, ComponentName(google, "com.google.android.apps.search.lens.LensExportedActivity"))
+
+        assertEquals("my.weather", started(AppTarget.WEATHER).component?.packageName)
+        assertEquals(AlarmClock.ACTION_SHOW_ALARMS, started(AppTarget.CLOCK).action)
+        assertEquals(AlarmClock.ACTION_SHOW_ALARMS, started(AppTarget.STOPWATCH).action)
+        assertEquals(SearchManager.INTENT_ACTION_GLOBAL_SEARCH, started(AppTarget.SEARCH).action)
+        assertEquals("com.google.android.apps.bard", started(AppTarget.GEMINI).component?.packageName)
+        assertEquals("com.android.chrome", started(AppTarget.INCOGNITO).`package`)
+        assertEquals(google, started(AppTarget.LENS).component?.packageName)
+    }
+
+    /** Android would refuse to open it from the widget, and nothing would happen. */
+    @Test
+    fun whatAnAppKeepsForItselfIsNotOpened() {
+        val stopwatch = "com.android.deskclock.action.SHOW_STOPWATCH"
+        for (permission in listOf(null, "my.clock.PRIVATE")) {
+            installApp(context, ComponentName("my.clock", "Stopwatch"), permission != null, permission) {
+                addAction(stopwatch)
+            }
+            assertEquals(OpenAppActivity::class.java.name, started(AppTarget.STOPWATCH).component?.className)
+        }
+        installApp(context, ComponentName("my.clock", "Stopwatch")) { addAction(stopwatch) }
+        assertEquals(stopwatch, started(AppTarget.STOPWATCH).action)
     }
 
     @Test
@@ -163,4 +201,24 @@ class SearchBarTest {
             }
         }
     }
+}
+
+/** An app with one activity that answers to a [filter]. */
+internal fun installApp(
+    context: Context,
+    activity: ComponentName,
+    isExported: Boolean = true,
+    permission: String? = null,
+    filter: IntentFilter.() -> Unit = {},
+) = shadowOf(context.packageManager).run {
+    addOrUpdateActivity(
+        ActivityInfo().also {
+            it.packageName = activity.packageName
+            it.name = activity.className
+            it.exported = isExported
+            it.permission = permission
+        },
+    )
+    clearIntentFilterForActivity(activity)
+    addIntentFilterForActivity(activity, IntentFilter().apply { filter(); addCategory(Intent.CATEGORY_DEFAULT) })
 }

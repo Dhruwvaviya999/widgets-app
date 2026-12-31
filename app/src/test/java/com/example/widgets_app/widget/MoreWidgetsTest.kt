@@ -211,7 +211,7 @@ class MoreWidgetsTest {
         shadowOf(manager).addBoundWidget(7, info)
         WidgetConfigStore(context).save(7, kind.defaultConfig.copy(content = content))
         updateWidget(context, manager, kind, 7)
-        shadowOf(manager).getViewFor(7).findViewById<View>(android.R.id.background).performClick()
+        shadowOf(manager).getViewFor(7).findViewById<View>(R.id.widget_root).performClick()
         return shadowOf(context).nextStartedActivity
     }
 

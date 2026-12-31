@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wide button that starts the music. It is round at both ends. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="69dp"
+    android:height="46dp"
+    android:viewportWidth="69"
+    android:viewportHeight="46">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M23,0L46,0C58.703,0,69,10.297,69,23L69,23C69,35.703,58.703,46,46,46L23,46C10.297,46,0,35.703,0,23L0,23C0,10.297,10.297,0,23,0Z" />
+</vector>

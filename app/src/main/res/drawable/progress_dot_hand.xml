@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hand of a clock that is as large as a house, with a dot at its end. The dot is where the view of
+     the clock begins, however high that is: a repeated picture starts in the corner of the view, and
+     the edge of this one is see-through. Tinted at runtime. See WaveBar. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="12dp"
+        android:height="128000dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/progress_dot"
+            android:tileModeX="clamp"
+            android:tileModeY="clamp" />
+    </item>
+</layer-list>

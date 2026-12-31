@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Also used as previewLayout, so the static attributes are what the widget picker shows.
-     The @android:id/background + clipToOutline pair opts out of the launcher rounding the
-     corners itself, which would cut into the shape. -->
+<!-- Also used as previewLayout, so the static attributes are what the widget picker shows. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@android:id/background"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent"
-    android:clipToOutline="true"
     android:theme="@style/Theme.Widgetsapp.Widget">
+
+    <include layout="@layout/widget_box" />
 
     <ImageView
         android:id="@+id/widget_shape"

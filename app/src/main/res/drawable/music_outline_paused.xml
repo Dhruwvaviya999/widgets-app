@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The outline of a triangle. The second path lies on top of the first one: it becomes a bar later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="46dp"
+    android:height="46dp"
+    android:viewportWidth="46"
+    android:viewportHeight="46">
+    <path
+        android:name="left"
+        android:pathData="M19.5,16.7L29.2,23L19.5,29.3Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="2.2" />
+    <path
+        android:name="right"
+        android:pathData="M19.5,16.7L29.2,23L19.5,29.3"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="2.2" />
+</vector>

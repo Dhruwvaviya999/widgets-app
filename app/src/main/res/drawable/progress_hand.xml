@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hand of a clock that is as large as a house: everything to the left of a line through its middle.
+     Tinted at runtime. See ProgressHand. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetRight="64000dp">
+    <shape>
+        <size
+            android:width="64000dp"
+            android:height="128000dp" />
+        <solid android:color="#FFFFFFFF" />
+    </shape>
+</inset>

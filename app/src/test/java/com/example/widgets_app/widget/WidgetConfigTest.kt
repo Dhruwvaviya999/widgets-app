@@ -85,6 +85,7 @@ class WidgetConfigTest {
             WidgetKind.THREE_DAYS to WidgetContent.Plain,
             WidgetKind.MUSIC_CARD to WidgetContent.Music(),
             WidgetKind.MUSIC_PHOTO to WidgetContent.Music(),
+            WidgetKind.MUSIC_WAVE to WidgetContent.Music(),
             WidgetKind.MUSIC_DISC to WidgetContent.Music(),
             WidgetKind.MUSIC_PILL to WidgetContent.Music(),
             WidgetKind.SOUND_MODES to WidgetContent.Plain,

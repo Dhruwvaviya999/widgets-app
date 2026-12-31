@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon of a button that pauses the music, in the middle of the button. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="46dp"
+    android:height="46dp"
+    android:viewportWidth="46"
+    android:viewportHeight="46">
+    <path
+        android:name="left"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16.4,15.2L19.8,15.2L19.8,30.8L16.4,30.8Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="right"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M26.2,15.2L29.6,15.2L29.6,30.8L26.2,30.8Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round" />
+</vector>

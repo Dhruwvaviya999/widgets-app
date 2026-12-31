@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The box of layout/widget_box for WidgetShape.PILL: the rounded rectangle that fills the most of that
+     shape. The launcher only animates rectangles, but each corner can have its own radius. The radii of
+     one side together are as long as the side, here for up to 220 dp. In a smaller box they shrink and
+     keep their proportions. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FFFFFFFF" />
+    <corners
+        android:bottomLeftRadius="84dp"
+        android:bottomRightRadius="136dp"
+        android:topLeftRadius="136dp"
+        android:topRightRadius="84dp" />
+</shape>

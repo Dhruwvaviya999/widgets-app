@@ -14,8 +14,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.createBitmap
+import androidx.core.view.children
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.widgets_app.R
@@ -127,9 +129,9 @@ class PhotoAndTimeWidgetsTest {
                 .also { view.draw(Canvas(it)) }.getPixel(view.width / 2, view.height / 2)
         }
         assertTrue(Color.red(shown()) > 200)
-        tap(android.R.id.background)
+        tap(R.id.widget_root)
         assertTrue(Color.green(shown()) > 200)
-        tap(android.R.id.background)
+        tap(R.id.widget_root)
         assertTrue(Color.red(shown()) > 200)
         assertEquals(0, (store.load(WidgetKind.ALBUM, 1).content as WidgetContent.Album).taps)
     }
@@ -273,7 +275,7 @@ class PhotoAndTimeWidgetsTest {
             for (size in listOf(SizeF(90f, 90f), SizeF(320f, 80f), SizeF(160f, 90f), SizeF(100f, 300f))) {
                 val config = WidgetKind.STOPWATCH.previewConfig.copy(shape = shape)
                 val view = view(WidgetKind.STOPWATCH, config, size) as ViewGroup
-                val content = view.getChildAt(1) as ViewGroup
+                val content = view.children.single { it is LinearLayout } as ViewGroup
                 val parts = (0 until content.childCount).map(content::getChildAt)
                     .filter { it.visibility == View.VISIBLE }
                 assertTrue("$shape $size", parts.first().left >= 0 && parts.last().right <= view.width)

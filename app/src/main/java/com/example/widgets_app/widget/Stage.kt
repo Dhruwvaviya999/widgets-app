@@ -59,13 +59,24 @@ internal class Stage(
         TAPS.forEach { views.show(it, false) }
     }
 
-    fun add(@LayoutRes layout: Int, box: Box, id: Int = R.id.widget_part, bind: RemoteViews.() -> Unit) {
+    /**
+     * The launcher makes the parts again with every update of the widget. One with a [stableId] stays the
+     * same view instead, so that it can move from one state to the next.
+     */
+    fun add(
+        @LayoutRes layout: Int,
+        box: Box,
+        id: Int = R.id.widget_part,
+        stableId: Int? = null,
+        bind: RemoteViews.() -> Unit,
+    ) {
         // Nothing can be drawn there, and a negative size has another meaning.
         if (box.width < 1f || box.height < 1f) return
         val part = RemoteViews(context.packageName, layout)
         part.place(id, box)
         part.bind()
-        views.addView(R.id.widget_stage, part)
+        if (stableId == null) views.addView(R.id.widget_stage, part)
+        else views.addStableView(R.id.widget_stage, part, stableId)
     }
 
     private fun RemoteViews.place(id: Int, box: Box) {
@@ -108,10 +119,16 @@ internal class Stage(
             setInt(R.id.widget_part, "setImageAlpha", alpha)
         }
 
-    /** A rectangle with round corners. */
-    fun fill(box: Box, radius: Float, @ColorRes color: Int, alpha: Int = 0xFF) =
+    /** A rectangle with round corners. Its [drawable] can be see-through in some places. */
+    fun fill(
+        box: Box,
+        radius: Float,
+        @ColorRes color: Int,
+        alpha: Int = 0xFF,
+        @DrawableRes drawable: Int = R.drawable.widget_solid,
+    ) =
         add(R.layout.widget_part_photo, box) {
-            setImageViewResource(R.id.widget_part, R.drawable.widget_solid)
+            setImageViewResource(R.id.widget_part, drawable)
             setViewOutlinePreferredRadius(
                 R.id.widget_part, min(radius, min(box.width, box.height) / 2), COMPLEX_UNIT_DIP,
             )
@@ -126,7 +143,7 @@ internal class Stage(
         )
     }
 
-    /** As large as fits, up to [maxSize]. */
+    /** As large as fits, up to [maxSize]. It ends with dots if [minSize] is still too large. Returns the size. */
     fun text(
         box: Box,
         text: String,
@@ -137,15 +154,17 @@ internal class Stage(
         @LayoutRes layout: Int = if (isCentered) R.layout.widget_part_text else R.layout.widget_part_text_start,
         /** What a screen reader says instead of the text. */
         label: String? = null,
-    ) {
+        minSize: Float = MIN_TEXT,
+    ): Float {
         val most = min(maxSize, box.height / (LINE * lines))
-        val size = generateSequence(most) { 0.93f * it }.takeWhile { it >= MIN_TEXT }
-            .firstOrNull { linesNeeded(text, box.width / it) <= lines } ?: min(most, MIN_TEXT)
+        val size = generateSequence(most) { 0.93f * it }.takeWhile { it >= minSize }
+            .firstOrNull { linesNeeded(text, box.width / it) <= lines } ?: min(most, minSize)
         add(layout, box) {
             setText(R.id.widget_part, text, size, color)
             setInt(R.id.widget_part, "setMaxLines", lines)
             if (label != null) setContentDescription(R.id.widget_part, label)
         }
+        return size
     }
 
     /** The current time or date, which the launcher keeps current. [widest] is the longest text. */

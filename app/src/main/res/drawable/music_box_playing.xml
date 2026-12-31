@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wide button that pauses the music. Its corners are less round. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="69dp"
+    android:height="46dp"
+    android:viewportWidth="69"
+    android:viewportHeight="46">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M14.72,0L54.28,0C62.41,0,69,6.59,69,14.72L69,31.28C69,39.41,62.41,46,54.28,46L14.72,46C6.59,46,0,39.41,0,31.28L0,14.72C0,6.59,6.59,0,14.72,0Z" />
+</vector>

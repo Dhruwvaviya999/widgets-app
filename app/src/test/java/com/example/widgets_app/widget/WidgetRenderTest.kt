@@ -3,8 +3,11 @@ package com.example.widgets_app.widget
 import android.appwidget.AppWidgetHostView
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Parcel
 import android.util.SizeF
 import android.view.View
@@ -13,9 +16,13 @@ import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextClock
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.createBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.widgets_app.R
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -51,17 +58,78 @@ class WidgetRenderTest {
     }
 
     /**
-     * When an app closes into a widget, the launcher puts the only background that it finds behind it. If
-     * that isn't a color, it takes the one of the app instead, which is a white box behind most widgets.
+     * While an app opens from a widget or closes into it, the launcher draws a copy of the only background
+     * that it finds. If that isn't a color, it takes the one of the app instead, often a white box. If it is
+     * transparent, the app fades out into nothing on half of its way, which looks too fast.
      */
     @Test
-    fun appsCloseIntoWidgetsWithoutAWhiteBox() {
+    fun appsCloseIntoTheColorOfTheWidget() {
         for (kind in WidgetKind.entries) {
-            val background = render(context, kind, kind.defaultConfig, kind.defaultSize)
-                .apply(context, AppWidgetHostView(context)).all().single { it.id == android.R.id.background }
-            assertEquals("$kind", Color.TRANSPARENT, (background.background as? ColorDrawable)?.color)
-            // Otherwise the launcher rounds the corners of every shape.
-            assertTrue("$kind", background.clipToOutline)
+            val shapes = if (kind.hasShapes) WidgetShape.entries else listOf(kind.defaultConfig.shape)
+            for (shape in shapes) for (size in setOf(kind.defaultSize, SizeF(191f, 237f))) {
+                val label = "$kind $shape $size"
+                val config = kind.defaultConfig.copy(shape = shape)
+                val view = render(context, kind, config, size).apply(context, AppWidgetHostView(context))
+                layout(view, size)
+                val box = view.all().single { it.id == android.R.id.background }
+                // Otherwise the launcher rounds the corners of every shape.
+                assertTrue(label, box.clipToOutline)
+                assertEquals("$label is seen", 0f, box.alpha)
+                assertTrue(label, box.width > 0 && box.height > 0)
+
+                fun draw(width: Int, height: Int, draw: (Canvas) -> Unit) =
+                    createBitmap(width, height).also { draw(Canvas(it)) }
+                val background = box.background
+                // It only takes colors and rectangles.
+                assertTrue(
+                    label,
+                    background is ColorDrawable ||
+                        (background as GradientDrawable).shape == GradientDrawable.RECTANGLE,
+                )
+                val copy = draw(box.width, box.height) {
+                    background.constantState!!.newDrawable(context.resources).mutate().run {
+                        setBounds(0, 0, box.width, box.height)
+                        draw(it)
+                    }
+                }
+                val color = copy.getPixel(box.width / 2, box.height / 2)
+                val shapeView = view.findViewById<ImageView>(R.id.widget_shape)
+                // What the launcher draws has to disappear behind the widget at the end.
+                val picture = draw(view.width, view.height) {
+                    it.translate(shapeView.left.toFloat(), shapeView.top.toFloat())
+                    shapeView.draw(it)
+                }
+                val inside = view.findViewById<View>(R.id.widget_root)
+                assertTrue(label, box.left >= inside.paddingLeft && box.right <= view.width - inside.paddingRight)
+                val radius = Outline().also { box.outlineProvider.getOutline(box, it) }.radius
+                assertTrue(label, radius <= min(box.width, box.height) / 2f + 1)
+                assertEquals(label, shape == WidgetShape.PILL, background is GradientDrawable)
+                val isCircle = shape != WidgetShape.ROUNDED_RECTANGLE && background is ColorDrawable
+                val points = if (!isCircle) listOf(box.width / 2f to box.height / 2f)
+                else (0 until 72).map { step ->
+                    val angle = Math.toRadians(5.0 * step)
+                    val far = box.width / 2f - 2
+                    box.width / 2f + far * cos(angle).toFloat() to box.height / 2f + far * sin(angle).toFloat()
+                }
+                for ((x, y) in points) {
+                    assertEquals(label, color, picture.getPixel(box.left + x.toInt(), box.top + y.toInt()))
+                }
+                assertEquals(label, config.backgroundOpacity * 255 / 100, Color.alpha(color))
+                if (background is GradientDrawable) {
+                    // It has corners of its own, and what is left of the widget around it is narrow.
+                    val pixels = (0 until box.width).flatMap { x -> (0 until box.height).map { x to it } }
+                        .filter { (x, y) -> copy.getPixel(x, y) == color }
+                    for ((x, y) in pixels) {
+                        // Pixels at the edge of the scaled bitmap can be off by a rounding error.
+                        val behind = Color.alpha(picture.getPixel(box.left + x, box.top + y))
+                        assertTrue("$label sticks out at $x $y: $behind", behind >= 250)
+                    }
+                    val all = IntArray(picture.width * picture.height)
+                    picture.getPixels(all, 0, picture.width, 0, 0, picture.width, picture.height)
+                    val share = pixels.size / all.count { it == color }.toFloat()
+                    assertTrue("$label covers only $share", share > 0.9f)
+                }
+            }
         }
     }
 
@@ -82,10 +150,8 @@ class WidgetRenderTest {
     fun everyPaletteIsReadable() {
         for (palette in WidgetPalette.entries) for (mode in listOf(ColorMode.LIGHT, ColorMode.DARK)) {
             val colors = palette.colors(mode)
-            fun check(name: String, color: Int, minimum: Double) {
-                val contrast = ColorUtils.calculateContrast(
-                    context.getColor(color), context.getColor(colors.container),
-                )
+            fun check(name: String, color: Int, minimum: Double, behind: Int = colors.container) {
+                val contrast = ColorUtils.calculateContrast(context.getColor(color), context.getColor(behind))
                 assertTrue("$palette $mode $name: $contrast", contrast >= minimum)
             }
             check("content", colors.content, 4.5)
@@ -93,6 +159,8 @@ class WidgetRenderTest {
             check("highlight", colors.highlight, 4.5)
             check("muted", colors.muted, 3.0)
             check("accent", colors.accent, 3.0)
+            check("onHighlight", colors.onHighlight, 4.5, behind = colors.highlight)
+            check("onAccent", colors.onAccent, 3.0, behind = colors.accent)
             val isLight = mode == ColorMode.LIGHT
             check("gain", if (isLight) R.color.widget_gain_light else R.color.widget_gain_dark, 3.0)
             check("loss", if (isLight) R.color.widget_loss_light else R.color.widget_loss_dark, 3.0)

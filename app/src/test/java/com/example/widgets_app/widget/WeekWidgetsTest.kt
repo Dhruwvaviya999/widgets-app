@@ -71,7 +71,7 @@ class WeekWidgetsTest {
         updateWidget(context, manager, kind, 7)
     }
 
-    private fun tap(id: Int = android.R.id.background) {
+    private fun tap(id: Int = R.id.widget_root) {
         shadowOf(manager).getViewFor(7).findViewById<View>(id).performClick()
         ShadowLooper.idleMainLooper()
     }

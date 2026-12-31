@@ -7,6 +7,7 @@ import android.app.SearchManager
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -76,7 +77,7 @@ class EverydayWidgetsTest {
         updateWidget(context, manager, kind, 7)
     }
 
-    private fun tap(id: Int = android.R.id.background) {
+    private fun tap(id: Int = R.id.widget_root) {
         shadowOf(manager).getViewFor(7).findViewById<View>(id).performClick()
         ShadowLooper.idleMainLooper()
     }
@@ -367,6 +368,15 @@ class EverydayWidgetsTest {
                 QuickButton.SEARCH -> SearchManager.INTENT_ACTION_GLOBAL_SEARCH
             }
             assertEquals(expected, opened.action)
+
+            // With such an app the widget opens it itself, so that the app is closed into the widget.
+            installApp(context, ComponentName("my.app", button.name)) {
+                addAction(expected)
+                if (button == QuickButton.CALCULATOR) addCategory(Intent.CATEGORY_APP_CALCULATOR)
+            }
+            place(WidgetKind.BUTTONS, WidgetContent.Plain)
+            tap(button.id)
+            assertEquals(expected, shadowOf(context).nextStartedActivity.action)
         }
     }
 }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The time and the length of a track in one line. A Chronometer always writes two digits for the minutes.
+     The first one is moved out of this view if it is a zero, so the font has to be a known one. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_part"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:clipToOutline="true"
+    android:layoutDirection="ltr">
+
+    <Chronometer
+        android:id="@+id/widget_part_time"
+        style="@style/WidgetText"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:ellipsize="none"
+        android:fontFamily="sans-serif"
+        android:gravity="center_vertical|start"
+        android:letterSpacing="0"
+        android:textFontWeight="500" />
+</FrameLayout>

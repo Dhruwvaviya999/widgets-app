@@ -94,6 +94,18 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- A slider for the place in the track, in front of the home screen. -->
+        <activity
+            android:name=".ui.SeekActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Widgetsapp.Overlay" />
+
+        <receiver
+            android:name=".ui.SeekReceiver"
+            android:exported="false" />
+
         <!-- Lets Play services install the photo picker on phones that come without one. -->
         <service
             android:name="com.google.android.gms.metadata.ModuleDependencies"
@@ -872,6 +884,20 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_music_photo" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MusicWaveWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_music_wave">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_music_wave" />
         </receiver>
 
         <receiver

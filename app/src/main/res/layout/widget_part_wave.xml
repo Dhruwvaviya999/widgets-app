@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How much of a track is over, as a wavy line with a dot at its end and a straight line for the rest.
+     While it plays, three hands of clocks move them without any work of the app: one covers the wave
+     that isn't reached yet with the color of the widget, one is the rest and one is the dot. Otherwise
+     pictures at fixed places do the same. See WaveBar. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_part"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:clipChildren="false"
+    android:clipToOutline="true"
+    android:importantForAccessibility="noHideDescendants"
+    android:layoutDirection="ltr">
+
+    <ImageView
+        android:id="@+id/widget_wave"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/widget_wave_cover"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_solid" />
+
+    <AnalogClock
+        android:id="@+id/widget_wave_cover_clock"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:dial="@drawable/progress_hand_none"
+        android:hand_hour="@drawable/progress_hand_none"
+        android:hand_minute="@drawable/progress_hand_none"
+        android:hand_second="@drawable/progress_hand_none"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/widget_wave_rest"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_gravity="center_vertical"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:id="@+id/widget_wave_past_line"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_solid"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_wave_rest_line"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_solid" />
+
+        <AnalogClock
+            android:id="@+id/widget_wave_rest_clock"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:dial="@drawable/progress_hand_none"
+            android:hand_hour="@drawable/progress_hand_none"
+            android:hand_minute="@drawable/progress_hand_none"
+            android:hand_second="@drawable/progress_hand_none"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/widget_wave_dot"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/progress_dot" />
+
+    <AnalogClock
+        android:id="@+id/widget_wave_dot_clock"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:dial="@drawable/progress_hand_none"
+        android:hand_hour="@drawable/progress_hand_none"
+        android:hand_minute="@drawable/progress_hand_none"
+        android:hand_second="@drawable/progress_hand_none"
+        android:visibility="gone" />
+</FrameLayout>

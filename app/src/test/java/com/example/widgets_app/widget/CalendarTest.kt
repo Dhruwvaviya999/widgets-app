@@ -1,9 +1,11 @@
 package com.example.widgets_app.widget
 
 import android.app.Application
+import android.app.PendingIntent
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -26,6 +28,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.example.widgets_app.R
+import com.example.widgets_app.ui.OpenCalendarActivity
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -138,6 +141,53 @@ class CalendarTest {
 
         // The day doesn't get its own row in a low widget.
         assertEquals(1, inflate(SizeF(240f, 60f)).findViewById<ListView>(R.id.widget_calendar_events).adapter.count)
+    }
+
+    /** What [intent] opens, after [row] has been added to it. */
+    private fun opened(intent: PendingIntent, row: Intent? = null): Intent {
+        intent.send(context, 0, row)
+        shadowOf(Looper.getMainLooper()).idle()
+        return shadowOf(app).nextStartedActivity
+    }
+
+    @Test
+    fun theCalendarAppIsOpenedDirectly() {
+        val begin = Instant.ofEpochMilli(1_800_000_000_000)
+        val event = CalendarEvent(5, "a", begin, begin.plusSeconds(60), false, 0)
+        val row = OpenCalendarActivity.eventExtras(event)
+        fun check(intent: Intent) {
+            assertEquals("content://com.android.calendar/events/5", intent.dataString)
+            assertEquals("vnd.android.cursor.item/event", intent.type)
+            assertEquals(begin.toEpochMilli(), intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
+        }
+
+        // Without such an app somebody has to say so.
+        val own = OpenCalendarActivity::class.java
+        assertEquals(own.name, opened(OpenCalendarActivity.pendingIntent(context)).component?.className)
+        val tap = opened(OpenCalendarActivity.eventTemplate(context), row)
+        assertEquals(own.name, tap.component?.className)
+        val activity = Robolectric.buildActivity(own, tap).create().get()
+        assertTrue(activity.isFinishing)
+        check(shadowOf(activity).nextStartedActivity)
+
+        installApp(context, ComponentName("my.calendar", "Day")) {
+            addAction(Intent.ACTION_VIEW)
+            addDataType("time/epoch")
+        }
+        installApp(context, ComponentName("my.calendar", "Main")) {
+            addAction(Intent.ACTION_MAIN)
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+        assertEquals("my.calendar", opened(OpenCalendarActivity.pendingIntent(context)).component?.packageName)
+        // It can't show an event yet.
+        assertEquals(own.name, opened(OpenCalendarActivity.eventTemplate(context), row).component?.className)
+        installApp(context, ComponentName("my.calendar", "Event")) {
+            addAction(Intent.ACTION_VIEW)
+            addDataType("vnd.android.cursor.item/event")
+        }
+        val direct = opened(OpenCalendarActivity.eventTemplate(context), row)
+        assertEquals("my.calendar", direct.`package`)
+        check(direct)
     }
 
     private fun inflate(size: SizeF): View {

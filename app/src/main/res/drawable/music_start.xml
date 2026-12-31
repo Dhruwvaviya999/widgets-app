@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The triangle opens into two bars. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="46dp"
+            android:height="46dp"
+            android:viewportWidth="46"
+            android:viewportHeight="46">
+            <path
+                android:name="left"
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M17.4,14.2L23.6,18.4L23.6,27.6L17.4,31.8Z"
+                android:strokeWidth="2"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="right"
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M23.2,18.1L30.4,23L30.4,23L23.2,27.9Z"
+                android:strokeWidth="2"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="round" />
+        </vector>
+    </aapt:attr>
+
+    <target android:name="left">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="350"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="pathData"
+                android:valueFrom="M17.4,14.2L23.6,18.4L23.6,27.6L17.4,31.8Z"
+                android:valueTo="M16.4,15.2L19.8,15.2L19.8,30.8L16.4,30.8Z"
+                android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="right">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="350"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="pathData"
+                android:valueFrom="M23.2,18.1L30.4,23L30.4,23L23.2,27.9Z"
+                android:valueTo="M26.2,15.2L29.6,15.2L29.6,30.8L26.2,30.8Z"
+                android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

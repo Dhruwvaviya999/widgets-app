@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checked while the music plays. The launcher runs the animations by itself. -->
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/music_playing"
+        android:drawable="@drawable/music_playing"
+        android:state_checked="true" />
+    <item
+        android:id="@+id/music_paused"
+        android:drawable="@drawable/music_paused" />
+    <transition
+        android:drawable="@drawable/music_start"
+        android:fromId="@id/music_paused"
+        android:toId="@id/music_playing" />
+    <transition
+        android:drawable="@drawable/music_stop"
+        android:fromId="@id/music_playing"
+        android:toId="@id/music_paused" />
+</animated-selector>

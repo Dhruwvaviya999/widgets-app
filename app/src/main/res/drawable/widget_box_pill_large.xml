@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See widget_box_pill_medium. This one is for sides of up to 500 dp. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FFFFFFFF" />
+    <corners
+        android:bottomLeftRadius="190dp"
+        android:bottomRightRadius="310dp"
+        android:topLeftRadius="310dp"
+        android:topRightRadius="190dp" />
+</shape>

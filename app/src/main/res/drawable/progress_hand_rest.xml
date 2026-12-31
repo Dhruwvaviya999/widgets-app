@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The counterpart of progress_hand: everything to the right of a line through the middle of the clock. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="64000dp">
+    <shape>
+        <size
+            android:width="64000dp"
+            android:height="128000dp" />
+        <solid android:color="#FFFFFFFF" />
+    </shape>
+</inset>

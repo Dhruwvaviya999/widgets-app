@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Makes a picture calm where there is text on it. Tinted at runtime. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:centerColor="#8CFFFFFF"
+        android:centerY="0.46"
+        android:endColor="#BFFFFFFF"
+        android:startColor="#00FFFFFF" />
+</shape>

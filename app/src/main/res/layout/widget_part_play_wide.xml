@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Like widget_part_play, but the CheckBox is the whole button. So its form changes together with its icon
+     as soon as it is tapped, and doesn't wait for the app. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_music_play_area"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:importantForAccessibility="no">
+
+    <CheckBox
+        android:id="@+id/widget_music_play"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/music_box_play_pause"
+        android:button="@null"
+        android:foreground="@drawable/music_play_pause_wide"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp" />
+</FrameLayout>

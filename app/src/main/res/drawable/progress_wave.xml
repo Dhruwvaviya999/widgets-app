@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wavy line as long as its view. Tinted at runtime. See WaveSlider. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/progress_wave_tile"
+    android:tileModeX="repeat"
+    android:tileModeY="clamp" />

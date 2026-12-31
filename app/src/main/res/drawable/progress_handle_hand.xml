@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Like progress_dot_hand, with an upright bar at its end. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="8dp"
+        android:height="128000dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/progress_handle"
+            android:tileModeX="clamp"
+            android:tileModeY="clamp" />
+    </item>
+</layer-list>

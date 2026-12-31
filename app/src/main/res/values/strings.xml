@@ -410,6 +410,7 @@
     <string name="palette_wallpaper">Wallpaper</string>
     <string name="palette_rose">Rose</string>
     <string name="palette_amber">Amber</string>
+    <string name="palette_cocoa">Cocoa</string>
     <string name="palette_lavender">Lavender</string>
     <string name="palette_forest">Forest</string>
     <string name="palette_ocean">Ocean</string>
@@ -450,6 +451,8 @@
     <string name="widget_music_card_description">Title, picture and large buttons</string>
     <string name="widget_music_photo">Album picture</string>
     <string name="widget_music_photo_description">What is playing, with its picture</string>
+    <string name="widget_music_wave">Album wave</string>
+    <string name="widget_music_wave_description">The album cover behind the player</string>
     <string name="widget_music_disc">Music disc</string>
     <string name="widget_music_disc_description">The album as a shape, with play and next</string>
     <string name="widget_music_pill">Music pill</string>
@@ -476,6 +479,8 @@
     <string name="music_play">Play</string>
     <string name="music_pause">Pause</string>
     <string name="music_next">Next track</string>
+    <string name="seek_label">Position in the track</string>
+    <string name="seek_time" translatable="false">%1$s / %2$s</string>
     <string name="music_access_label">SnapTile music widgets</string>
     <string name="music_access_needed">The buttons already work. To also show the title and the picture, allow notification access for SnapTile. Android only tells such apps what is playing. SnapTile doesn\'t read your notifications.</string>
     <string name="music_access_given">Shows what is playing in any music app.</string>

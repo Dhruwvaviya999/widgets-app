@@ -12,9 +12,11 @@ import android.graphics.RectF
 import android.util.LruCache
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.createBitmap
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * Drawings made of a [WidgetShape], to be tinted by the launcher. They only have an alpha channel,
@@ -100,6 +102,23 @@ internal object Masks {
         paint.strokeCap = Paint.Cap.ROUND
         canvas.drawPath(path, paint)
     }
+
+    /** A wavy line from the left to the right, in pixels. It leaves half of [height] free at both ends. */
+    fun wavyLine(width: Int, height: Int, density: Float): Bitmap =
+        mask("wavy $width $height", width, height) { canvas, paint ->
+            val start = height / 2f
+            val path = Path().apply {
+                moveTo(start, start)
+                for (x in 1..(width - height)) {
+                    lineTo(start + x, start - 3f * density * sin(2 * PI.toFloat() * x / (22.8f * density)))
+                }
+            }
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.5f * density
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeJoin = Paint.Join.ROUND
+            canvas.drawPath(path, paint)
+        }
 
     /** The lower half of a circle, twice as wide as high. */
     fun smile(): Bitmap = mask("smile", DAY_PX, DAY_PX / 2) { canvas, paint ->

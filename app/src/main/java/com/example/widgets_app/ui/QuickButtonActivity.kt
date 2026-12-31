@@ -10,10 +10,7 @@ import android.widget.Toast
 import com.example.widgets_app.R
 import com.example.widgets_app.widget.QuickButton
 
-/**
- * Opens the app of the tapped button. The widget could do that itself, but then nothing would
- * happen on a phone without such an app.
- */
+/** Says that there is no app for the tapped button, unless one has been installed since the widget was drawn. */
 class QuickButtonActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,13 +33,10 @@ class QuickButtonActivity : Activity() {
     }
 
     companion object {
-        fun pendingIntent(context: Context, button: QuickButton): PendingIntent = PendingIntent.getActivity(
+        fun pendingIntent(context: Context, button: QuickButton): PendingIntent = appPendingIntent(
             context,
-            0,
-            Intent(context, QuickButtonActivity::class.java)
-                .setAction(button.name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            button.intents(),
+            otherwise = Intent(context, QuickButtonActivity::class.java).setAction(button.name),
         )
     }
 }

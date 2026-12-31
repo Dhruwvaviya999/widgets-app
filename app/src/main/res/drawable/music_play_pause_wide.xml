@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- music_play_pause in the middle of a button that is one and a half times as wide as high. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/music_play_pause"
+    android:insetLeft="16.6667%"
+    android:insetRight="16.6667%" />

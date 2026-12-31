@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two bars close into the triangle. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="46dp"
+            android:height="46dp"
+            android:viewportWidth="46"
+            android:viewportHeight="46">
+            <path
+                android:name="left"
+                android:pathData="M18.6,15.4L18.6,23L18.6,30.6Z"
+                android:strokeWidth="3.4"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="miter"
+                android:strokeMiterLimit="2.2" />
+            <path
+                android:name="right"
+                android:pathData="M27.4,15.4L27.4,23L27.4,30.6"
+                android:strokeWidth="3.4"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="miter"
+                android:strokeMiterLimit="2.2" />
+        </vector>
+    </aapt:attr>
+
+    <target android:name="left">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="350"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="pathData"
+                    android:valueFrom="M18.6,15.4L18.6,23L18.6,30.6Z"
+                    android:valueTo="M19.5,16.7L29.2,23L19.5,29.3Z"
+                    android:valueType="pathType" />
+                <objectAnimator
+                    android:duration="350"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeWidth"
+                    android:valueFrom="3.4"
+                    android:valueTo="2.4"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="right">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="350"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="pathData"
+                    android:valueFrom="M27.4,15.4L27.4,23L27.4,30.6"
+                    android:valueTo="M19.5,16.7L29.2,23L19.5,29.3"
+                    android:valueType="pathType" />
+                <objectAnimator
+                    android:duration="350"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeWidth"
+                    android:valueFrom="3.4"
+                    android:valueTo="2.4"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -14,6 +14,7 @@ import com.example.widgets_app.ui.AppTarget
 import com.example.widgets_app.ui.OpenAppActivity
 import com.example.widgets_app.ui.OpenCalendarActivity
 import com.example.widgets_app.ui.QuickButtonActivity
+import com.example.widgets_app.ui.SeekReceiver
 import com.example.widgets_app.ui.WidgetConfigActivity
 
 fun updateWidget(
@@ -28,6 +29,12 @@ fun updateWidget(
         bindClicks(context, kind, config.content, appWidgetId)
     }
     manager.updateAppWidget(appWidgetId, views)
+}
+
+/** The same as the widget on the home screen shows in this [size]. */
+internal fun copyOfWidget(context: Context, kind: WidgetKind, appWidgetId: Int, size: SizeF): RemoteViews {
+    val config = WidgetConfigStore(context).load(kind, appWidgetId)
+    return render(context, kind, config, size).apply { bindClicks(context, kind, config.content, appWidgetId) }
 }
 
 /** Redraws all widgets of [kind]. */
@@ -98,12 +105,13 @@ private fun RemoteViews.bindClicks(
             OpenAppActivity.pendingIntent(context, AppTarget.CLOCK)
         is WidgetContent.Date -> null
     }
-    setOnClickPendingIntent(android.R.id.background, onClick)
+    setOnClickPendingIntent(R.id.widget_root, onClick)
 
     val taps = when (kind) {
-        WidgetKind.MUSIC_DISC -> listOf(MusicKey.PLAY, MusicKey.NEXT).map { it.intent(context, kind) }
-        WidgetKind.MUSIC_PILL, WidgetKind.MUSIC_CARD, WidgetKind.MUSIC_PHOTO ->
-            MusicKey.entries.map { it.intent(context, kind) }
+        // The play button is not one of them, see below.
+        WidgetKind.MUSIC_DISC -> listOf(MusicKey.NEXT.intent(context, kind))
+        WidgetKind.MUSIC_PILL, WidgetKind.MUSIC_CARD, WidgetKind.MUSIC_PHOTO, WidgetKind.MUSIC_WAVE ->
+            listOf(MusicKey.PREVIOUS, MusicKey.NEXT).map { it.intent(context, kind) }
         WidgetKind.SOUND_MODES, WidgetKind.SOUND_SWITCH -> SoundMode.entries.map {
             if (it.needsAccess(context)) editor else SoundWidgetProvider.setIntent(context, kind, it)
         }
@@ -114,6 +122,15 @@ private fun RemoteViews.bindClicks(
     }
     TAPS.zip(taps).forEach { (id, intent) -> setOnClickPendingIntent(id, intent) }
 
+    if (content is WidgetContent.Music) {
+        val play = MusicKey.PLAY.intent(context, kind)
+        setOnClickPendingIntent(R.id.widget_music_play_area, play)
+        setOnCheckedChangeResponse(R.id.widget_music_play, RemoteViews.RemoteResponse.fromPendingIntent(play))
+        val hasBar = kind in setOf(WidgetKind.MUSIC_CARD, WidgetKind.MUSIC_PHOTO, WidgetKind.MUSIC_WAVE)
+        if (hasBar && Music.hasAccess(context)) SEEK_IDS.forEachIndexed { place, id ->
+            setOnClickPendingIntent(id, SeekReceiver.pendingIntent(context, kind, appWidgetId, place))
+        }
+    }
     if (kind == WidgetKind.BUTTONS) {
         for (button in QuickButton.entries) {
             setOnClickPendingIntent(button.id, QuickButtonActivity.pendingIntent(context, button))
@@ -146,7 +163,7 @@ private fun RemoteViews.bindClicks(
     // The rows of a list add which one of them was tapped.
     if (content is WidgetContent.Calendar) {
         setPendingIntentTemplate(
-            R.id.widget_calendar_events, OpenCalendarActivity.pendingIntent(context),
+            R.id.widget_calendar_events, OpenCalendarActivity.eventTemplate(context),
         )
     }
     if (content is WidgetContent.Notes) {

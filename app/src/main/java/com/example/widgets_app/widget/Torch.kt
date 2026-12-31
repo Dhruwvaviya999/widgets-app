@@ -186,7 +186,10 @@ class TorchService : Service() {
 internal fun RemoteViews.bindTorch(context: Context, colors: PaletteColors, size: SizeF, area: ContentArea) {
     val hasTorch = Torch.camera(context) != null
     val isOn = Torch.isOn
-    if (isOn) setColorStateList(R.id.widget_shape, "setImageTintList", colors.highlight)
+    if (isOn) {
+        setColorStateList(R.id.widget_shape, "setImageTintList", colors.highlight)
+        setBoxColor(colors.highlight)
+    }
 
     val height = min(area.height, size.height)
     val hasLabel = height >= 84f
@@ -203,7 +206,7 @@ internal fun RemoteViews.bindTorch(context: Context, colors: PaletteColors, size
             else -> R.string.torch_off
         },
     )
-    setContentDescription(android.R.id.background, "${context.getString(R.string.widget_torch)}: $state")
+    setContentDescription(R.id.widget_root, "${context.getString(R.string.widget_torch)}: $state")
     show(R.id.widget_torch_label, hasLabel)
     setText(
         R.id.widget_torch_label,

@@ -880,14 +880,40 @@ enum class WidgetKind(
         description = R.string.widget_music_photo_description,
         layout = R.layout.widget_stage,
         provider = MusicPhotoWidgetProvider::class.java,
+        // Not the colors of the wallpaper: it was made after a picture, which it should look like.
         defaultConfig = WidgetConfig(
+            palette = WidgetPalette.COCOA,
+            mode = ColorMode.DARK,
             shape = WidgetShape.ROUNDED_RECTANGLE,
-            cornerRadiusDp = 32,
             content = WidgetContent.Music(),
         ),
         previewConfig = WidgetConfig(
+            palette = WidgetPalette.COCOA,
+            mode = ColorMode.DARK,
             shape = WidgetShape.ROUNDED_RECTANGLE,
-            cornerRadiusDp = 32,
+            content = WidgetContent.Music(isSample = true),
+        ),
+        group = WidgetGroup.MUSIC,
+        hasShapes = false,
+        needsRefresh = true,
+        isSquare = true,
+        defaultWidthDp = 180f,
+        defaultHeightDp = 180f,
+    ),
+    MUSIC_WAVE(
+        title = R.string.widget_music_wave,
+        description = R.string.widget_music_wave_description,
+        layout = R.layout.widget_stage,
+        provider = MusicWaveWidgetProvider::class.java,
+        // On a dark ground every cover looks good, also a white one.
+        defaultConfig = WidgetConfig(
+            mode = ColorMode.DARK,
+            shape = WidgetShape.ROUNDED_RECTANGLE,
+            content = WidgetContent.Music(),
+        ),
+        previewConfig = WidgetConfig(
+            mode = ColorMode.DARK,
+            shape = WidgetShape.ROUNDED_RECTANGLE,
             content = WidgetContent.Music(isSample = true),
         ),
         group = WidgetGroup.MUSIC,

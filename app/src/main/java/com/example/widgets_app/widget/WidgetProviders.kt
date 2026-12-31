@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import com.example.widgets_app.R
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -389,17 +390,32 @@ enum class MusicKey(val code: Int) {
     }
 }
 
+/** The places on a progress bar that can be tapped, see layout/widget_part_seek. */
+internal val SEEK_IDS = listOf(
+    R.id.widget_seek1, R.id.widget_seek2, R.id.widget_seek3, R.id.widget_seek4, R.id.widget_seek5,
+    R.id.widget_seek6, R.id.widget_seek7, R.id.widget_seek8, R.id.widget_seek9, R.id.widget_seek10,
+    R.id.widget_seek11, R.id.widget_seek12, R.id.widget_seek13, R.id.widget_seek14, R.id.widget_seek15,
+    R.id.widget_seek16, R.id.widget_seek17, R.id.widget_seek18, R.id.widget_seek19, R.id.widget_seek20,
+)
+
 abstract class MusicWidgetProvider(kind: WidgetKind) : BaseWidgetProvider(kind) {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val key = MusicKey.of(intent) ?: return
+        val hasAccess = Music.hasAccess(context)
+        val wasPlaying = Music.isPlaying(context)
         Music.press(context, key.code)
-        // With access, MusicListenerService notices what happens then.
-        if (Music.hasAccess(context)) return
+        // With access, MusicListenerService notices what happens. Waiting here would hold up the next tap.
+        if (hasAccess && key != MusicKey.PLAY) return
         runLater {
-            delay(700)
-            Music.KINDS.forEach { updateWidgets(context, it) }
+            // Players take a moment, and the launcher has already changed the icon of the play button.
+            if (key == MusicKey.PLAY) repeat(10) { if (Music.isPlaying(context) == wasPlaying) delay(200) }
+            else delay(700)
+            // If nothing plays now, the icon is wrong.
+            if (!hasAccess || Music.isPlaying(context) == wasPlaying) {
+                Music.KINDS.forEach { updateWidgets(context, it) }
+            }
         }
     }
 }
@@ -409,6 +425,8 @@ class MusicPillWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_PILL)
 class MusicCardWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_CARD)
 
 class MusicPhotoWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_PHOTO)
+
+class MusicWaveWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_WAVE)
 
 class MusicDiscWidgetProvider : MusicWidgetProvider(WidgetKind.MUSIC_DISC)
 

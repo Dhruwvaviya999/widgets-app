@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Never seen in the widget itself, but the launcher looks for this id. While an app opens from the
+     widget or closes into it, the launcher draws a copy of this box in between, without the alpha: so it
+     has the color of the widget and lies where the widget covers it, see bindBackground. A box without a
+     color makes the animation look cut off, and without any box it is that of the app, often white.
+     clipToOutline opts out of the launcher rounding the corners of the widget itself. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    android:background="@android:color/transparent"
+    android:clipToOutline="true"
+    android:importantForAccessibility="no" />

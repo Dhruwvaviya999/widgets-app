@@ -24,6 +24,16 @@
     <color name="widget_ocean_content_variant">@color/widget_ocean_content_variant_dark</color>
     <color name="widget_ocean_accent">@color/widget_ocean_accent_dark</color>
 
+    <color name="widget_cocoa_container">@color/widget_cocoa_container_dark</color>
+    <color name="widget_cocoa_content">@color/widget_cocoa_content_dark</color>
+    <color name="widget_cocoa_content_variant">@color/widget_cocoa_content_variant_dark</color>
+    <color name="widget_cocoa_accent">@color/widget_cocoa_accent_dark</color>
+    <color name="widget_cocoa_highlight">@color/widget_cocoa_highlight_dark</color>
+    <color name="widget_cocoa_muted">@color/widget_cocoa_muted_dark</color>
+    <color name="widget_cocoa_past">@color/widget_cocoa_past_dark</color>
+    <color name="widget_cocoa_on_highlight">@color/widget_cocoa_on_highlight_dark</color>
+    <color name="widget_cocoa_on_accent">@color/widget_cocoa_on_accent_dark</color>
+
     <color name="widget_mono_container">@color/widget_mono_container_dark</color>
     <color name="widget_mono_content">@color/widget_mono_content_dark</color>
     <color name="widget_mono_content_variant">@color/widget_mono_content_variant_dark</color>

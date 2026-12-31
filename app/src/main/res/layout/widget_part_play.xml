@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon on a play button. A CheckBox changes in the launcher as soon as it is tapped, and only then
+     Android tells the app. It is as high as the button; what is left of a wide one works as well. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_music_play_area"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:importantForAccessibility="no">
+
+    <CheckBox
+        android:id="@+id/widget_music_play"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:background="@drawable/music_play_pause"
+        android:button="@null"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp" />
+</FrameLayout>

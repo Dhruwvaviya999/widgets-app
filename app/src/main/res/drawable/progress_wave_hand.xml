@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hand of a clock that is as large as a house, with a wavy line to the left of it. The line is where
+     the view of the clock begins, like the dot in progress_dot_hand. Tinted at runtime. See WaveSlider. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetRight="64000dp">
+    <layer-list>
+        <item
+            android:width="64000dp"
+            android:height="128000dp"
+            android:drawable="@drawable/progress_wave" />
+    </layer-list>
+</inset>
