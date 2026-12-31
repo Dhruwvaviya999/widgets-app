@@ -14,6 +14,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.Animatable
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.InsetDrawable
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -31,10 +32,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextClock
 import android.widget.TextView
 import androidx.core.graphics.createBitmap
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -461,6 +464,22 @@ class MusicAndSoundTest {
             visibleTexts(placed()).filter { it.isNotEmpty() },
         )
         assertNull(placed().findViewById(R.id.widget_slider_handle))
+    }
+
+    @Test
+    fun withoutMusicThereIsALandscapeInsteadOfTheCover() {
+        val landscape = Music.landscape(context)
+        fun hasLandscape(kind: WidgetKind): Boolean {
+            place(kind)
+            return placed().findViewById<ViewGroup>(R.id.widget_stage).children.filterIsInstance<ImageView>()
+                .any { (it.drawable as? BitmapDrawable)?.bitmap?.sameAs(landscape) == true }
+        }
+        for (kind in listOf(WidgetKind.MUSIC_WAVE, WidgetKind.MUSIC_PHOTO)) {
+            shadowOf(context.getSystemService(MediaSessionManager::class.java)).clearControllers()
+            assertTrue("$kind", hasLandscape(kind))
+            play(isPlaying = true)
+            assertFalse("$kind", hasLandscape(kind))
+        }
     }
 
     /** The launcher draws a widget again whenever it likes, for example after a restart. */

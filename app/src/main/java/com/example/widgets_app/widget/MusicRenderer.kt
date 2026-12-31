@@ -247,8 +247,7 @@ private fun Stage.musicPhoto(context: Context, music: MusicView, config: WidgetC
     val side = min(width, height)
     val margin = 0.062f * side
     val picture = Box(margin, margin, width - 2 * margin, 0.406f * height)
-    val large = music.track?.large
-    if (large != null) photo(picture, large, picture.height) else art(picture, music, colors, picture.height)
+    photo(picture, music.track?.run { large ?: art } ?: Music.landscape(context), picture.height)
 
     val row = 0.631f * height
     val play = 0.196f * side
@@ -328,15 +327,9 @@ private fun Stage.musicWave(context: Context, music: MusicView, radius: Float, c
     val margin = 0.08f * side
     val space = width - 2 * margin
     val track = music.track
-    val picture = track?.run { large ?: art }
-    if (picture != null) {
-        val all = Box(0f, 0f, width, height)
-        photo(all, picture, radius)
-        fill(all, radius, colors.container, drawable = R.drawable.music_scrim)
-    } else if (!isWide) {
-        val note = 0.24f * side
-        icon(Box(width - margin - note, margin, note, note), R.drawable.ic_music, colors.highlight)
-    }
+    val all = Box(0f, 0f, width, height)
+    photo(all, track?.run { large ?: art } ?: Music.landscape(context), radius)
+    fill(all, radius, colors.container, drawable = R.drawable.music_scrim)
 
     val button = 0.235f * side
     val gap = 0.035f * side
@@ -389,7 +382,7 @@ private fun Stage.musicWave(context: Context, music: MusicView, radius: Float, c
     )
     if (hasHint) text(
         Box(margin, bottom - hint, textSpace, hint), music.artist, min(hintSize, 0.9f * size),
-        colors.contentVariant, isCentered = false, minSize = 0.85f * hintSize,
+        colors.content, isCentered = false, minSize = 0.85f * hintSize,
     )
 }
 

@@ -181,18 +181,21 @@ object Music {
     }
 
     /** For the gallery. */
-    fun sample(context: Context): Track {
-        val art = arts[SAMPLE] ?: createBitmap(ART_PX, ART_PX).also {
+    fun sample(context: Context) = Track(
+        context.getString(R.string.music_sample_title), context.getString(R.string.music_sample_artist),
+        landscape(context, ART_PX), isPlaying = false, duration = 204_000, position = 125_000,
+    )
+
+    /** For widgets that are mostly picture, as long as there is no cover. */
+    fun landscape(context: Context, side: Int = LARGE_PX): Bitmap {
+        val key = "$SAMPLE $side"
+        return arts[key] ?: createBitmap(side, side).also {
             context.getDrawable(R.drawable.photo_sample)!!.run {
-                setBounds(0, 0, ART_PX, ART_PX)
+                setBounds(0, 0, side, side)
                 draw(Canvas(it))
             }
-            arts.put(SAMPLE, it)
+            arts.put(key, it)
         }
-        return Track(
-            context.getString(R.string.music_sample_title), context.getString(R.string.music_sample_artist),
-            art, isPlaying = false, duration = 204_000, position = 125_000,
-        )
     }
 
     /** Without access it is only known if there is any sound at all. */
